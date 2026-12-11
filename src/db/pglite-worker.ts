@@ -1,0 +1,84 @@
+import { PGlite } from '@electric-sql/pglite'
+import { OpfsAhpFS } from '@electric-sql/pglite/opfs-ahp'
+import { worker } from '@electric-sql/pglite/worker'
+import wasmUrl from 'pglite-asset/wasm?url'
+import dataUrl from 'pglite-asset/data?url'
+import { BOOT_CHANNEL, type BootProgress } from './boot-channel'
+
+// Runs Postgres (WASM) off the main thread so long queries never freeze the UI.
+//
+// Storage is OPFS. IndexedDB was tried first and silently drops writes made
+// after the initial boot, so tables vanished on the next visit.
+//
+// OPFS's access-handle-pool VFS preallocates a fixed number of sync handles.
+// Its default of 1000 is barely above what initdb alone needs, so on some
+// profiles boot died with "No more file handles available in the pool". The
+// pool below has real headroom for user tables, indexes and WAL; the extra
+// handles cost roughly 250ms of boot.
+const INITIAL_POOL_SIZE = 4000
+const MAINTAINED_POOL_SIZE = 500
+
+const TOTAL_BYTES = __PGLITE_WASM_BYTES__ + __PGLITE_DATA_BYTES__
+
+const channel = new BroadcastChannel(BOOT_CHANNEL)
+const report = (p: BootProgress) => channel.postMessage(p)
+
+/**
+ * Fetches an asset while reporting decoded bytes.
+ *
+ * PGlite would happily fetch these itself, but then the ~5MB download is
+ * invisible and the app just looks frozen. Content-Length is the gzipped
+ * length, so progress is measured against the known uncompressed size instead.
+ */
+async function fetchWithProgress(url: string, onChunk: (bytes: number) => void): Promise<Response> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Failed to download ${url}: ${res.status} ${res.statusText}`)
+  if (!res.body) return res
+
+  const reader = res.body.getReader()
+  const stream = new ReadableStream({
+    async pull(controller) {
+      const { done, value } = await reader.read()
+      if (done) {
+        controller.close()
+        return
+      }
+      onChunk(value.byteLength)
+      controller.enqueue(value)
+    },
+    cancel(reason) {
+      return reader.cancel(reason)
+    },
+  })
+  return new Response(stream, { headers: res.headers })
+}
+
+worker({
+  async init(options) {
+    const dataDir = (options.dataDir ?? 'pg-sandbox').replace(/^opfs-ahp:\/\//, '')
+
+    let loaded = 0
+    const onChunk = (bytes: number) => {
+      loaded += bytes
+      report({ phase: 'downloading', loaded, total: TOTAL_BYTES })
+    }
+
+    // Both in flight at once — they are independent and this is the slow part.
+    const [wasmModule, fsBundle] = await Promise.all([
+      fetchWithProgress(wasmUrl, onChunk).then((r) => WebAssembly.compileStreaming(r)),
+      fetchWithProgress(dataUrl, onChunk).then((r) => r.blob()),
+    ])
+
+    report({ phase: 'starting' })
+    return new PGlite({
+      fs: new OpfsAhpFS(dataDir, {
+        initialPoolSize: INITIAL_POOL_SIZE,
+        maintainedPoolSize: MAINTAINED_POOL_SIZE,
+      }),
+      relaxedDurability: false,
+      pgliteWasmModule: wasmModule,
+      fsBundle,
+      loadDataDir: options.loadDataDir,
+    })
+  },
+})
