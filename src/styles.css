@@ -443,3 +443,22 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
   0% { transform: translateX(-100%); }
   100% { transform: translateX(340%); }
 }
+
+.storage-notice { padding: 8px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); color: var(--text); font-size: 13px; }
+.boot-card { max-width: 100%; overflow-wrap: anywhere; max-height: 90vh; overflow: auto; }
+@media (max-width: 900px) {
+  html, body, #root { height: auto; min-height: 100%; }
+  .app { height: auto; min-height: 100dvh; }
+  .toolbar { gap: 6px; padding: 8px; }
+  .brand { flex-basis: 100%; }
+  .btn { min-height: 44px; padding: 8px 10px; }
+  .toolbar kbd { display: none; }
+  .layout { display: flex; flex-direction: column; padding: 8px; min-width: 0; }
+  .editor-pane { flex: none; height: 42vh; min-height: 240px; }
+  .result-pane { flex: none; min-height: 200px; max-height: 55vh; }
+  .col.side .pane { min-height: 240px; max-height: 55vh; }
+  .boot-bar { flex: 1 1 100%; min-width: 0; margin: 0; }
+  .boot-label { white-space: normal; }
+  .cm-editor { font-size: 16px !important; }
+  .boot-actions { flex-wrap: wrap; }
+}

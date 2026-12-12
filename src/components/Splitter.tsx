@@ -1,3 +1,4 @@
+import { safeStorage } from '../lib/storage'
 import { useCallback, useEffect, useState } from 'react'
 
 /**
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useState } from 'react'
  */
 export function useSplit(key: string, initial: number) {
   const [size, setSize] = useState(() => {
-    const raw = Number(localStorage.getItem(key))
+    const raw = Number(safeStorage.getItem(key))
     return Number.isFinite(raw) && raw > 0 ? raw : initial
   })
 
@@ -19,14 +20,14 @@ export function useSplit(key: string, initial: number) {
       // exactly the layout that was on screen.
       const next = Math.round(value)
       setSize(next)
-      localStorage.setItem(key, String(next))
+      safeStorage.setItem(key, String(next))
     },
     [key],
   )
 
   const reset = useCallback(() => {
     setSize(initial)
-    localStorage.removeItem(key)
+    safeStorage.removeItem(key)
   }, [key, initial])
 
   return { size, save, reset }

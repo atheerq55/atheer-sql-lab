@@ -7,8 +7,8 @@ import { BOOT_CHANNEL, type BootProgress } from './boot-channel'
 
 // Runs Postgres (WASM) off the main thread so long queries never freeze the UI.
 //
-// Storage is OPFS. IndexedDB was tried first and silently drops writes made
-// after the initial boot, so tables vanished on the next visit.
+// Desktop retains OPFS. Mobile uses a separate IndexedDB database when possible;
+// persistence must be verified on real devices before production use.
 //
 // OPFS's access-handle-pool VFS preallocates a fixed number of sync handles.
 // Its default of 1000 is barely above what initdb alone needs, so on some
@@ -20,8 +20,8 @@ const MAINTAINED_POOL_SIZE = 500
 
 const TOTAL_BYTES = __PGLITE_WASM_BYTES__ + __PGLITE_DATA_BYTES__
 
-const channel = new BroadcastChannel(BOOT_CHANNEL)
-const report = (p: BootProgress) => channel.postMessage(p)
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(BOOT_CHANNEL) : null
+const report = (p: BootProgress) => channel?.postMessage(p)
 
 /**
  * Fetches an asset while reporting decoded bytes.
@@ -55,7 +55,7 @@ async function fetchWithProgress(url: string, onChunk: (bytes: number) => void):
 
 worker({
   async init(options) {
-    const dataDir = (options.dataDir ?? 'pg-sandbox').replace(/^opfs-ahp:\/\//, '')
+    const dataDir = options.dataDir ?? 'pg-sandbox'
 
     let loaded = 0
     const onChunk = (bytes: number) => {
@@ -65,16 +65,18 @@ worker({
 
     // Both in flight at once — they are independent and this is the slow part.
     const [wasmModule, fsBundle] = await Promise.all([
-      fetchWithProgress(wasmUrl, onChunk).then((r) => WebAssembly.compileStreaming(r)),
+      fetchWithProgress(wasmUrl, onChunk).then(async (r) => WebAssembly.compile(await r.arrayBuffer())),
       fetchWithProgress(dataUrl, onChunk).then((r) => r.blob()),
     ])
 
     report({ phase: 'starting' })
     return new PGlite({
-      fs: new OpfsAhpFS(dataDir, {
-        initialPoolSize: INITIAL_POOL_SIZE,
-        maintainedPoolSize: MAINTAINED_POOL_SIZE,
-      }),
+      ...(dataDir.startsWith('idb://') || dataDir.startsWith('memory://')
+        ? { dataDir }
+        : { fs: new OpfsAhpFS(dataDir.replace(/^opfs-ahp:\/\//, ''), {
+          initialPoolSize: INITIAL_POOL_SIZE,
+          maintainedPoolSize: MAINTAINED_POOL_SIZE,
+        }) }),
       relaxedDurability: false,
       pgliteWasmModule: wasmModule,
       fsBundle,

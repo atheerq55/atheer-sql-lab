@@ -1,3 +1,4 @@
+import { safeStorage } from './storage'
 const KEY = 'pgs.history'
 const LIMIT = 200
 
@@ -13,7 +14,7 @@ export type HistoryEntry = {
 
 export function loadHistory(): HistoryEntry[] {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = safeStorage.getItem(KEY)
     return raw ? (JSON.parse(raw) as HistoryEntry[]) : []
   } catch {
     return []
@@ -22,7 +23,7 @@ export function loadHistory(): HistoryEntry[] {
 
 export function saveHistory(entries: HistoryEntry[]) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(entries.slice(0, LIMIT)))
+    safeStorage.setItem(KEY, JSON.stringify(entries.slice(0, LIMIT)))
   } catch {
     /* quota — history is disposable */
   }
@@ -35,6 +36,6 @@ export function pushHistory(entry: HistoryEntry): HistoryEntry[] {
 }
 
 export function clearHistory(): HistoryEntry[] {
-  localStorage.removeItem(KEY)
+  safeStorage.removeItem(KEY)
   return []
 }

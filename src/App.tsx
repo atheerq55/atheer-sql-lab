@@ -1,6 +1,7 @@
+import { safeStorage } from './lib/storage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Results } from '@electric-sql/pglite'
-import { clearDb, getDb, loadSchema, purgeStorage, resetDb, runSql, type Relation } from './db/client'
+import { clearDb, getDb, loadSchema, resetDb, runSql, type Relation } from './db/client'
 import { SqlEditor } from './components/SqlEditor'
 import { ResultView } from './components/ResultView'
 import { SchemaPanel } from './components/SchemaPanel'
@@ -9,7 +10,7 @@ import { clamp, Splitter, useSplit } from './components/Splitter'
 import { clearHistory, loadHistory, pushHistory, type HistoryEntry } from './lib/history'
 import { formatSql, queryFromUrl, shareUrl } from './lib/sql'
 import { BOOT_CHANNEL, type BootProgress } from './db/boot-channel'
-import { restoreProject } from './db/client'
+import { restoreProject, storageMode } from './db/client'
 const DRAFT_KEY = 'pgs.draft'
 const THEME_KEY = 'pgs.theme'
 const STARTER = ''
@@ -24,7 +25,7 @@ function describeError(e: unknown): string {
 }
 
 export default function App() {
-  const [sql, setSql] = useState(() => queryFromUrl() ?? localStorage.getItem(DRAFT_KEY) ?? STARTER)
+  const [sql, setSql] = useState(() => queryFromUrl() ?? safeStorage.getItem(DRAFT_KEY) ?? STARTER)
   const [results, setResults] = useState<Results[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [ms, setMs] = useState(0)
@@ -33,18 +34,18 @@ export default function App() {
   const [schema, setSchema] = useState<Relation[]>([])
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [tab, setTab] = useState<'schema' | 'history'>('schema')
-  const [dark, setDark] = useState(() => localStorage.getItem(THEME_KEY) !== 'light')
+  const [dark, setDark] = useState(() => safeStorage.getItem(THEME_KEY) !== 'light')
   const [toast, setToast] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
   const [boot, setBoot] = useState<BootProgress | null>(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
+    safeStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
   }, [dark])
 
   useEffect(() => {
-    localStorage.setItem(DRAFT_KEY, sql)
+    safeStorage.setItem(DRAFT_KEY, sql)
   }, [sql])
 
   const refreshSchema = useCallback(() => {
@@ -52,6 +53,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return
     const ch = new BroadcastChannel(BOOT_CHANNEL)
     ch.onmessage = (e) => setBoot(e.data as BootProgress)
     return () => ch.close()
@@ -76,7 +78,7 @@ export default function App() {
   const run = useCallback(
     async (text: string) => {
       const trimmed = text.trim()
-      if (!trimmed || !ready) return
+      if (!trimmed || !ready || running) return
       setRunning(true)
       setError(null)
       const t0 = performance.now()
@@ -117,7 +119,7 @@ export default function App() {
         refreshSchema()
       }
     },
-    [ready, refreshSchema],
+    [ready, running, refreshSchema],
   )
 
   const onRun = useCallback(() => run(sql), [run, sql])
@@ -213,7 +215,7 @@ export default function App() {
           <span className="muted sm hide-sm">إعداد وتخصيص: أثير قاسم</span>
         </div>
         <button className="btn primary" onClick={onRun} disabled={!ready || running}>
-          {ready ? (running ? '…' : '▶') : '⏳'} {ready ? 'Run' : 'Loading....'} <kbd>⌘↵</kbd>
+          {ready ? (running ? '…' : '▶') : '⏳'} {ready ? 'Run' : 'جارٍ التحميل'} <kbd>⌘↵</kbd>
         </button>
         <button className="btn" onClick={onFormat}>
           تنسيق الكود
@@ -272,13 +274,16 @@ export default function App() {
     input.onchange = async () => {
       const file = input.files?.[0]
       if (!file) return
+      setRunning(true)
       try {
         await restoreProject(file)
         setSchema(await loadSchema())
-        alert('تم استعادة المشروع بنجاح')
+        setResults(null)
+        setError(null)
+        alert('تم استعادة المشروع مؤقتاً. احفظ نسخة قبل إغلاق الصفحة.')
       } catch (error) {
         alert('تعذر استعادة المشروع: ' + String(error))
-      }
+      } finally { setRunning(false) }
     }
     input.click()
   }}>
@@ -305,6 +310,7 @@ export default function App() {
         </button>
       </header>
 
+      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت: احفظي نسخة المشروع قبل إغلاق الصفحة. الجداول القديمة لم تُحذف.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظي نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
       <main
         className="layout"
         ref={layoutRef}
@@ -386,26 +392,16 @@ export default function App() {
       {bootError && (
         <div className="boot-error" role="alert">
           <div className="boot-card">
-            <h2>Postgres could not start</h2>
+            <h2>تعذر تشغيل PostgreSQL</h2>
             <pre>{bootError}</pre>
             <p className="muted">
-              This usually means the local database files are corrupt or left over from an older
-              version. Repairing deletes them and rebuilds the starter dataset — any tables you
-              created are lost, but query history is kept.
+              قد تكون المشكلة في توافق المتصفح أو التخزين أو الاتصال. لم تُحذف بياناتك. جرب إعادة التحميل أو متصفحاً آخر. يمكنك إغلاق الرسالة وحفظ الكود.
             </p>
             <div className="boot-actions">
               <button className="btn" onClick={() => location.reload()}>
-                Retry
+                إعادة المحاولة
               </button>
-              <button
-                className="btn outline-danger"
-                onClick={async () => {
-                  await purgeStorage()
-                  location.reload()
-                }}
-              >
-                Repair storage
-              </button>
+              <button className="btn" onClick={() => setBootError(null)}>إغلاق وحفظ الكود</button>
             </div>
           </div>
         </div>
@@ -423,12 +419,12 @@ function BootBar({ progress }: { progress: BootProgress | null }) {
   // server sends this gzipped, so any MB figure shown here would overstate the
   // actual download by ~3x.
   const label = downloading
-    ? 'Downloading Postgres engine'
+    ? 'تحميل محرك PostgreSQL'
     : progress?.phase === 'seeding'
-      ? 'Creating starter tables'
+      ? 'تهيئة الجداول'
       : progress?.phase === 'starting'
-        ? 'Starting Postgres'
-        : 'Loading'
+        ? 'تشغيل PostgreSQL'
+        : 'جارٍ التحميل'
 
   return (
     <div className="boot-bar" title="First visit downloads the Postgres WebAssembly build; it is cached afterwards.">

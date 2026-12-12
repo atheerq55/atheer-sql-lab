@@ -1,10 +1,13 @@
+import { safeStorage } from '../lib/storage'
 import { PGliteWorker } from '@electric-sql/pglite/worker'
-import type { Results } from '@electric-sql/pglite'
+import { PGlite, type Results } from '@electric-sql/pglite'
+import wasmUrl from 'pglite-asset/wasm?url'
+import dataUrl from 'pglite-asset/data?url'
 import seedSql from './seed.sql?raw'
 import { BOOT_CHANNEL, type BootProgress } from './boot-channel'
 
-const bootChannel = new BroadcastChannel(BOOT_CHANNEL)
-const reportBoot = (p: BootProgress) => bootChannel.postMessage(p)
+const bootChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(BOOT_CHANNEL) : null
+const reportBoot = (p: BootProgress) => bootChannel?.postMessage(p)
 
 // Plain OPFS directory name; the worker builds the filesystem itself so it can
 // size the access-handle pool. See src/db/pglite-worker.ts.
@@ -27,38 +30,50 @@ export type Relation = {
   columns: Column[]
 }
 
-let dbPromise: Promise<PGliteWorker> | null = null
-
-async function removeOpfsDir() {
-  try {
-    const root = await navigator.storage?.getDirectory?.()
-    await root?.removeEntry('pg-sandbox', { recursive: true })
-  } catch {
-    /* no OPFS dir, or no OPFS at all */
-  }
+type Db = PGliteWorker | PGlite
+let dbPromise: Promise<Db> | null = null
+let activeWorker: Worker | null = null
+export let storageMode = 'OPFS'
+const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const locks = typeof navigator.locks?.request === 'function'
+function deadline<T>(promise: Promise<T>, ms = 45000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('انتهت مهلة تشغيل PostgreSQL')), ms)
+    promise.then(v => { clearTimeout(timer); resolve(v) }, e => { clearTimeout(timer); reject(e) })
+  })
 }
-
-/** Deletes every trace of the sandbox database so the next boot starts clean. */
-export async function purgeStorage(): Promise<void> {
-  await removeOpfsDir()
+async function openWorker(dataDir: string, file?: File): Promise<PGliteWorker> {
+  const w = spawn()
   try {
-    const dbs = (await indexedDB.databases?.()) ?? []
-    await Promise.all(
-      dbs
-        .map((d) => d.name)
-        .filter((n): n is string => !!n && n.includes('pg-sandbox'))
-        .map(
-          (n) =>
-            new Promise<void>((resolve) => {
-              const req = indexedDB.deleteDatabase(n)
-              req.onsuccess = req.onerror = req.onblocked = () => resolve()
-            }),
-        ),
-    )
-  } catch {
-    /* nothing to delete */
+    const db = await deadline((async () => {
+      const instance = await PGliteWorker.create(w, { dataDir, ...(file ? { loadDataDir: file } : {}) })
+      await instance.waitReady
+      return instance
+    })())
+    activeWorker = w
+    return db
+  } catch (e) { w.terminate(); throw e }
+}
+async function createMemory(file?: File): Promise<PGlite> {
+  const [pgliteWasmModule, fsBundle] = await deadline(Promise.all([
+    fetch(wasmUrl).then(async r => { if (!r.ok) throw new Error('WASM download failed'); return WebAssembly.compile(await r.arrayBuffer()) }),
+    fetch(dataUrl).then(r => { if (!r.ok) throw new Error('Data download failed'); return r.blob() }),
+  ]))
+  return new PGlite({ dataDir: 'memory://', pgliteWasmModule, fsBundle, ...(file ? { loadDataDir: file } : {}) })
+}
+async function openDb(): Promise<Db> {
+  // Keep the original desktop data directory intact. Alternate storage never deletes it.
+  if (locks && typeof BroadcastChannel !== 'undefined' && !mobile && typeof navigator.storage?.getDirectory === 'function') {
+    try { const db = await openWorker(DATA_DIR); storageMode = 'OPFS'; return db } catch { /* try compatible storage */ }
   }
-  localStorage.removeItem(SEEDED_KEY)
+  if (locks && typeof BroadcastChannel !== 'undefined' && typeof indexedDB !== 'undefined') {
+    try { const db = await openWorker('idb://pg-sandbox-mobile'); storageMode = 'IndexedDB'; return db } catch { /* temporary fallback */ }
+  }
+  // PGliteWorker requires Web Locks. Use a single local engine when unavailable.
+  storageMode = 'Memory'
+  reportBoot({ phase: 'starting' })
+  const db = await createMemory()
+  try { await deadline(db.waitReady); return db } catch (e) { void db.close().catch(() => {}); throw e }
 }
 
 function spawn() {
@@ -67,12 +82,11 @@ function spawn() {
   })
 }
 
-export function getDb(): Promise<PGliteWorker> {
+export function getDb(): Promise<Db> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const db = await PGliteWorker.create(spawn(), { dataDir: DATA_DIR })
-      await db.waitReady
-      if (!localStorage.getItem(SEEDED_KEY)) {
+      const db = await openDb()
+      if (storageMode === 'Memory' || !safeStorage.getItem(SEEDED_KEY)) {
         const { rows } = await db.query<{ n: number }>(
           `SELECT count(*)::int AS n FROM pg_class c
              JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -82,7 +96,7 @@ export function getDb(): Promise<PGliteWorker> {
           reportBoot({ phase: 'seeding' })
           await db.exec(seedSql)
         }
-        localStorage.setItem(SEEDED_KEY, '1')
+        safeStorage.setItem(SEEDED_KEY, '1')
       }
       reportBoot({ phase: 'ready' })
       return db
@@ -98,7 +112,8 @@ export function getDb(): Promise<PGliteWorker> {
 /** Runs one or more statements. Returns one result set per statement. */
 export async function runSql(sql: string): Promise<Results[]> {
   const db = await getDb()
-  return db.exec(sql)
+  const results = await db.exec(sql)
+  return results
 }
 
 /** Drops every user schema, leaving an empty public schema. */
@@ -114,7 +129,7 @@ export async function clearDb(): Promise<void> {
   }
   await db.exec(`CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO public;`)
   // Keep the flag set so an empty database survives a reload instead of reseeding.
-  localStorage.setItem(SEEDED_KEY, '1')
+  safeStorage.setItem(SEEDED_KEY, '1')
 }
 
 /** Wipes every user schema and restores the starter dataset. */
@@ -196,11 +211,19 @@ export async function loadSchema(): Promise<Relation[]> {
   return [...byKey.values()]
 }
 export async function restoreProject(file: File): Promise<void> {
-  const restoredDb = await PGliteWorker.create(spawn(), {
-    dataDir: 'atheer-project-' + crypto.randomUUID(),
-    loadDataDir: file
-  })
-
-  await restoredDb.waitReady
-  dbPromise = Promise.resolve(restoredDb)
+  const previous = await getDb()
+  const oldWorker = activeWorker
+  let restored: Db
+  if (locks && typeof BroadcastChannel !== 'undefined') {
+    restored = await openWorker('memory://', file)
+  } else {
+    restored = await createMemory(file)
+    await deadline(restored.waitReady)
+    activeWorker = null
+  }
+  dbPromise = Promise.resolve(restored)
+  storageMode = 'Memory'
+  // The previous database remains on disk. Imported projects are temporary until exported.
+  try { await deadline(previous.close(), 3000) } catch { /* release old worker below */ }
+  oldWorker?.terminate()
 }
