@@ -1,3 +1,18 @@
+# Atheer SQL Lab
+
+معمل أثير التفاعلي لقواعد البيانات
+
+التطوير والتخصيص التعليمي: أثير محمد القاسم
+
+© 2026 Atheer Qassem — Original Contributions
+
+الرابط الرسمي:
+https://atheerq55.github.io/atheer-sql-lab/
+
+مبني على المشروع مفتوح المصدر pg-sandbox، مع المحافظة على حقوق المطور الأصلي وترخيصه.
+
+---
+
 # pg-sandbox
 
 **Live: https://aviv-rs.github.io/pg-sandbox/**
