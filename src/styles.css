@@ -462,3 +462,118 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
   .cm-editor { font-size: 16px !important; }
   .boot-actions { flex-wrap: wrap; }
 }
+
+
+/* Atheer Labs visual refresh — database and storage code remain unchanged. */
+:root {
+  --bg:#edf3f6; --panel:#fff; --panel-2:#f3f7f9;
+  --border:#c6d7e1; --text:#16283d; --muted:#526b7e;
+  --accent:#006c6c; --accent-text:#fff; --ok:#087e68;
+  --shadow:0 2px 8px rgba(18,36,58,.05); --radius:12px;
+}
+:root[data-theme='dark'] {
+  --bg:#0b172a; --panel:#14243a; --panel-2:#1b3047;
+  --border:#344e65; --text:#eaf3fa; --muted:#b0c6d4;
+  --accent:#59d1c5; --accent-text:#08252b; --ok:#64d6b0;
+  --shadow:0 2px 10px rgba(0,0,0,.2);
+}
+.brand-banner {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:10px 18px; flex:0 0 auto; background:#0d1729; color:#c9dbe5;
+  border-bottom:1px solid #294357;
+}
+.brand-image {width:88px;height:88px;flex:0 0 auto;object-fit:contain;border-radius:12px;border:1px solid #d8b66b;}
+.brand-copy {min-width:0;text-align:right;overflow-wrap:anywhere;}
+.brand-copy h1 {margin:0 0 3px;font-size:clamp(19px,3vw,30px);line-height:1.15;color:#e6c578;letter-spacing:.035em;}
+.brand-copy p {margin:2px 0;font-size:13px;line-height:1.4;}
+.toolbar {gap:8px; padding:10px 14px; align-items:center;}
+.workspace-title {font-size:17px; margin:0 10px 0 0;}
+.btn {justify-content:center;font-weight:650;min-height:40px;}
+.tools-menu {position:relative;min-width:0;}
+.tools-menu summary {list-style:none;white-space:nowrap;}
+.tools-menu summary::-webkit-details-marker {display:none;}
+.tools-actions {position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:min(320px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.tools-actions .btn {flex:1 1 130px;white-space:normal;}
+.pane-head {font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.pane-subtitle {font-size:12px;color:var(--muted);font-weight:500;}
+.pane-body.editor,.cm-editor,.cm-content,.cm-scroller,.grid-scroll,pre.error {direction:ltr;text-align:left;}
+.pane-body.muted {padding:14px;}
+.editor-pane.expanded {flex-basis:75%;}
+.result-bar {flex-wrap:wrap;min-width:0;}
+.result-bar .tabs {max-width:100%;overflow:auto;white-space:nowrap;}
+.grid-scroll {min-width:0;max-width:100%;}
+.rel-head,.rel-toggle,.rel-name {min-width:0;overflow-wrap:anywhere;}
+.brand-footer {text-align:center;font-size:12px;color:var(--muted);padding:7px 10px;flex:0 0 auto;overflow-wrap:anywhere;}
+@media (min-width:901px) {
+  .layout {grid-template-columns:minmax(0,1fr) 8px minmax(220px,min(var(--side-w,360px),40vw));}
+  .editor-pane {flex-basis: min(var(--editor-h,60%),calc(100% - 120px));}
+  .editor-pane.expanded {flex-basis:min(75%,calc(100% - 120px));}
+}
+@media (max-width:900px) {
+  html,body,#root,.app {width:100%;max-width:100%;}
+  .brand-banner {padding:8px 10px;gap:10px;}
+  .brand-image {width:78px;height:78px;}
+  .brand-copy h1 {font-size:clamp(17px,5vw,25px);}
+  .brand-copy p {font-size:clamp(10px,3.1vw,13px);}
+  .workspace-title {flex-basis:100%;text-align:right;margin:0 0 2px;}
+  .toolbar {padding:8px;gap:6px;}
+  .toolbar > .btn {flex:1 1 auto;min-width:0;}
+  .toolbar > .spacer {display:none;}
+  .tools-menu {flex:1 1 auto;}
+  .tools-menu summary {width:100%;}
+  .tools-menu[open] {flex-basis:100%;}
+  .tools-actions {position:static;width:100%;box-shadow:none;margin-top:6px;}
+  .btn {min-height:44px;font-size:14px;}
+  .layout {gap:10px;}
+  .editor-pane {height:clamp(240px,38vh,430px);min-height:240px;}
+  .editor-pane.expanded {flex:none;height:65vh;min-height:300px;}
+  .result-pane {min-height:180px;max-height:55vh;}
+  .col.side .pane {min-height:190px;}
+  .toast {max-width:calc(100vw - 24px);overflow-wrap:anywhere;}
+}
+
+/* SQL edition: deep burgundy + white, distinct from Python's teal. */
+:root {
+  --bg:#f7f3f4; --panel:#ffffff; --panel-2:#fbf7f8;
+  --border:#e2d2d8; --text:#321c29; --muted:#735867;
+  --accent:#731d3c; --accent-text:#ffffff; --ok:#16734f;
+  --shadow:0 2px 8px rgba(65,25,42,.06);
+}
+:root[data-theme='dark'] {
+  --bg:#1c1018; --panel:#2c1c26; --panel-2:#39242f;
+  --border:#634352; --text:#fff3f6; --muted:#e2bfcf;
+  --accent:#f1a6c0; --accent-text:#361326; --ok:#90dfbb;
+}
+.brand-banner {background:#421328;color:#fff5f6;border-bottom:2px solid #b78d48;}
+.brand-copy h1 {color:#f3d18c;}
+.brand-image {width:108px;height:108px;}
+.btn.primary {font-weight:750;}
+.btn:focus-visible,.tab:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+.pane-head {background:var(--panel);}
+.pane-subtitle {direction:ltr;}
+.workspace-nav {display:none;}
+@media (min-width:901px) {
+  .layout {grid-template-columns:minmax(0,1fr) 8px minmax(220px,min(var(--side-w,360px),29vw));}
+  .editor-pane {min-height:160px;flex-basis:min(var(--editor-h,60%),calc(100% - 145px));}
+  .result-pane {min-height:120px;}
+  .cm-editor {font-size:16px !important;}
+}
+@media (max-width:900px) {
+  html,body,#root,.app {max-width:100%;}
+  body {overflow-x:hidden;}
+  .brand-image {width:84px;height:84px;}
+  .brand-copy p {overflow-wrap:anywhere;}
+  .toolbar {padding:8px;gap:6px;}
+  .toolbar > .btn.primary {flex:1 1 90px;}
+  .col.main,.col.side,.pane,.pane-body {min-width:0;max-width:100%;}
+  .layout {padding:8px;gap:8px;}
+  .col {gap:8px;}
+  .editor-pane {height:clamp(300px,43vh,520px);}
+  .editor-pane.expanded {height:72vh;}
+  .result-pane {min-height:215px;max-height:65vh;}
+  .workspace-nav {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--panel-2);border-top:1px solid var(--border);}
+  .workspace-nav a {color:var(--accent);font-weight:650;text-decoration:none;padding:5px 4px;}
+  .result-bar .spacer {display:none;}
+  .tools-actions .btn {min-width:0;overflow-wrap:anywhere;}
+  .cm-editor {font-size:16px !important;}
+}
