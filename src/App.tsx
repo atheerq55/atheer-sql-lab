@@ -34,7 +34,8 @@ export default function App() {
   const [schema, setSchema] = useState<Relation[]>([])
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [tab, setTab] = useState<'schema' | 'history'>('schema')
-  const [dark, setDark] = useState(() => safeStorage.getItem(THEME_KEY) !== 'light')
+  const [dark, setDark] = useState(() => safeStorage.getItem(THEME_KEY) === 'dark')
+  const [expanded, setExpanded] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
   const [boot, setBoot] = useState<BootProgress | null>(null)
@@ -208,18 +209,28 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="toolbar">
-        <div className="brand">
-          <span className="logo">▤</span>
-          <strong>Atheer SQL Lab</strong>
-          <span className="muted sm hide-sm">إعداد وتخصيص: أثير قاسم</span>
+      <header className="brand-banner" aria-label="Atheer Labs">
+        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="ATHEER LABS" />
+        <div className="brand-copy">
+          <h1>ATHEER SQL LAB</h1>
+          <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
+          <p>Developed by Atheer Mohammed Qassem</p>
         </div>
+      </header>
+      <header className="toolbar">
+        <h2 className="workspace-title" dir="rtl">معمل قواعد البيانات</h2>
         <button className="btn primary" onClick={onRun} disabled={!ready || running}>
           {ready ? (running ? '…' : '▶') : '⏳'} {ready ? 'Run' : 'جارٍ التحميل'} <kbd>⌘↵</kbd>
         </button>
         <button className="btn" onClick={onFormat}>
           تنسيق الكود
         </button>
+        <button className="btn" onClick={() => setExpanded((v) => !v)} aria-pressed={expanded}>
+          {expanded ? 'Restore' : 'Expand ⛶'}
+        </button>
+        <details className="tools-menu">
+          <summary className="btn">Files &amp; Tools ▾</summary>
+          <div className="tools-actions">
         <button className="btn" onClick={() => {
   const blob = new Blob([sql], { type: 'text/plain;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -303,6 +314,8 @@ export default function App() {
         >
           بدء مشروع جديد
         </button>
+          </div>
+        </details>
         {!ready && !bootError && <BootBar progress={boot} />}
         <span className="spacer" />
         <button className="btn ghost" onClick={() => setDark((d) => !d)} title="Toggle theme">
@@ -322,8 +335,8 @@ export default function App() {
         }
       >
         <section className="col main" ref={mainRef}>
-          <div className="pane editor-pane">
-           <div className="pane-head">محرر أوامر SQL</div>
+          <div id="sql-editor" className={`pane editor-pane${expanded ? ' expanded' : ''}`}>
+           <div className="pane-head" dir="rtl">محرر أوامر SQL <span className="pane-subtitle">PostgreSQL</span></div>
             <div className="pane-body editor">
               <SqlEditor
                 value={sql}
@@ -334,6 +347,7 @@ export default function App() {
                 dark={dark}
               />
             </div>
+            <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-output')?.scrollIntoView({ block: 'start' }) }}>Output ↓</a><span className="pane-subtitle">SQL</span></div>
           </div>
           <Splitter
             orientation="row"
@@ -342,9 +356,10 @@ export default function App() {
             onNudge={(d) => editorH.save(clamp(editorH.size + d * 2, 15, 85))}
             onReset={editorH.reset}
           />
-          <div className="pane result-pane">
-            <div className="pane-head">نتائج التنفيذ</div>
+          <div id="sql-output" className="pane result-pane">
+            <div className="pane-head" dir="rtl">نتائج التنفيذ <span className="pane-subtitle">Output</span></div>
             <ResultView results={results} error={error} ms={ms} running={running} />
+            <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-editor')?.scrollIntoView({ block: 'start' }) }}>Editor ↑</a></div>
           </div>
         </section>
 
@@ -369,7 +384,7 @@ export default function App() {
                 className={tab === 'history' ? 'tab active' : 'tab'}
                 onClick={() => setTab('history')}
               >
-                سطر الاوامر
+                سجل الأوامر
               </button>
             </div>
             {tab === 'schema' ? (
@@ -407,6 +422,7 @@ export default function App() {
         </div>
       )}
 
+      <footer className="brand-footer">ATHEER LABS · Developed by Atheer Mohammed Qassem</footer>
       {toast && <div className="toast">{toast}</div>}
     </div>
   )
