@@ -1,107 +1,68 @@
 # Atheer SQL Lab
 
-معمل أثير التفاعلي لقواعد البيانات
+### معمل أثير التفاعلي لتعليم قواعد البيانات وSQL
 
-التطوير والتخصيص التعليمي: أثير محمد القاسم
+**[▶ جرّب المعمل مباشرة](https://atheerq55.github.io/atheer-sql-lab/)**
 
-© 2026 Atheer Qassem — Original Contributions
+معمل تعليمي تفاعلي لتطبيق أوامر SQL على قاعدة بيانات PostgreSQL حقيقية تعمل بالكامل داخل متصفح الطالب، دون خادم ودون حساب ودون تثبيت.
 
-الرابط الرسمي:
-https://atheerq55.github.io/atheer-sql-lab/
-
-مبني على المشروع مفتوح المصدر pg-sandbox، مع المحافظة على حقوق المطور الأصلي وترخيصه.
+An interactive SQL lab running real PostgreSQL entirely in the student's browser — no server, no account, no installation.
 
 ---
 
-# pg-sandbox
+## لماذا هذا المعمل؟
 
-**Live: https://aviv-rs.github.io/pg-sandbox/**
+تعليم قواعد البيانات يحتاج تطبيقًا عمليًا فوريًا، لكن إعداد خادم قاعدة بيانات لكل طالب عقبة متكررة. يحل هذا المعمل المشكلة بتشغيل PostgreSQL داخل تبويب المتصفح نفسه، فيكتب الطالب الاستعلام ويشغّله ويرى النتيجة مباشرة، وتبقى بياناته على جهازه.
 
-A free, open-source Postgres playground that runs **entirely in your browser**.
+## المزايا
 
-A spiritual successor to [pg-sql.com](https://pg-sql.com/), which stopped being maintained and
-now fails on CORS. This version has no backend to break: there is no API, no database server,
-and no account. Real Postgres, compiled to WebAssembly ([PGlite](https://pglite.dev/)), executes
-in a Web Worker inside your tab.
+- **PostgreSQL 17 حقيقي** داخل المتصفح عبر WebAssembly (PGlite)، بصياغة كاملة تشمل CTEs ودوال النوافذ و`jsonb` والمشغلات وPL/pgSQL.
+- **تنفيذ نصوص متعددة العبارات** مع تبويب نتيجة مستقل لكل عبارة.
+- **متصفح مخطط (Schema)** يعرض الجداول والأنواع والمفاتيح الأساسية والخارجية، مع تصفية وإدراج بالنقر.
+- **إكمال تلقائي** واعٍ بالمخطط داخل المحرر.
+- **سجل استعلامات** محفوظ محليًا مع إعادة تشغيل وتحميل في المحرر.
+- **تنسيق SQL وتصدير CSV** وروابط قابلة للمشاركة تحمل الاستعلام في الرابط.
+- **بيانات بداية جاهزة** (`users`، `cities`، `photos`، `comments`، `likes`) تناسب تمارين مقررات قواعد البيانات التمهيدية.
+- **إعادة تعيين قاعدة البيانات** بزر Reset Db لاستعادة بيانات البداية.
+- **مظهر داكن وفاتح**، وتبقى المسودات بعد تحديث الصفحة.
+- **اختصارات لوحة مفاتيح:** التشغيل بـ`Cmd/Ctrl + Enter` والتنسيق بـ`Cmd/Ctrl + Shift + F`.
 
-## Why this design
+## الخصوصية
 
-| Concern | How it's handled |
-| --- | --- |
-| Hosting cost | Static files on GitHub Pages. $0. |
-| Maintenance | No server, no API keys, no database to babysit. |
-| Per-user isolation | Each browser gets its own Postgres in OPFS. Nobody shares state, so nothing needs auth. |
-| CORS | Impossible — there are no cross-origin requests. |
-| Offline | Works after first load. |
-| Arbitrary SQL safety | Your SQL only ever touches your own sandbox. `DROP DATABASE` is your problem, not ours. |
+لا يغادر أي شيء جهاز الطالب: قاعدة البيانات محفوظة محليًا في متصفحه (OPFS)، وسجل الاستعلامات والمسودات في التخزين المحلي. لا توجد مزامنة بين الأجهزة، ومسح بيانات الموقع يحذف كل شيء.
 
-## Features
+## طريقة الاستخدام
 
-- Full Postgres 17 syntax — CTEs, window functions, `jsonb`, triggers, `PL/pgSQL`, extensions.
-- Multi-statement scripts; one result tab per statement.
-- Schema browser with types, primary keys and foreign keys, plus filter and click-to-insert.
-- Schema-aware autocomplete in the editor.
-- Query history, persisted locally, with rerun and load-into-editor.
-- `Format` (sql-formatter), CSV export, shareable links (query encoded in the URL hash).
-- `Reset Db` — drops every user schema and restores the starter dataset.
-- Dark and light themes; drafts survive a refresh.
+1. افتح [رابط المعمل](https://atheerq55.github.io/atheer-sql-lab/).
+2. اكتب استعلامك في المحرر ثم شغّله بـ`Cmd/Ctrl + Enter`.
+3. استكشف الجداول من متصفح المخطط، وصدّر النتائج CSV عند الحاجة.
+4. استخدم Reset Db للعودة إلى بيانات البداية في أي وقت.
 
-### Keyboard
-
-| Shortcut | Action |
-| --- | --- |
-| `Cmd/Ctrl + Enter` | Run |
-| `Cmd/Ctrl + Shift + F` | Format |
-
-## Where your data lives
-
-Nothing leaves your machine.
-
-- **Database** — OPFS (`opfs-ahp://pg-sandbox`), per browser profile and origin.
-- **Query history / draft / theme** — `localStorage`.
-
-Clearing site data for the origin wipes all of it. There is no sync between devices by design.
-
-## Run locally
+## التشغيل محليًا
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Deploy your own
+النشر على GitHub Pages يتم تلقائيًا عبر GitHub Actions عند الدفع إلى فرع `main`.
 
-1. Push to GitHub.
-2. **Settings → Pages → Source: GitHub Actions**.
-3. Push to `main`. `.github/workflows/deploy.yml` builds and publishes.
+## متطلبات المتصفح
 
-`vite.config.ts` uses `base: './'`, so it works both at `user.github.io/repo/` and on a custom
-domain with no config change.
+Chrome/Edge 108+ أو Firefox 111+ أو Safari 17+. أول تحميل يجلب نحو 16 MB (نحو 3.6 MB مضغوطة) ثم تُخزّن مؤقتًا، ويعمل المعمل دون اتصال بعد أول تحميل.
 
-## Tests
+## الفئة المستهدفة
 
-An end-to-end smoke test drives a real Chrome and checks boot, DDL, multi-statement execution,
-error reporting, OPFS persistence across reload, and `Reset Db`:
+طلاب مقررات أساسيات قواعد البيانات في التعليم العالي، والمعلمون الذين يريدون بيئة تطبيق SQL فورية داخل المحاضرة دون إعداد خوادم.
 
-```bash
-npm run build
-npm run preview &          # serves on :4173
-npm i -D playwright-core
-node scripts/smoke.mjs   # boot, DDL, persistence, reset
-node scripts/verify.mjs  # layout, Clear Db, empty-db persistence
-```
+## عن المطوّرة والمساهمة
 
-## Starter dataset
+**أثير محمد عبدالله قاسم** — ماجستير تحليل بيانات الأعمال، جامعة الملك خالد (2025). رئيسة قسم الرياضيات وعضو هيئة تدريس لبرامج دبلوم جامعية في قواعد البيانات وPython والبرمجة. التطوير والتخصيص التعليمي لهذا المعمل جزء من مشروع **ATHEER LABS** للمعامل التعليمية التفاعلية، ويقابله [معمل Python التفاعلي](https://github.com/atheerq55/atheer-python-lab).
 
-`users`, `cities`, `photos`, `comments`, `likes` — the shape used by most intro-Postgres
-courses, so existing exercises still work. It lives in `src/db/seed.sql`; edit it and
-`Reset Db` picks up the change.
+هذا المعمل مبني على المشروع مفتوح المصدر [pg-sandbox](https://github.com/aviv-rs/pg-sandbox)، مع المحافظة على حقوق المطور الأصلي وترخيصه.
 
-## Browser support
+© 2026 Atheer Mohammed Abdullah Qassim — Original Contributions
 
-Needs OPFS with sync access handles in workers: Chrome/Edge 108+, Firefox 111+, Safari 17+.
-First load pulls ~16 MB of WASM and data (~3.6 MB gzipped), then it is cached.
+## الترخيص
 
-## License
-
-MIT. Not affiliated with pg-sql.com or its author.
+MIT — انظر ملف [LICENSE](LICENSE).
