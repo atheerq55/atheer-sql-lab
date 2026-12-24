@@ -577,3 +577,33 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
   .tools-actions .btn {min-width:0;overflow-wrap:anywhere;}
   .cm-editor {font-size:16px !important;}
 }
+
+/* Atheer Labs: visible student navigation (how-to / exercises / instant feedback). */
+.lab-nav {
+  display: flex; gap: 8px; flex-wrap: wrap; flex: 0 0 auto;
+  padding: 10px 12px; background: var(--panel);
+  border-bottom: 2px solid #731d3c;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+}
+.lab-nav-btn {
+  flex: 1 1 100px; min-height: 46px; display: inline-flex;
+  align-items: center; justify-content: center; padding: 8px 10px;
+  border-radius: 12px; border: 2px solid #731d3c;
+  background: #fbf0f4; color: #5c0e2e;
+  font: inherit; font-size: 16px; font-weight: 700;
+  text-decoration: none; text-align: center; cursor: pointer;
+}
+.lab-nav-btn:active { background: #731d3c; color: #fff; }
+.lab-nav-btn:focus-visible { outline: 2px solid #b78d48; outline-offset: 2px; }
+.lab-nav-feedback { background: #731d3c; color: #fff; }
+.lab-help {
+  flex: 0 0 auto; padding: 14px 18px; background: var(--panel-2);
+  border-bottom: 1px solid var(--border); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+}
+.lab-help h2 { margin: 0 0 8px; font-size: 18px; color: #731d3c; }
+.lab-help ol { margin: 0 0 12px; padding-inline-start: 22px; line-height: 1.9; font-size: 15px; }
+.lab-help code { direction: ltr; unicode-bidi: embed; font-family: var(--mono); }
+:root[data-theme='dark'] .lab-nav-btn { background: #39242f; color: #fff3f6; border-color: #f1a6c0; }
+:root[data-theme='dark'] .lab-nav-feedback { background: #f1a6c0; color: #361326; }
+:root[data-theme='dark'] .lab-help h2 { color: #f1a6c0; }

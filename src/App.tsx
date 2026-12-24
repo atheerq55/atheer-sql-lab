@@ -39,6 +39,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
   const [boot, setBoot] = useState<BootProgress | null>(null)
+  const [showHelp, setShowHelp] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -210,13 +211,58 @@ export default function App() {
   return (
     <div className="app">
       <header className="brand-banner" aria-label="Atheer Labs">
-        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="ATHEER LABS" />
+        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.webp`} alt="ATHEER LABS" />
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
           <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
           <p>Developed by Atheer Mohammed Qassem</p>
         </div>
       </header>
+      <nav className="lab-nav" aria-label="روابط المعمل" dir="rtl">
+        <button
+          type="button"
+          className="lab-nav-btn"
+          aria-expanded={showHelp}
+          onClick={() => setShowHelp((v) => !v)}
+        >
+          طريقة الاستخدام
+        </button>
+        <a
+          className="lab-nav-btn"
+          href="https://github.com/atheerq55/atheer-sql-lab/blob/main/EXERCISES.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          التمارين
+        </a>
+        <a className="lab-nav-btn lab-nav-feedback" href="feedback.html" target="_blank" rel="noopener noreferrer">
+          التصحيح الفوري
+        </a>
+        <a className="lab-nav-btn" href="errors.html" target="_blank" rel="noopener noreferrer">
+          شرح الأخطاء
+        </a>
+        <a className="lab-nav-btn" href="levels.html" target="_blank" rel="noopener noreferrer">
+          التمارين المتدرجة
+        </a>
+        <a className="lab-nav-btn" href="datasets/" target="_blank" rel="noopener noreferrer">
+          بيانات التدريب
+        </a>
+      </nav>
+      {showHelp && (
+        <section className="lab-help" dir="rtl" aria-label="طريقة استخدام المعمل">
+          <h2>طريقة استخدام المعمل</h2>
+          <ol>
+            <li>اكتب أمر SQL في المحرر، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
+            <li>اضغط زر <strong>Run</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
+            <li>قسم «الجداول» يعرض الجداول المتاحة وأعمدتها، و«سجل الأوامر» يحفظ أوامرك السابقة.</li>
+            <li>زر «تنسيق الكود» يرتب الأمر، وزر «مشاركة» ينسخ رابطًا فيه كودك.</li>
+            <li>للتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
+          </ol>
+          <button type="button" className="btn" onClick={() => setShowHelp(false)}>
+            إغلاق
+          </button>
+        </section>
+      )}
       <header className="toolbar">
         <h2 className="workspace-title" dir="rtl">معمل قواعد البيانات</h2>
         <button className="btn primary" onClick={onRun} disabled={!ready || running}>
@@ -422,7 +468,7 @@ export default function App() {
         </div>
       )}
 
-      <footer className="brand-footer">ATHEER LABS · Developed by Atheer Mohammed Qassem</footer>
+      <footer className="brand-footer" dir="rtl">© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />Developed by Atheer Mohammed Qassem</footer>
       {toast && <div className="toast">{toast}</div>}
     </div>
   )
