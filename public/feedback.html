@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التصحيح الفوري — معمل أثير SQL</title>
+<style>
+  :root{
+    --burgundy:#6d1220; --burgundy-2:#8a1c2e; --gold:#b8862b; --gold-soft:#f3e5c3;
+    --bg:#faf6ef; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58; --line:#e7dcc8;
+    --ok:#1e7a3c; --ok-bg:#e7f4ea; --near:#9a6a00; --near-bg:#fdf3d7; --bad:#a11c2e; --bad-bg:#fbe9ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:19px;line-height:1.75}
+  header{background:linear-gradient(135deg,var(--burgundy),var(--burgundy-2));color:#fff;
+    padding:28px 20px 22px;text-align:center;border-bottom:4px solid var(--gold)}
+  header .brand{letter-spacing:3px;color:var(--gold-soft);font-size:15px}
+  header h1{margin:6px 0 4px;font-size:30px}
+  header p{margin:0;color:#f0dcc8;font-size:17px}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  .progress{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:22px;position:sticky;top:10px;z-index:5;
+    box-shadow:0 4px 14px rgba(109,18,32,.08)}
+  .progress .row{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .bar{height:14px;background:var(--gold-soft);border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--burgundy-2));
+    border-radius:99px;transition:width .4s}
+  h2.section{color:var(--burgundy);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:30px 0 16px}
+  .ex{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px;margin-bottom:20px;box-shadow:0 3px 10px rgba(109,18,32,.05)}
+  .ex.solved{border-color:var(--ok)}
+  .ex h3{margin:0 0 8px;font-size:22px;color:var(--burgundy)}
+  .ex h3 .tick{display:none;color:var(--ok)}
+  .ex.solved h3 .tick{display:inline}
+  .ex p{margin:6px 0 12px}
+  code{background:var(--gold-soft);padding:1px 7px;border-radius:6px;font-size:17px;direction:ltr;unicode-bidi:embed}
+  textarea{width:100%;min-height:130px;direction:ltr;text-align:left;
+    font-family:Consolas,"Courier New",monospace;font-size:17px;line-height:1.6;
+    border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fffdf8;color:var(--ink)}
+  textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:9px 26px;cursor:pointer;border:1.5px solid var(--burgundy)}
+  .check{background:var(--burgundy);color:#fff}
+  .check:hover{background:var(--burgundy-2)}
+  .hintb{background:#fff;color:var(--burgundy)}
+  .hintb:hover{background:var(--gold-soft)}
+  .feedback{display:none;margin-top:14px;border-radius:12px;padding:13px 16px;font-size:18px}
+  .feedback.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+  .feedback.near{display:block;background:var(--near-bg);color:var(--near);border:1px solid var(--near)}
+  .feedback.bad{display:block;background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+  .feedback ul{margin:6px 0 0;padding-inline-start:22px}
+  .hint{display:none;margin-top:12px;background:var(--gold-soft);border-radius:12px;padding:12px 16px}
+  .hint.show{display:block}
+  footer{text-align:center;color:var(--muted);font-size:16px;padding:0 16px 34px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ATHEER LABS</div>
+  <h1>معمل أثير SQL: التصحيح الفوري للتمارين</h1>
+  <p>اكتبي الحل واضغطي «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a></p>
+</header>
+<main>
+  <div class="progress">
+    <div class="row"><span>تقدمك</span><span id="counter">أنجزتِ 0 من 3 تمارين</span></div>
+    <div class="bar"><div id="barfill"></div></div>
+  </div>
+  <div id="app"></div>
+</main>
+<footer>إعداد: أثير محمد عبدالله قاسم — <a href="https://atheerq55.github.io/atheer-sql-lab/">الرجوع إلى معمل SQL</a></footer>
+
+<script>
+/*__CHECKER_START__*/
+function norm(s){return (s||"").replace(/\s+/g," ").trim();}
+function low(s){return norm(s).toLowerCase();}
+
+var EXERCISES=[
+ {id:"sql1",section:"تمارين SQL",title:"1. العرض والفرز",
+  q:"اعرضي كل أعمدة جدول <code>users</code> مرتبة حسب الاسم.",
+  starter:"",
+  hint:"كل الأعمدة تعني نجمة بعد SELECT، والترتيب يكون بعبارة ORDER BY يتبعها عمود الاسم.",
+  checks:[
+   {label:"اختيار كل الأعمدة بـSELECT *",test:function(c){return /select\s+\*/.test(low(c));}},
+   {label:"من جدول users",test:function(c){return /from\s+users\b/.test(low(c));}},
+   {label:"الترتيب بـORDER BY حسب الاسم",test:function(c){return /order\s+by\s+(users\.)?(name|username|full_name)\b/.test(low(c));}}
+  ]},
+ {id:"sql2",section:"تمارين SQL",title:"2. التجميع",
+  q:"احسبي عدد المستخدمين في كل مدينة من جدول <code>users</code> بـ<code>GROUP BY</code>، ورتّبي النتيجة تنازليًا حسب العدد.",
+  starter:"",
+  hint:"العدد يكون بـCOUNT، والتجميع حسب عمود المدينة، والترتيب التنازلي يحتاج DESC بعد ORDER BY.",
+  checks:[
+   {label:"عدّ المستخدمين بـCOUNT",test:function(c){return /count\s*\(/.test(low(c));}},
+   {label:"من جدول users",test:function(c){return /from\s+users\b/.test(low(c));}},
+   {label:"التجميع حسب المدينة بـGROUP BY",test:function(c){return /group\s+by\s+(users\.)?(city|city_id)\b/.test(low(c));}},
+   {label:"ترتيب تنازلي بـORDER BY ... DESC",test:function(c){return /order\s+by[\s\S]*\bdesc\b/.test(low(c));}}
+  ]},
+ {id:"sql3",section:"تمارين SQL",title:"3. التصفية بعد التجميع",
+  q:"اعرضي المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code>.",
+  starter:"",
+  hint:"اربطي الجدولين بـJOIN على مفتاح المستخدم، وجمّعي حسب المستخدم، ثم صفّي العدد بـHAVING لا بـWHERE.",
+  checks:[
+   {label:"ربط photos بـJOIN",test:function(c){return /join\s+photos\b/.test(low(c));}},
+   {label:"شرط الربط بـON بين الجدولين",test:function(c){return /\bon\b[\s\S]*=/.test(low(c));}},
+   {label:"التجميع حسب المستخدم بـGROUP BY",test:function(c){return /group\s+by/.test(low(c));}},
+   {label:"تصفية العدد بأكثر من 3 بـHAVING COUNT",test:function(c){return /having\s+count\s*\([^)]*\)\s*>\s*3/.test(low(c));}}
+  ]}
+];
+
+function gradeExercise(ex,code){
+  var missing=[],passed=0;
+  ex.checks.forEach(function(ch){
+    var ok=false;
+    try{ok=!!ch.test(code||"");}catch(e){ok=false;}
+    if(ok){passed++;}else{missing.push(ch.label);}
+  });
+  var total=ex.checks.length;
+  var status = passed===total ? "ok" : (passed>=Math.ceil(total/2) && norm(code) ? "near" : "bad");
+  return {status:status,passed:passed,total:total,missing:missing};
+}
+/*__CHECKER_END__*/
+
+var solved={};
+function updateProgress(){
+  var n=Object.keys(solved).filter(function(k){return solved[k];}).length;
+  document.getElementById("counter").textContent="أنجزتِ "+n+" من "+EXERCISES.length+" تمارين";
+  document.getElementById("barfill").style.width=(n/EXERCISES.length*100)+"%";
+}
+function build(){
+  var app=document.getElementById("app"),lastSection="";
+  EXERCISES.forEach(function(ex){
+    if(ex.section!==lastSection){
+      lastSection=ex.section;
+      var h=document.createElement("h2");h.className="section";h.textContent=lastSection;app.appendChild(h);
+    }
+    var card=document.createElement("section");card.className="ex";card.id="card-"+ex.id;
+    card.innerHTML="<h3>"+ex.title+" <span class='tick'>✓</span></h3><p>"+ex.q+"</p>";
+    var ta=document.createElement("textarea");
+    ta.value=ex.starter;ta.spellcheck=false;
+    ta.setAttribute("aria-label","محرر حل "+ex.title);
+    card.appendChild(ta);
+    var btns=document.createElement("div");btns.className="btns";
+    var checkBtn=document.createElement("button");checkBtn.className="check";checkBtn.textContent="تحقق";
+    var hintBtn=document.createElement("button");hintBtn.className="hintb";hintBtn.textContent="تلميح";
+    btns.appendChild(checkBtn);btns.appendChild(hintBtn);card.appendChild(btns);
+    var fb=document.createElement("div");fb.className="feedback";card.appendChild(fb);
+    var hint=document.createElement("div");hint.className="hint";hint.textContent="💡 "+ex.hint;card.appendChild(hint);
+    hintBtn.onclick=function(){hint.classList.toggle("show");};
+    checkBtn.onclick=function(){
+      var r=gradeExercise(ex,ta.value);
+      fb.className="feedback "+r.status;
+      if(r.status==="ok"){
+        fb.innerHTML="✅ <b>صح، أحسنتِ!</b> حلك مكتمل العناصر ("+r.passed+" من "+r.total+").";
+        solved[ex.id]=true;card.classList.add("solved");
+      }else{
+        var head=r.status==="near"
+          ? "🟡 <b>قريب!</b> أنجزتِ "+r.passed+" من "+r.total+" عناصر. باقي عليك:"
+          : "🔴 <b>لسا ما اكتمل الحل</b> ("+r.passed+" من "+r.total+"). ركّزي على:";
+        fb.innerHTML=head+"<ul>"+r.missing.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ul>";
+        solved[ex.id]=false;card.classList.remove("solved");
+      }
+      updateProgress();
+    };
+    app.appendChild(card);
+  });
+  updateProgress();
+}
+if(typeof document!=="undefined"){build();}
+</script>
+</body>
+</html>
