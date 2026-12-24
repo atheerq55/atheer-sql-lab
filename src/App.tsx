@@ -225,7 +225,7 @@ export default function App() {
           aria-expanded={showHelp}
           onClick={() => setShowHelp((v) => !v)}
         >
-          طريقة الاستخدام
+          طريقة الاستخدام والمميزات
         </button>
         <a
           className="lab-nav-btn"
@@ -249,8 +249,9 @@ export default function App() {
         </a>
       </nav>
       {showHelp && (
-        <section className="lab-help" dir="rtl" aria-label="طريقة استخدام المعمل">
-          <h2>طريقة استخدام المعمل</h2>
+        <section className="lab-help" dir="rtl" aria-label="طريقة الاستخدام والمميزات">
+          <h2>طريقة الاستخدام والمميزات</h2>
+          <h3>طريقة الاستخدام</h3>
           <ol>
             <li>اكتب أمر SQL في المحرر، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
             <li>اضغط زر <strong>Run</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
@@ -258,6 +259,13 @@ export default function App() {
             <li>زر «تنسيق الكود» يرتب الأمر، وزر «مشاركة» ينسخ رابطًا فيه كودك.</li>
             <li>للتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
           </ol>
+          <h3>المميزات</h3>
+          <ul>
+            <li>قاعدة بيانات PostgreSQL حقيقية تعمل داخل متصفحك دون خادم أو حساب.</li>
+            <li>محرر SQL مع إكمال تلقائي، وتنسيق للكود، وسجل أوامر، وعرض للجداول وأعمدتها.</li>
+            <li>حفظ ملف SQL وفتحه، وحفظ نسخة من المشروع، ومشاركة رابط فيه كودك.</li>
+            <li>تصحيح فوري للتمارين، وشرح الأخطاء بالعربية، وتمارين متدرجة بنجوم وحفظ تقدم، وبيانات تدريب سعودية افتراضية.</li>
+          </ul>
           <button type="button" className="btn" onClick={() => setShowHelp(false)}>
             إغلاق
           </button>
