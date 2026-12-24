@@ -6,6 +6,8 @@
 
 ![واجهة معمل أثير لتعليم قواعد البيانات وSQL](docs/screenshot.svg)
 
+**[📝 التمارين التطبيقية العربية](EXERCISES.md)**
+
 معمل تعليمي تفاعلي لتطبيق أوامر SQL على قاعدة بيانات PostgreSQL حقيقية تعمل بالكامل داخل متصفح الطالب، دون خادم ودون حساب ودون تثبيت.
 
 An interactive SQL lab running real PostgreSQL entirely in the student's browser — no server, no account, no installation.
