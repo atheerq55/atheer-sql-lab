@@ -1,12 +1,12 @@
 {
-  "name": "pg-sandbox",
+  "name": "atheer-sql-lab",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint src scripts vite.config.ts",
     "preview": "vite preview"
   },
   "dependencies": {

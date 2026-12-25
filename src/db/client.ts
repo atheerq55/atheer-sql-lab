@@ -12,7 +12,9 @@ const reportBoot = (p: BootProgress) => bootChannel?.postMessage(p)
 // Plain OPFS directory name; the worker builds the filesystem itself so it can
 // size the access-handle pool. See src/db/pglite-worker.ts.
 const DATA_DIR = 'pg-sandbox'
-const SEEDED_KEY = 'pgs.seeded'
+// v2: starter seed data added in 0.9.0; existing empty databases (seeded with
+// the previous placeholder) are re-checked and seeded, non-empty ones untouched.
+const SEEDED_KEY = 'pgs.seeded.v2'
 
 export type Column = {
   name: string

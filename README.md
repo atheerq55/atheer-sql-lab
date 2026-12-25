@@ -6,7 +6,7 @@
 
 ![واجهة معمل أثير لتعليم قواعد البيانات وSQL](docs/screenshot.svg)
 
-**[📝 التمارين التطبيقية العربية](EXERCISES.md)** · **[✅ التصحيح الفوري للتمارين](https://atheerq55.github.io/atheer-sql-lab/feedback.html)**
+**[📚 المنهج الشامل (12 وحدة)](CURRICULUM.md)** · **[📝 التمارين التطبيقية العربية](EXERCISES.md)** · **[🔬 البحث](RESEARCH.md)** · **[✅ التصحيح الفوري للتمارين](https://atheerq55.github.io/atheer-sql-lab/feedback.html)**
 
 معمل تعليمي تفاعلي لتطبيق أوامر SQL على قاعدة بيانات PostgreSQL حقيقية تعمل بالكامل داخل متصفح الطالب، دون خادم ودون حساب ودون تثبيت.
 
@@ -26,7 +26,7 @@ An interactive SQL lab running real PostgreSQL entirely in the student's browser
 - **إكمال تلقائي** واعٍ بالمخطط داخل المحرر.
 - **سجل استعلامات** محفوظ محليًا مع إعادة تشغيل وتحميل في المحرر.
 - **تنسيق SQL وتصدير CSV** وروابط قابلة للمشاركة تحمل الاستعلام في الرابط.
-- **بيانات بداية جاهزة** (`users`، `cities`، `photos`، `comments`، `likes`) تناسب تمارين مقررات قواعد البيانات التمهيدية.
+- **بيانات بداية جاهزة** افتراضية للتدريب (`cities`، `users`، `photos`، `comments`، `likes`) تناسب تمارين مقررات قواعد البيانات التمهيدية، وتُحمَّل تلقائيًا عند أول تشغيل. مخططها: `cities(id, name, region, population)`، `users(id, name, username, email, city_id, created_at)`، `photos(id, user_id, title, image_url, created_at)`، `comments(id, photo_id, user_id, body, created_at)`، `likes(user_id, photo_id, created_at)`.
 - **إعادة تعيين قاعدة البيانات** بزر Reset Db لاستعادة بيانات البداية.
 - **مظهر داكن وفاتح**، وتبقى المسودات بعد تحديث الصفحة.
 - **اختصارات لوحة مفاتيح:** التشغيل بـ`Cmd/Ctrl + Enter` والتنسيق بـ`Cmd/Ctrl + Shift + F`.
@@ -36,6 +36,8 @@ An interactive SQL lab running real PostgreSQL entirely in the student's browser
 لا يغادر أي شيء جهاز الطالب: قاعدة البيانات محفوظة محليًا في متصفحه (OPFS)، وسجل الاستعلامات والمسودات في التخزين المحلي. لا توجد مزامنة بين الأجهزة، ومسح بيانات الموقع يحذف كل شيء.
 
 ## طريقة الاستخدام
+
+المعمل مفتوح للجميع: ادخل مباشرة وتعلّم بنفسك وبسرعتك، **دون تسجيل ودون فصل أو مجموعة**، ودون حساب؛ تبقى بياناتك وتقدّمك على جهازك فقط، ويمكنك تصدير عملك عند الحاجة.
 
 1. افتح [رابط المعمل](https://atheerq55.github.io/atheer-sql-lab/).
 2. اكتب استعلامك في المحرر ثم شغّله بـ`Cmd/Ctrl + Enter`.

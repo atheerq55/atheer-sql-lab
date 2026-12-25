@@ -24,6 +24,115 @@ function describeError(e: unknown): string {
   return parts.join('\n')
 }
 
+
+type SqlErrorExplanation = {
+  title: string
+  meaning: string
+  cause: string
+  fix: string[]
+}
+
+const SQL_ERROR_EXPLANATIONS: Array<SqlErrorExplanation & { patterns: RegExp[] }> = [
+  {
+    title: 'خطأ في صياغة أمر SQL',
+    patterns: [/syntax error at or near/i, /syntax error at end of input/i],
+    meaning: 'قاعدة البيانات لم تفهم صياغة الأمر، وتوقفت عند الكلمة المذكورة في الرسالة.',
+    cause: 'غالبًا فاصلة ناقصة أو زائدة، أو كلمة محجوزة، أو ترتيب خاطئ لأجزاء الأمر، أو قوس غير مغلق.',
+    fix: [
+      'انظر إلى الكلمة بعد at or near، فالخطأ عندها أو قبلها مباشرة.',
+      'راجع ترتيب الأمر: SELECT ثم FROM ثم WHERE ثم GROUP BY ثم ORDER BY.',
+      'تأكد من الفواصل بين أسماء الأعمدة وإغلاق الأقواس.',
+    ],
+  },
+  {
+    title: 'الجدول غير موجود',
+    patterns: [/relation "[^"]+" does not exist/i, /table .* does not exist/i],
+    meaning: 'اسم الجدول الذي كتبته بعد FROM غير موجود في قاعدة البيانات الحالية.',
+    cause: 'إملاء اسم الجدول خطأ، أو لم تنشئ الجدول بعد، أو أنت في قاعدة بيانات أخرى.',
+    fix: [
+      'اعرض الجداول الموجودة في قسم «الجداول» وراجع أسماءها بدقة.',
+      'طابق الإملاء وحالة الأحرف.',
+      'إن لم يكن الجدول موجودًا أنشئه بـ CREATE TABLE أولًا.',
+    ],
+  },
+  {
+    title: 'العمود غير موجود',
+    patterns: [/column "[^"]+" does not exist/i, /column .* does not exist/i, /invalid column name/i],
+    meaning: 'اسم العمود الذي طلبته غير موجود في الجدول.',
+    cause: 'إملاء اسم العمود خطأ، أو العمود في جدول آخر، أو نسيت علامات التنصيص حول نص فظنته عمودًا.',
+    fix: [
+      'اعرض بنية الجدول في قسم «الجداول» وراجع أسماء الأعمدة.',
+      'طابق الإملاء بدقة.',
+      "النصوص توضع بين علامتي تنصيص مفردتين '...' وليست أسماء أعمدة.",
+    ],
+  },
+  {
+    title: 'خطأ التجميع GROUP BY / HAVING',
+    patterns: [/must appear in the GROUP BY clause/i, /aggregate functions are not allowed in WHERE/i, /column .* must appear in/i],
+    meaning: 'خلطت بين الأعمدة العادية ودوال التجميع مثل COUNT وAVG، أو وضعت شرط تجميع في WHERE بدل HAVING.',
+    cause: 'كل عمود في SELECT ليس داخل دالة تجميع يجب أن يظهر في GROUP BY، وWHERE تُنفذ قبل التجميع فلا تقبل دواله.',
+    fix: [
+      'أضف كل عمود عادي في SELECT إلى GROUP BY.',
+      'انقل شروط دوال التجميع من WHERE إلى HAVING بعد GROUP BY.',
+      'اترك في WHERE شروط الصفوف العادية فقط.',
+    ],
+  },
+  {
+    title: 'قيمة مكررة في مفتاح فريد',
+    patterns: [/duplicate key value violates unique constraint/i, /violates unique constraint/i, /already exists.*key/i],
+    meaning: 'حاولت إدخال قيمة موجودة أصلًا في عمود يجب أن تكون قيمه فريدة، مثل المفتاح الأساسي.',
+    cause: 'إدخال نفس الرقم الجامعي أو البريد مرتين، أو إعادة تشغيل أمر INSERT نفسه.',
+    fix: [
+      'ابحث عن القيمة الموجودة بـ SELECT قبل الإدخال.',
+      'غيّر القيمة المكررة أو حدّث الصف الموجود بـ UPDATE.',
+      'راجع أي عمود عليه قيد UNIQUE في رسالة الخطأ.',
+    ],
+  },
+  {
+    title: 'قسمة على صفر في SQL',
+    patterns: [/division by zero/i],
+    meaning: 'قسمت على صفر داخل الاستعلام، فأوقفت قاعدة البيانات التنفيذ.',
+    cause: 'المقام صفر في بعض الصفوف، مثل نسبة محسوبة على عدد قد يكون صفرًا.',
+    fix: [
+      'حوّل الصفر إلى NULL بـ NULLIF(المقام, 0) فتصبح النتيجة NULL بدل الخطأ.',
+      'أو استخدم CASE WHEN المقام = 0 THEN 0 ELSE ... END.',
+      'افحص الصفوف التي مقامها صفر.',
+    ],
+  },
+]
+
+function explainSqlError(message: string): SqlErrorExplanation {
+  const found = SQL_ERROR_EXPLANATIONS.find((item) => item.patterns.some((pattern) => pattern.test(message)))
+  if (found) return found
+  return {
+    title: 'لم أتعرف على هذا الخطأ بعد',
+    meaning: 'رسالة الخطأ الأصلية أعلاه هي المرجع، وغالبًا يذكر أول سطر فيها نوع المشكلة وموضعها.',
+    cause: 'قد يكون الخطأ في اسم جدول أو عمود، أو في صياغة الأمر، أو في نوع البيانات المدخلة.',
+    fix: [
+      'اقرأ أول سطر من الرسالة وحدد الكلمة أو الموضع المذكور فيها.',
+      'راجع أسماء الجداول والأعمدة في قسم «الجداول».',
+      'جرّب تنفيذ جزء أصغر من الأمر لتحديد موضع الخطأ، أو افتح «شرح الأخطاء» من الشريط العلوي.',
+    ],
+  }
+}
+
+function SqlErrorHelp({ message }: { message: string }) {
+  const explanation = explainSqlError(message)
+  return (
+    <section className="sql-error-help" dir="rtl" role="note" aria-label="شرح الخطأ بالعربية">
+      <h3>شرح الخطأ بالعربية: {explanation.title}</h3>
+      <p><strong>معنى الخطأ:</strong> {explanation.meaning}</p>
+      <p><strong>سببه المحتمل:</strong> {explanation.cause}</p>
+      <p><strong>كيف تصلحه:</strong></p>
+      <ol>
+        {explanation.fix.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export default function App() {
   const [sql, setSql] = useState(() => queryFromUrl() ?? safeStorage.getItem(DRAFT_KEY) ?? STARTER)
   const [results, setResults] = useState<Results[] | null>(null)
@@ -211,7 +320,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="brand-banner" aria-label="Atheer Labs">
-        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.webp`} alt="ATHEER LABS" />
+        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="ATHEER LABS" />
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
           <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
@@ -261,6 +370,7 @@ export default function App() {
           <h2>طريقة الاستخدام والمميزات</h2>
           <h3>طريقة الاستخدام</h3>
           <ol>
+            <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح دون تسجيل ودون فصل أو مجموعة، وتقدّمك وبياناتك محفوظة على جهازك فقط.</li>
             <li>اكتب أمر SQL في المحرر، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
             <li>اضغط زر <strong>Run</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
             <li>قسم «الجداول» يعرض الجداول المتاحة وأعمدتها، و«سجل الأوامر» يحفظ أوامرك السابقة.</li>
@@ -272,7 +382,7 @@ export default function App() {
             <li>قاعدة بيانات PostgreSQL حقيقية تعمل داخل متصفحك دون خادم أو حساب.</li>
             <li>محرر SQL مع إكمال تلقائي، وتنسيق للكود، وسجل أوامر، وعرض للجداول وأعمدتها.</li>
             <li>حفظ ملف SQL وفتحه، وحفظ نسخة من المشروع، ومشاركة رابط فيه كودك.</li>
-            <li>تصحيح فوري للتمارين، وشرح الأخطاء بالعربية، وتمارين متدرجة بنجوم وحفظ تقدم، وبيانات تدريب سعودية افتراضية.</li>
+            <li>تصحيح فوري للتمارين، وشرح تلقائي للخطأ بالعربية عند فشل التشغيل، وشرح الأخطاء، وتمارين متدرجة بنجوم وحفظ تقدم، وبيانات تدريب سعودية افتراضية.</li>
           </ul>
           <button type="button" className="btn" onClick={() => setShowHelp(false)}>
             إغلاق
@@ -421,6 +531,7 @@ export default function App() {
           <div id="sql-output" className="pane result-pane">
             <div className="pane-head" dir="rtl">نتائج التنفيذ <span className="pane-subtitle">Output</span></div>
             <ResultView results={results} error={error} ms={ms} running={running} />
+            {error && <SqlErrorHelp message={error} />}
             <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-editor')?.scrollIntoView({ block: 'start' }) }}>Editor ↑</a></div>
           </div>
         </section>

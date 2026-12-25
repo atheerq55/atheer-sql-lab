@@ -607,3 +607,18 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 :root[data-theme='dark'] .lab-nav-btn { background: #39242f; color: #fff3f6; border-color: #f1a6c0; }
 :root[data-theme='dark'] .lab-nav-feedback { background: #f1a6c0; color: #361326; }
 :root[data-theme='dark'] .lab-help h2 { color: #f1a6c0; }
+
+
+/* Atheer Labs: automatic Arabic explanation under a PostgreSQL error. */
+.sql-error-help {
+  margin: 10px 12px 12px; padding: 12px 16px;
+  background: #fbf0f4; color: #321c29;
+  border: 2px solid #731d3c; border-radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 15px; line-height: 1.8; overflow-wrap: anywhere;
+}
+.sql-error-help h3 { margin: 0 0 6px; font-size: 17px; color: #731d3c; }
+.sql-error-help p { margin: 4px 0; }
+.sql-error-help ol { margin: 4px 0 2px; padding-inline-start: 22px; }
+:root[data-theme='dark'] .sql-error-help { background: #39242f; color: #fff3f6; border-color: #f1a6c0; }
+:root[data-theme='dark'] .sql-error-help h3 { color: #f1a6c0; }

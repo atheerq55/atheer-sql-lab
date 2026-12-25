@@ -2,6 +2,18 @@
 
 تمارين عربية قصيرة تُحل مباشرة داخل [معمل أثير لتعليم قواعد البيانات وSQL](https://atheerq55.github.io/atheer-sql-lab/) على بيانات البداية الجاهزة (`users`، `cities`، `photos`، `comments`، `likes`). استكشف الجداول أولًا من متصفح المخطط، ثم نفّذ كل تمرين وتحقق من النتيجة.
 
+## مخطط جداول البداية
+
+| الجدول | الأعمدة |
+|---|---|
+| `cities` | `id`, `name`, `region`, `population` |
+| `users` | `id`, `name`, `username`, `email`, `city_id` ← `cities.id`, `created_at` |
+| `photos` | `id`, `user_id` ← `users.id`, `title`, `image_url`, `created_at` |
+| `comments` | `id`, `photo_id` ← `photos.id`, `user_id` ← `users.id`, `body`, `created_at` |
+| `likes` | `user_id` ← `users.id`, `photo_id` ← `photos.id`, `created_at` (مفتاح أساسي مركّب) |
+
+البيانات افتراضية للتدريب، وتُستعاد كما هي بزر Reset Db. المعمل مفتوح دون تسجيل ودون فصل: ادخل مباشرة وحلّ التمارين بسرعتك.
+
 ## المستوى الأول: الاستعلام
 
 ### 1. العرض والفرز

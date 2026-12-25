@@ -47,7 +47,7 @@ console.log('error:', (await p.textContent('pre.error')).split('\n')[0])
 await setQuery(`WITH r AS (SELECT name, population, rank() OVER (ORDER BY population DESC) rk FROM cities)
 SELECT jsonb_agg(jsonb_build_object('c', name, 'rk', rk)) FROM r WHERE rk <= 3;`)
 await p.keyboard.press('ControlOrMeta+Enter')
-await p.waitForFunction(() => document.body.innerText.includes('Tokyo'), null, { timeout: 20000 })
+await p.waitForFunction(() => document.body.innerText.includes('الرياض'), null, { timeout: 20000 })
 console.log('cte+window+jsonb: ok')
 
 // reload -> persistence of smoke_t
