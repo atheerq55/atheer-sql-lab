@@ -19,22 +19,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Apply Burgundy UI
         run: unzip -o Atheer_SQL_Burgundy_Update.zip
-
+      - name: Install ATHEER LABS progress sync
+        run: |
+          git checkout -- public/atheer-sync.js
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          tag = '<script src="./atheer-sync.js" data-lab="SQL"></script>'
+          if 'atheer-sync.js' not in s:
+              s = s.replace('</body>', '    ' + tag + '\n  </body>', 1) if '</body>' in s else s + tag
+              p.write_text(s, encoding='utf-8')
+          assert 'atheer-sync.js' in p.read_text(encoding='utf-8')
+          print('atheer-sync installed in index.html')
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
       - run: npm run build
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-
   deploy:
     needs: build
     runs-on: ubuntu-latest
