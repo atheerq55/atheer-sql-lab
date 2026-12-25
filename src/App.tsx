@@ -229,6 +229,14 @@ export default function App() {
         </button>
         <a
           className="lab-nav-btn"
+          href="https://github.com/atheerq55/atheer-sql-lab/blob/main/CURRICULUM.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          المنهج الشامل
+        </a>
+        <a
+          className="lab-nav-btn"
           href="https://github.com/atheerq55/atheer-sql-lab/blob/main/EXERCISES.md"
           target="_blank"
           rel="noopener noreferrer"
@@ -257,7 +265,7 @@ export default function App() {
             <li>اضغط زر <strong>Run</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
             <li>قسم «الجداول» يعرض الجداول المتاحة وأعمدتها، و«سجل الأوامر» يحفظ أوامرك السابقة.</li>
             <li>زر «تنسيق الكود» يرتب الأمر، وزر «مشاركة» ينسخ رابطًا فيه كودك.</li>
-            <li>للتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
+            <li>للتعلم المنظم اضغط «المنهج الشامل» (12 وحدة، دون تسجيل ودون فصل)، وللتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
           </ol>
           <h3>المميزات</h3>
           <ul>
