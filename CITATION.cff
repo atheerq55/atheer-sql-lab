@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "Atheer SQL Lab: An Arabic Interactive Environment for Databases and SQL"
+abstract: "An Arabic interactive learning environment for databases and SQL, running real PostgreSQL entirely in the student's browser to support hands-on practice without a server, account, or installation. The educational development and customization are part of ATHEER LABS and build on the open-source pg-sandbox project."
+type: software
+authors:
+  - family-names: "Qassim"
+    given-names: "Atheer Mohammed Abdullah"
+repository-code: "https://github.com/atheerq55/atheer-sql-lab"
+url: "https://atheerq55.github.io/atheer-sql-lab/"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25617623"
+    description: "ATHEER LABS concept DOI"
+license: MIT
+version: "0.9.0"
+keywords:
+  - SQL
+  - PostgreSQL
+  - databases
+  - Arabic education
+  - interactive learning
+  - PGlite
+references:
+  - type: software
+    title: "pg-sandbox"
+    repository-code: "https://github.com/aviv-rs/pg-sandbox"
+    notes: "Open-source project on which Atheer SQL Lab builds, with the original developer's rights and license preserved."
