@@ -31,7 +31,21 @@ jobs:
           tag = '<script src="./atheer-sync.js" data-lab="SQL"></script>'
           if 'atheer-sync.js' not in s:
               s = s.replace('</body>', '    ' + tag + '\n  </body>', 1) if '</body>' in s else s + tag
-              p.write_text(s, encoding='utf-8')
+          banner = '<div dir="rtl" style="text-align:center;padding:8px 12px;font:600 14px/1.7 system-ui;background:#f5eef8;color:#3d2b4f">معمل متاح لجميع الطلاب — صياغة عامة مناسبة للجميع</div>'
+          if 'لجميع الطلاب' not in s:
+              s = s.replace('<div id="root"></div>', banner + '<div id="root"></div>', 1)
+          pairs = [('اختاري', 'يُرجى الاختيار'), ('سجلي', 'يُرجى التسجيل'), ('اكتبي', 'يُرجى الكتابة'), ('اضغطي', 'يُرجى الضغط')]
+          for old, new in pairs:
+              s = s.replace(old, new)
+          for q in pathlib.Path('src').rglob('*'):
+              if q.suffix in {'.ts', '.tsx', '.js', '.jsx'}:
+                  t = q.read_text(encoding='utf-8')
+                  u = t
+                  for old, new in pairs:
+                      u = u.replace(old, new)
+                  if u != t:
+                      q.write_text(u, encoding='utf-8')
+          p.write_text(s, encoding='utf-8')
           assert 'atheer-sync.js' in p.read_text(encoding='utf-8')
           print('atheer-sync installed in index.html')
           PY
