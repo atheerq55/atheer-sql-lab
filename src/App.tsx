@@ -1,8 +1,13 @@
 import { safeStorage } from './lib/storage'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import type { Results } from '@electric-sql/pglite'
 import { cancelRunningQuery, clearDb, getDb, loadSchema, queryRowsArray, resetDb, runSql, type Relation } from './db/client'
-import { SqlEditor } from './components/SqlEditor'
+// CodeMirror is the heaviest UI chunk: load it lazily so the app shell
+// (banner, navigation, boot progress) paints first. Until it arrives an
+// editable plain textarea holds the same draft, so nothing is blocked.
+const SqlEditor = lazy(() =>
+  import('./components/SqlEditor').then((m) => ({ default: m.SqlEditor })),
+)
 import { ResultView } from './components/ResultView'
 import { SchemaPanel } from './components/SchemaPanel'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -376,14 +381,11 @@ export default function App() {
   }, [cancelling, refreshSchema])
 
   const onFormat = useCallback(() => {
-    setSql((cur) => {
-      try {
-        return formatSql(cur)
-      } catch {
-        return cur
-      }
-    })
-  }, [])
+    // sql-formatter loads on first use only (see lib/sql.ts).
+    void formatSql(sql)
+      .then((formatted) => setSql(formatted))
+      .catch(() => { /* keep the draft exactly as written */ })
+  }, [sql])
 
   const onReset = useCallback(async () => {
     if (!confirm('إعادة تعيين قاعدة البيانات؟\n\nستُحذف كل الجداول التي أنشأتها وتُستعاد بيانات البداية. سجل الأوامر يبقى محفوظًا.')) return
@@ -461,7 +463,7 @@ export default function App() {
     <div className="app">
       <a className="skip-link" href="#sql-editor">تخطَّ إلى محرر SQL</a>
       <header className="brand-banner" aria-label="معامل أثير">
-        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="شعار ATHEER LABS — معامل أثير" width={132} height={132} />
+        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="شعار ATHEER LABS — معامل أثير" width={96} height={96} />
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
           <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
@@ -776,14 +778,28 @@ export default function App() {
           <div id="sql-editor" className={`pane editor-pane${expanded ? ' expanded' : ''}`}>
            <div className="pane-head" dir="rtl"><span><span className="pane-icon" aria-hidden="true">🗄️</span> محرر أوامر SQL</span> <span className="pane-subtitle">PostgreSQL</span></div>
             <div className="pane-body editor">
-              <SqlEditor
-                value={sql}
-                onChange={setSql}
-                onRun={onRun}
-                onFormat={onFormat}
-                schema={schema}
-                dark={dark}
-              />
+              <Suspense
+                fallback={
+                  <textarea
+                    className="editor-fallback"
+                    dir="ltr"
+                    value={sql}
+                    onChange={(e) => setSql(e.target.value)}
+                    placeholder="SELECT * FROM students;"
+                    aria-label="محرر أوامر SQL — جارٍ تجهيز المحرر المتقدم"
+                    spellCheck={false}
+                  />
+                }
+              >
+                <SqlEditor
+                  value={sql}
+                  onChange={setSql}
+                  onRun={onRun}
+                  onFormat={onFormat}
+                  schema={schema}
+                  dark={dark}
+                />
+              </Suspense>
             </div>
             <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-output')?.scrollIntoView({ block: 'start' }) }}>النتائج ↓</a><span className="pane-subtitle">SQL</span></div>
           </div>

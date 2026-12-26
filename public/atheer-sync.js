@@ -933,3 +933,46 @@ document.head.appendChild(st);})();
   else build();
   setInterval(function () { build(); hideIncomplete(); }, 4000);
 })();
+
+
+/* ATHEER SQL no-overlap guard (2026-12-26, Atheer complaints: overlapping
+   text, white under the SQL logo, clashing colours). Runs last, SQL main
+   page only. It does not delete or disable any tool: the single floating
+   menu still triggers tools/explain/font/my-data; panels stay opaque and
+   scrollable above it; headings/buttons inside .app keep readable sizes
+   instead of the generic enlargements injected above. */
+(function () {
+  try {
+    var sc = document.currentScript;
+    var lab = ((sc && sc.getAttribute('data-lab')) ||
+      document.documentElement.getAttribute('data-lab-id') || '').toLowerCase();
+    if (lab !== 'sql' || document.getElementById('atheer-sql-no-overlap')) return;
+    var s = document.createElement('style');
+    s.id = 'atheer-sql-no-overlap';
+    s.textContent =
+      '.app .brand-image{background:#102A43!important;padding:0!important;border-color:#B9975B!important}' +
+      '.app .brand-copy h1{font-size:clamp(20px,3.4vw,30px)!important;line-height:1.3!important;color:#fff!important}' +
+      '.app .brand-copy p{color:#F3E5C3!important;font-size:14.5px!important;line-height:1.7!important}' +
+      '.app .workspace-title{font-size:18px!important;line-height:1.5!important}' +
+      '.app .lab-guide h2{font-size:21px!important;line-height:1.55!important}' +
+      '.app .lab-guide h3{font-size:17.5px!important;line-height:1.6!important}' +
+      '.app .toolbar .btn{padding:9px 14px!important;font-size:15px!important;min-height:48px!important}' +
+      '.app .toolbar .btn.primary.run-btn{padding:12px 26px!important;font-size:19px!important;min-height:56px!important;background:#1F6F6F!important;color:#fff!important;border-color:#B9975B!important}' +
+      'html[data-theme=dark] .app .toolbar .btn.primary.run-btn{background:#6FBFB8!important;color:#062A2A!important}' +
+      '.app .lab-nav{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}' +
+      '.app .lab-nav-btn{padding:10px 12px!important;font-size:16px!important;min-height:52px!important;line-height:1.5!important;white-space:normal!important;overflow-wrap:anywhere}' +
+      '.app .lab-tools-menu{grid-column:1/-1}' +
+      '.app button,.app .btn,.app a,.app summary{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}' +
+      '.app .pane-head{flex-wrap:wrap;font-size:16px!important;line-height:1.55!important}' +
+      'body>.atheer-tools-bar,body>#atheer-explain-btn,body>#atheer-details-bar,body>.atheer-resume{display:none!important}' +
+      '#atheerSqlMenuBtn{position:fixed!important;z-index:910!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;left:calc(12px + env(safe-area-inset-left))!important;background:#102A43!important;color:#fff!important;border:2px solid #B9975B!important;max-width:calc(100vw - 24px)}' +
+      '#atheerSqlMenu{position:fixed!important;z-index:911!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;left:calc(12px + env(safe-area-inset-left))!important;width:min(92vw,340px);max-height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow-y:auto}' +
+      'body>.atheer-panel,body>#atheer-explain-panel{position:fixed!important;z-index:912!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;left:calc(12px + env(safe-area-inset-left))!important;top:auto!important;right:auto!important;width:min(94vw,430px)!important;max-height:calc(100dvh - 98px - env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-wrap:anywhere}' +
+      'body>#atheerMyData{position:static!important;clear:both;width:min(1100px,calc(100% - 24px));margin:14px auto;overflow-wrap:anywhere}' +
+      'body>div[aria-live=polite][role=status]{bottom:calc(150px + env(safe-area-inset-bottom))!important;z-index:950!important;max-width:min(92vw,560px);max-height:calc(100dvh - 180px);overflow-y:auto;background:#102A43!important;color:#EEF4F8!important;border:2px solid #B9975B!important}' +
+      'html[data-atheer-theme=dark] a{color:#6FBFB8!important}' +
+      '@media(max-width:640px){.app .lab-nav{grid-template-columns:1fr 1fr}.app .lab-guide-btn{grid-column:1/-1}.app .toolbar .btn.primary.run-btn{flex:1 1 100%}}' +
+      '@media(max-width:380px){.app .lab-nav{grid-template-columns:1fr}}';
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* guard is cosmetic; never break the lab */ }
+})();

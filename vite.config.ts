@@ -30,4 +30,9 @@ export default defineConfig({
   // PGlite ships a wasm+fs bundle that Vite's dep optimizer must not pre-bundle.
   optimizeDeps: { exclude: ['@electric-sql/pglite'] },
   worker: { format: 'es' },
+  build: {
+    // No modulepreload polyfill script on the critical path; every browser
+    // that can run PGlite/WASM supports modulepreload natively.
+    modulePreload: { polyfill: false },
+  },
 })

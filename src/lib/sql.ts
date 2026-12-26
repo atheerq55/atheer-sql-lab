@@ -1,6 +1,9 @@
-import { format } from 'sql-formatter'
-
-export function formatSql(sql: string): string {
+/**
+ * Formats SQL with sql-formatter, loaded on first use so the formatter
+ * (a large chunk) never delays the lab's first paint or engine boot.
+ */
+export async function formatSql(sql: string): Promise<string> {
+  const { format } = await import('sql-formatter')
   return format(sql, {
     language: 'postgresql',
     keywordCase: 'upper',
