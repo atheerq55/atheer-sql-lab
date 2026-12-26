@@ -5,7 +5,7 @@
   --border: #d5dbe6;
   --text: #1b2233;
   --muted: #6b7690;
-  --accent: #2f6df6;
+  --accent: #1F6F6F;
   --accent-text: #ffffff;
   --danger: #d3453c;
   --ok: #1a9a5f;
@@ -21,7 +21,7 @@
   --border: #2f3750;
   --text: #e6eaf4;
   --muted: #8d97b0;
-  --accent: #5b8cff;
+  --accent: #6FBFB8;
   --accent-text: #0b0f18;
   --danger: #ff6b61;
   --ok: #3ddc97;
@@ -724,7 +724,7 @@ body {
 .brand-banner { gap: 18px; padding: 12px 20px; }
 .brand-image {
   width: 132px; height: 132px; object-fit: contain;
-  background: #ffffff; padding: 3px;
+  background: #102A43; padding: 0;
   border: 3px solid #B9975B; border-radius: 16px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
 }
