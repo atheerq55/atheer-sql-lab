@@ -1,6 +1,6 @@
 /* ATHEER LABS SQL offline — © 2026 أثير محمد عبدالله قاسم */
 'use strict';
-var CACHE='atheer-sql-v10';
+var CACHE='atheer-sql-v11';
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(['./','./index.html','./atheer-sync.js'].map(function(a){return fetch(a,{cache:'reload'}).then(function(r){return r&&r.ok?c.put(a,r):null}).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ns){return Promise.all(ns.map(function(n){return n===CACHE?null:caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u;try{u=new URL(r.url)}catch(x){return}
