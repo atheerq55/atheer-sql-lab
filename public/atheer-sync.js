@@ -4,22 +4,58 @@
 (function () {
   var SUPABASE_URL = 'https://pvzsaiqtrirbnmadazsq.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB2enNhaXF0cmlyYm5tYWRhenNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMzEwNjcsImV4cCI6MjExMzcwNzA2N30.KLyDZkIZsL_6BmesMxdGqprZGJ5lPWJQbpXMBk2OgOk';
+  function normalizeExerciseName(name) {
+    return String(name == null ? '' : name)
+      .replace(/[\u2713\u2714\u2705\u2B50\u2605\u2611]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
   window.atheerSyncProgress = function (lab, exercise, score) {
-    var rec = { lab: lab, exercise: exercise, score: score, at: new Date().toISOString() };
+    var cleanName = normalizeExerciseName(exercise);
+    var rec = { lab: lab, exercise: cleanName, score: score, at: new Date().toISOString() };
+    var isDuplicate = false;
     try {
       var progKey = 'atheer-' + String(lab).toLowerCase() + '-progress-log-v1';
       var log = JSON.parse(localStorage.getItem(progKey)) || [];
-      /* One completion can be reported twice within moments (an explicit call
-         from the exercise page plus this file's DOM observer). Only that exact
-         duplicate — same lab AND same exercise within 4 seconds — is skipped.
-         A different exercise is never merged, and the same exercise completed
-         again later is a new attempt and is always recorded. */
-      var last = log[0];
-      if (last && last.lab === rec.lab && last.exercise === rec.exercise &&
-          (Date.now() - new Date(last.at).getTime()) < 4000) return;
-      log.unshift(rec);
-      localStorage.setItem(progKey, JSON.stringify(log.slice(0, 200)));
+      /* Unified completion registry — ONE completion, ONE record.
+         A single completion can be reported by two sources: the exercise
+         page's explicit call (clean title, score 100) and this file's DOM
+         observer (title derived from the card heading, which carries a
+         trailing tick, and often a null score). The old guard only compared
+         log[0] by exact title within 4s, so the pair slipped through as two
+         attempts (counter jumped by 2). Now: any report for the same lab +
+         same NORMALIZED exercise within 30 seconds, anywhere in the log,
+         is the same completion. It is merged (a missing score is filled
+         from the richer report) and never appended twice. A completion
+         after that window is a genuine new attempt and is recorded. */
+      var now = Date.now(), dup = null;
+      for (var i = 0; i < log.length; i++) {
+        var e = log[i];
+        if (!e || e.lab !== rec.lab) continue;
+        if (normalizeExerciseName(e.exercise) !== cleanName) continue;
+        if (now - new Date(e.at).getTime() >= 30000) continue;
+        dup = e; break;
+      }
+      if (dup) {
+        isDuplicate = true;
+        if (dup.score == null && rec.score != null) {
+          dup.score = rec.score; dup.exercise = cleanName;
+          localStorage.setItem(progKey, JSON.stringify(log.slice(0, 200)));
+        }
+      } else {
+        log.unshift(rec);
+        log = log.slice(0, 200);
+        localStorage.setItem(progKey, JSON.stringify(log));
+      }
+      /* Live counter: refresh any visible attempts counter immediately —
+         no page refresh needed. */
+      try {
+        var els = document.querySelectorAll('[data-atheer-progress-count]');
+        for (var j = 0; j < els.length; j++) els[j].textContent = String(log.length);
+        window.dispatchEvent(new CustomEvent('atheer-progress-updated', { detail: { lab: lab, count: log.length } }));
+      } catch (e2) {}
     } catch (e) {}
+    if (isDuplicate) return;
     var session = null;
     try { session = JSON.parse(sessionStorage.getItem('atheer-cloud-session-v1')); } catch (e) {}
     if (!session || session.role !== 'student' || !session.token) return;
@@ -29,7 +65,7 @@
       body: JSON.stringify({
         p_session_token: session.token,
         p_event: 'إكمال تمرين ' + lab,
-        p_detail: 'أكملت تمرين «' + exercise + '»' + (score != null ? ' بنتيجة ' + score + '%' : '')
+        p_detail: 'أكملت تمرين «' + cleanName + '»' + (score != null ? ' بنتيجة ' + score + '%' : '')
       })
     }).catch(function () {});
   };
@@ -519,7 +555,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     sec.innerHTML =
       '<h2 style="margin:0 0 6px;font-size:22px">💾 بياناتي وتقدّمي — معمل ' + LABNAME + '</h2>' +
       '<p style="margin:0 0 12px">بيانات هذا المعمل محفوظة على جهازك فقط ومستقلة عن بقية المعامل، وتُحفظ تلقائيًا بعد كل إجابة/تمرين، دون أي تسجيل.' +
-      '<br>تمارين ومحاولات مسجلة: <b>' + log.length + '</b></p>' +
+      '<br>تمارين ومحاولات مسجلة: <b data-atheer-progress-count="1">' + log.length + '</b></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
       '<button type="button" id="amdResume" style="min-height:52px;padding:10px 18px;border-radius:14px;border:0;background:' + ACCENT + ';color:#fff;font:inherit;cursor:pointer">▶️ استكمال التدريب</button>' +
       '<button type="button" id="amdLog" style="min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid ' + ACCENT + ';background:transparent;color:inherit;font:inherit;cursor:pointer">📋 سجل المحاولات</button>' +
@@ -636,4 +672,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   setInterval(build, 4000);
+  /* Another tab/instance of this lab logged an attempt: refresh the
+     visible counter here too, without a page refresh. */
+  window.addEventListener('storage', function (ev) {
+    if (!ev || ev.key !== PROGKEY) return;
+    var l = readJSON(PROGKEY, []); if (!Array.isArray(l)) l = [];
+    var els = document.querySelectorAll('[data-atheer-progress-count]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = String(l.length);
+  });
 })();
