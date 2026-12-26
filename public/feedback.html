@@ -236,15 +236,17 @@ function loadState(){
 function saveState(){
   try{localStorage.setItem(FKEY,JSON.stringify({solved:solved,drafts:drafts}));}catch(e){}
 }
-function logProgress(ex){
-  /* Log directly and immediately. The old version waited 900ms and skipped
-     logging if the shared DOM observer had appended ANY entry meanwhile —
-     but the observer merged exercises under one identity, so real
-     completions were lost. atheerSyncProgress itself now suppresses only
-     the exact duplicate report of the same completion (same exercise
-     within 4s), so this explicit call is the reliable record. */
+function logProgress(ex,score){
+  /* Log directly and immediately, for FAILED attempts too: SQL verification
+     is pass/fail, so a failed attempt's actual score is 0 (never a fake
+     100). The old version waited 900ms and skipped logging if the shared
+     DOM observer had appended ANY entry meanwhile — but the observer merged
+     exercises under one identity, so real completions were lost.
+     atheerSyncProgress itself suppresses only the duplicate report of the
+     same attempt (same exercise + compatible score), so this explicit call
+     is the reliable record. */
   if(typeof window.atheerSyncProgress==="function"){
-    window.atheerSyncProgress("SQL",ex.title,100);
+    window.atheerSyncProgress("SQL",ex.title,(score==null?100:score));
   }
 }
 loadState();
@@ -294,14 +296,17 @@ function build(){
           logProgress(ex);
           solved[ex.id]=true;card.classList.add("solved");
         }else if(v.reason==="guard"){
+          logProgress(ex,0);
           fb.className="feedback bad";
           fb.innerHTML="🔴 <b>مطلوب استعلام SELECT واحد فقط</b>، دون أي أوامر إضافية أو أوامر تعديل.";
           solved[ex.id]=false;card.classList.remove("solved");
         }else if(v.reason==="exec"){
+          logProgress(ex,0);
           fb.className="feedback bad";
           fb.innerHTML="🔴 <b>استعلامك فيه خطأ يمنع تنفيذه.</b> راجع الصياغة: أسماء الجداول والأعمدة والفواصل وعلامات التنصيص."+(v.error?"<br>تفاصيل المحرك: "+v.error:"");
           solved[ex.id]=false;card.classList.remove("solved");
         }else{
+          logProgress(ex,0);
           fb.className="feedback near";
           fb.innerHTML="🟡 <b>قريب!</b> استعلامك يعمل لكن نتيجته لا تطابق المطلوب (نتيجتك: "+v.got+" صف، والمطلوب: "+v.want+" صف).<br>الناتج المتوقع: "+ex.expect;
           solved[ex.id]=false;card.classList.remove("solved");

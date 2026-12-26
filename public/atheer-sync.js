@@ -27,14 +27,25 @@
          same NORMALIZED exercise within 30 seconds, anywhere in the log,
          is the same completion. It is merged (a missing score is filled
          from the richer report) and never appended twice. A completion
-         after that window is a genuine new attempt and is recorded. */
+         after that window is a genuine new attempt and is recorded.
+         Failed attempts (score < 100) are recorded too, with their actual
+         score, and are never merged with a success — see the outcome-aware
+         check inside the loop below. */
       var now = Date.now(), dup = null;
+      /* The log is newest-first: only the MOST RECENT record for this same
+         exercise inside the window can be the same attempt. Outcome-aware:
+         a FAILED attempt (score < 100) and a SUCCESS (100) are two different
+         attempts, never one — both are recorded with their actual scores.
+         Reports merge only when their scores are compatible (equal, or
+         either has none: the DOM observer often reports no score for the
+         same event). */
       for (var i = 0; i < log.length; i++) {
         var e = log[i];
         if (!e || e.lab !== rec.lab) continue;
         if (normalizeExerciseName(e.exercise) !== cleanName) continue;
         if (now - new Date(e.at).getTime() >= 30000) continue;
-        dup = e; break;
+        if (e.score == null || rec.score == null || e.score === rec.score) dup = e;
+        break;
       }
       if (dup) {
         isDuplicate = true;
@@ -64,8 +75,10 @@
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         p_session_token: session.token,
-        p_event: 'إكمال تمرين ' + lab,
-        p_detail: 'أكملت تمرين «' + cleanName + '»' + (score != null ? ' بنتيجة ' + score + '%' : '')
+        p_event: (score != null && score < 100 ? 'محاولة تمرين ' : 'إكمال تمرين ') + lab,
+        p_detail: (score != null && score < 100
+          ? 'حاول تمرين «' + cleanName + '» بنتيجة ' + score + '%'
+          : 'أكملت تمرين «' + cleanName + '»' + (score != null ? ' بنتيجة ' + score + '%' : ''))
       })
     }).catch(function () {});
   };
@@ -577,7 +590,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       var l = readJSON(PROGKEY, []); if (!Array.isArray(l)) l = [];
       if (!l.length) { box.innerHTML = 'لا توجد محاولات مسجلة بعد في هذا المعمل.'; return; }
       box.innerHTML = '<div data-atheer-log-view="1"><b>آخر المحاولات في معمل ' + LABNAME + ':</b>' + l.slice(0, 30).map(function (e) {
-        return '<div>• ' + fmtDate(new Date(e.at).getTime()) + ' — ' + String(e.exercise == null ? '' : e.exercise).replace(/[<>&]/g, '') + (e.score != null ? ' — الدرجة: ' + e.score : '') + '</div>';
+        return '<div>• ' + fmtDate(new Date(e.at).getTime()) + ' — ' + String(e.exercise == null ? '' : e.exercise).replace(/[<>&]/g, '') + (e.score != null ? ' — الدرجة: ' + e.score + (e.score < 100 ? ' ❌' : '') : '') + '</div>';
       }).join('') + '</div>';
     };
     sec.querySelector('#amdLog').onclick = renderLog;

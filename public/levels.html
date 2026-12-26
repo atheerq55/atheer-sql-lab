@@ -285,6 +285,11 @@ if (typeof document !== "undefined") {
           msg.className = "msg hint";
           msg.textContent = "تلميح: " + ex.hint;
         };
+        function logFail(){
+          /* Failed attempts are logged too — SQL verification is pass/fail,
+             so a failed attempt's actual score is 0 (never a fake 100). */
+          if (window.atheerSyncProgress) { try { window.atheerSyncProgress("SQL", ex.title, 0); } catch(e){} }
+        }
         function markOk(note){
           progress = markDone(storage, ex.id);
           if (window.atheerSyncProgress) { try { window.atheerSyncProgress("SQL", ex.title, 100); } catch(e){} }
@@ -312,12 +317,15 @@ if (typeof document !== "undefined") {
             var v = await verifyByExecution(ex, code);
             if(v.ok){ markOk(); }
             else if(v.reason === "guard"){
+              logFail();
               msg.className = "msg part";
               msg.textContent = "مطلوب استعلام SELECT واحد فقط، دون أي أوامر إضافية.";
             } else if(v.reason === "exec"){
+              logFail();
               msg.className = "msg part";
               msg.textContent = "استعلامك فيه خطأ يمنع تنفيذه. راجع الصياغة (أسماء الجداول والأعمدة والفواصل) ثم حاول مجددًا." + (v.error ? " تفاصيل المحرك: " + v.error : "");
             } else if(v.reason === "diff"){
+              logFail();
               msg.className = "msg part";
               msg.textContent = "قريب! استعلامك يعمل لكن نتيجته تختلف عن المطلوب (نتيجتك: " + v.got + " صف، والمطلوب: " + v.want + " صف). راجع الشرط والقيم الرقمية حرفيًا.";
             }
