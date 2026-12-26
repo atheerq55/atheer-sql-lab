@@ -65,6 +65,7 @@ const EMBED_MEMORY = (() => {
   try { return new URLSearchParams(window.location.search).get('engine') === 'memory' } catch { return false }
 })()
 let forceMemory = EMBED_MEMORY
+let rebootingForCancel = false
 
 const ENGINE_LOCK = 'atheer-sql-lab-engine-v1'
 let engineLockCtl: AbortController | null = null
@@ -225,7 +226,8 @@ export async function withRecovery<T>(op: (db: Db) => Promise<T>): Promise<T> {
   try {
     return await op(db)
   } catch (e) {
-    if (!isLeaderError(e)) throw e
+    // A deliberate cancel/timeout reboot must not retry the heavy query.
+    if (!isLeaderError(e) || rebootingForCancel) throw e
     await teardownEngine()
     const fresh = await getDb()
     return op(fresh)
@@ -330,9 +332,55 @@ export function getDb(): Promise<Db> {
   return dbPromise
 }
 
+// ---------------------------------------------------------------------------
+// Execution timeout + cancel (no frozen lab).
+//
+// PGlite does not enforce statement_timeout (verified: pg_sleep and a heavy
+// aggregate both run past it), and a heavy query in the worker leaves Run
+// disabled forever with no way out. So the cap is enforced here: after
+// RUN_TIMEOUT_MS the engine is torn down and rebooted (persistent data on
+// disk is untouched; a memory-mode database is reseeded) and the run fails
+// with an Arabic explanation. cancelRunningQuery() does the same on demand
+// from the «إيقاف التنفيذ» button shown while a query runs.
+// ---------------------------------------------------------------------------
+export const RUN_TIMEOUT_MS = 30000
+let cancelCurrentRun: (() => Promise<void>) | null = null
+
+async function cancellable<T>(op: () => Promise<T>, timeoutMs: number, timeoutMessage: string): Promise<T> {
+  let rejectRun!: (e: Error) => void
+  const cancelled = new Promise<never>((_, reject) => { rejectRun = reject })
+  const stop = async (message: string) => {
+    rebootingForCancel = true
+    try {
+      await teardownEngine()
+      await getDb()
+    } finally {
+      rebootingForCancel = false
+    }
+    rejectRun(new Error(message))
+  }
+  const timer = setTimeout(() => { void stop(timeoutMessage) }, timeoutMs)
+  cancelCurrentRun = () => stop('تم إيقاف التنفيذ بناءً على طلبك، وأُعيد تشغيل محرك SQL. يمكنك تعديل الاستعلام وتشغيله من جديد.')
+  try {
+    return await Promise.race([op(), cancelled])
+  } finally {
+    clearTimeout(timer)
+    cancelCurrentRun = null
+  }
+}
+
+/** Stops the currently running query, if any, by rebooting the engine. */
+export async function cancelRunningQuery(): Promise<void> {
+  if (cancelCurrentRun) await cancelCurrentRun()
+}
+
 /** Runs one or more statements. Returns one result set per statement. */
 export async function runSql(sql: string): Promise<Results[]> {
-  return withRecovery(db => db.exec(sql))
+  return cancellable(
+    () => withRecovery(db => db.exec(sql)),
+    RUN_TIMEOUT_MS,
+    `أُلغي التنفيذ لأنه تجاوز ${RUN_TIMEOUT_MS / 1000} ثانية، وأُعيد تشغيل محرك SQL حتى لا يتجمد المعمل. جرّب استعلامًا أخف: صفِّ بـ WHERE أو حدّد الصفوف بـ LIMIT، وتجنّب الربط دون شرط ON.`,
+  )
 }
 
 /**
@@ -341,13 +389,13 @@ export async function runSql(sql: string): Promise<Results[]> {
  * to grading queries too, not just the editor's Run button.
  */
 export async function queryRowsArray(sql: string): Promise<unknown[][]> {
-  return withRecovery(async db => {
+  return cancellable(() => withRecovery(async db => {
     const q = db as unknown as {
       query: (s: string, params?: unknown[], opts?: { rowMode: string }) => Promise<{ rows: unknown[][] }>
     }
     const r = await q.query(sql, [], { rowMode: 'array' })
     return r.rows
-  })
+  }), 15000, 'أُلغي استعلام التحقق لأنه تجاوز 15 ثانية، وأُعيد تشغيل محرك SQL. جرّب استعلامًا أخف.')
 }
 
 /** Drops every user schema, leaving an empty public schema. */

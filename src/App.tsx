@@ -1,7 +1,7 @@
 import { safeStorage } from './lib/storage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Results } from '@electric-sql/pglite'
-import { clearDb, getDb, loadSchema, resetDb, runSql, type Relation } from './db/client'
+import { cancelRunningQuery, clearDb, getDb, loadSchema, queryRowsArray, resetDb, runSql, type Relation } from './db/client'
 import { SqlEditor } from './components/SqlEditor'
 import { ResultView } from './components/ResultView'
 import { SchemaPanel } from './components/SchemaPanel'
@@ -101,7 +101,19 @@ const SQL_ERROR_EXPLANATIONS: Array<SqlErrorExplanation & { patterns: RegExp[] }
   },
 ]
 
+const TIMEOUT_EXPLANATION: SqlErrorExplanation = {
+  title: 'أُلغي التنفيذ لطوله أو بإيقافك له',
+  meaning: 'الاستعلام استغرق وقتًا طويلًا (أكثر من 30 ثانية) أو أوقفته بزر «إيقاف التنفيذ»، فأُعيد تشغيل محرك SQL حتى لا يتجمد المعمل.',
+  cause: 'غالبًا ربط جداول دون شرط ON (جداء ديكارتي)، أو توليد صفوف كثيرة جدًا، أو تجميع على بيانات ضخمة دون تصفية.',
+  fix: [
+    'أضف شرط ربط ON بين الجداول، وصفِّ الصفوف بـ WHERE قبل التجميع.',
+    'حدّد عدد الصفوف المعروضة بـ LIMIT أثناء التجربة.',
+    'بياناتك المحفوظة على جهازك لم تُحذف؛ عدّل الاستعلام وشغّله من جديد.',
+  ],
+}
+
 function explainSqlError(message: string): SqlErrorExplanation {
+  if (/أُلغي التنفيذ|تم إيقاف التنفيذ/.test(message)) return TIMEOUT_EXPLANATION
   const found = SQL_ERROR_EXPLANATIONS.find((item) => item.patterns.some((pattern) => pattern.test(message)))
   if (found) return found
   return {
@@ -150,6 +162,7 @@ export default function App() {
   const [boot, setBoot] = useState<BootProgress | null>(null)
   const [showHelp, setShowHelp] = useState(false)
   const [showTools, setShowTools] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -183,12 +196,8 @@ export default function App() {
       const reply = (payload: Record<string, unknown>) =>
         src?.postMessage({ type: 'atheer-verify-result', id: d.id, ...payload }, window.location.origin)
       try {
-        const db = await getDb()
-        const q = db as unknown as {
-          query: (sql: string, params?: unknown[], opts?: { rowMode: string }) => Promise<{ rows: unknown[][] }>
-        }
-        const r = await q.query(String(d.sql || ''), [], { rowMode: 'array' })
-        reply({ ok: true, rows: r.rows })
+        const rows = await queryRowsArray(String(d.sql || ''))
+        reply({ ok: true, rows })
       } catch (err) {
         reply({ ok: false, error: describeError(err) })
       }
@@ -272,6 +281,19 @@ export default function App() {
   )
 
   const onRun = useCallback(() => run(sql), [run, sql])
+
+  const onCancelRun = useCallback(async () => {
+    if (cancelling) return
+    if (storageMode === 'Memory' && !confirm('إيقاف التنفيذ؟\n\nسيُعاد تشغيل محرك SQL. في الوضع المؤقت الحالي قد تُفقد جداولك غير المحفوظة وتعود بيانات البداية.')) return
+    setCancelling(true)
+    try {
+      await cancelRunningQuery()
+      setToast('تم إيقاف التنفيذ وإعادة تشغيل المحرك')
+    } finally {
+      setCancelling(false)
+      refreshSchema()
+    }
+  }, [cancelling, refreshSchema])
 
   const onFormat = useCallback(() => {
     setSql((cur) => {
@@ -358,21 +380,21 @@ export default function App() {
   return (
     <div className="app">
       <header className="brand-banner" aria-label="معامل أثير">
-        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="ATHEER LABS" />
+        <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="شعار ATHEER LABS — معامل أثير" width={132} height={132} />
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
           <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
           <p>إعداد وتطوير: أثير محمد عبدالله قاسم</p>
         </div>
       </header>
-      <nav className="lab-nav" aria-label="روابط المعمل" dir="rtl">
+      <nav className="lab-nav" aria-label="التعلم: الأدوات والدليل والمنهج" dir="rtl">
         <button
           type="button"
           className="lab-nav-btn lab-tools-toggle"
           aria-expanded={showTools}
           onClick={() => setShowTools((v) => !v)}
         >
-          🧰 أدوات {showTools ? '▴' : '▾'}
+          <span className="lab-nav-icon" aria-hidden="true">🧰</span> أدوات {showTools ? '▴' : '▾'}
         </button>
         <button
           type="button"
@@ -381,7 +403,7 @@ export default function App() {
           aria-expanded={showHelp}
           onClick={() => { setShowHelp(true); setShowTools(false) }}
         >
-          📖 دليل الاستخدام والمميزات
+          <span className="lab-nav-icon" aria-hidden="true">📖</span> دليل الاستخدام والمميزات
         </button>
         <a
           className="lab-nav-btn lab-curriculum-btn"
@@ -389,7 +411,7 @@ export default function App() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          المنهج الشامل
+<span className="lab-nav-icon" aria-hidden="true">📚</span> المنهج الشامل
         </a>
         {showTools && (
           <div className="lab-tools-menu">
@@ -400,19 +422,19 @@ export default function App() {
               rel="noopener noreferrer"
               onClick={() => setShowTools(false)}
             >
-              التمارين
+              <span className="lab-nav-icon" aria-hidden="true">📝</span> التمارين
             </a>
             <a className="lab-nav-btn lab-nav-feedback" href="feedback.html" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
-              التصحيح الفوري
+              <span className="lab-nav-icon" aria-hidden="true">✓</span> التصحيح الفوري
             </a>
             <a className="lab-nav-btn" href="errors.html" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
-              شرح الأخطاء
+              <span className="lab-nav-icon" aria-hidden="true">🩹</span> شرح الأخطاء
             </a>
             <a className="lab-nav-btn" href="levels.html" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
-              التمارين المتدرجة
+              <span className="lab-nav-icon" aria-hidden="true">⭐</span> التمارين المتدرجة
             </a>
             <a className="lab-nav-btn" href="datasets/" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
-              بيانات التدريب
+              <span className="lab-nav-icon" aria-hidden="true">🗂️</span> بيانات التدريب
             </a>
           </div>
         )}
@@ -458,7 +480,8 @@ export default function App() {
               <li><strong>المنهج الشامل</strong>: فتح منهج SQL الكامل (انظر القسم ٤).</li>
               <li><strong>🧰 أدوات</strong>: قائمة فيها «التمارين»، و«التصحيح الفوري»، و«شرح الأخطاء»، و«التمارين المتدرجة»، و«بيانات التدريب».</li>
               <li><strong>☾ / ☀</strong> (أعلى شريط الأدوات): تبديل المظهر الفاتح والداكن داخل المعمل، ويُحفظ اختيارك على جهازك.</li>
-              <li><strong dir="ltr">A+ / A−</strong> (الأزرار العائمة أسفل الشاشة): تكبير خط الصفحة أو تصغيره، وبجانبها زر الوضع الليلي وزر «اشرح لي» لشرح مبسّط لما تكتبه أو تحدّده.</li>
+              <li><strong>⏹ إيقاف التنفيذ</strong>: يظهر أثناء تشغيل استعلام طويل لإيقافه وإعادة تشغيل المحرك. وإن تجاوز أي تنفيذ 30 ثانية يُلغى تلقائيًا برسالة عربية حتى لا يتجمد المعمل، وتبقى بياناتك المحفوظة كما هي.</li>
+              <li><strong dir="ltr">A+ / A−</strong> (الأزرار العائمة أعلى الشاشة): تكبير خط الصفحة أو تصغيره، وأسفل الشاشة زر «اسأل واشرح لي» لشرح مبسّط لما تكتبه أو تحدّده، وزر «أدواتي» للبحث والمفضلة وأخطائك وخطة يومك والطباعة.</li>
             </ul>
 
             <h3>٣) تنفيذ الاستعلامات وتصحيح الأخطاء</h3>
@@ -499,7 +522,7 @@ export default function App() {
               <li>منهج شامل من 12 وحدة و120 مهارة فرعية و60 تحديًا، وتمارين متدرجة بنجوم وحفظ تقدم محلي.</li>
               <li>حفظ وفتح ملفات SQL، ونسخ احتياطي للمشروع واستعادته، ومشاركة رابط فيه الكود.</li>
               <li>بعد أول زيارة ناجحة وتحميل المحرك، يمكن فتح المعمل وتنفيذ SQL دون اتصال بالإنترنت، ما دام متصفحك يدعم التخزين المحلي ولم تُمسح بياناته.</li>
-              <li>مظهر فاتح وداكن، وأزرار عائمة لتكبير الخط وتصغيره والوضع الليلي و«اشرح لي».</li>
+              <li>مظهر فاتح وداكن من زر ☾ / ☀ في شريط الأدوات، وأزرار عائمة لتكبير الخط وتصغيره و«اسأل واشرح لي» و«أدواتي».</li>
             </ul>
 
             <h3>٨) روابط المنصة وبقية المعامل</h3>
@@ -508,17 +531,13 @@ export default function App() {
               <a href="https://atheerq55.github.io/atheer-python-lab/" target="_blank" rel="noopener noreferrer">معمل Python</a>
               <a href="https://atheerq55.github.io/atheer-python-lab/qudrat.html" target="_blank" rel="noopener noreferrer">تدريب القدرات</a>
               <a href="https://atheerq55.github.io/atheer-python-lab/tachseeli.html" target="_blank" rel="noopener noreferrer">تدريب التحصيلي</a>
-              <a href="curriculum.html" target="_blank" rel="noopener noreferrer">المنهج الشامل SQL</a>
-              <a href="exercises.html" target="_blank" rel="noopener noreferrer">تمارين SQL</a>
             </div>
-            <button type="button" className="btn primary lab-guide-done" onClick={() => setShowHelp(false)}>
-              فهمت، أغلق الدليل
-            </button>
           </section>
         </div>
       )}
       <header className="toolbar">
         <h2 className="workspace-title" dir="rtl">معمل قواعد البيانات</h2>
+        <div className="toolbar-group" role="group" aria-label="التنفيذ">
         <button
           type="button"
           className="btn primary run-btn"
@@ -531,12 +550,19 @@ export default function App() {
           {!ready ? '⏳ جارٍ التحميل…' : running ? '⏳ جارٍ التشغيل…' : '▶ Run'}
           {ready && !running && <kbd>Ctrl/⌘+Enter</kbd>}
         </button>
+        {running && (
+          <button type="button" className="btn outline-danger cancel-run-btn" onClick={onCancelRun} disabled={cancelling}>
+            {cancelling ? '⏳ جارٍ الإيقاف…' : '⏹ إيقاف التنفيذ'}
+          </button>
+        )}
         <button className="btn" onClick={onFormat}>
           تنسيق الكود
         </button>
         <button className="btn" onClick={() => setExpanded((v) => !v)} aria-pressed={expanded}>
           {expanded ? 'تصغير' : 'توسيع ⛶'}
         </button>
+        </div>
+        <div className="toolbar-group" role="group" aria-label="الملفات">
         <details className="tools-menu">
           <summary className="btn">الملفات والأدوات ▾</summary>
           <div className="tools-actions">
@@ -625,11 +651,14 @@ export default function App() {
         </button>
           </div>
         </details>
+        </div>
         {!ready && !bootError && <BootBar progress={boot} />}
         <span className="spacer" />
-        <button className="btn ghost" onClick={() => setDark((d) => !d)} title="تبديل المظهر الفاتح/الداكن" aria-label="تبديل المظهر الفاتح/الداكن">
+        <div className="toolbar-group" role="group" aria-label="الإعدادات">
+        <button className="btn ghost theme-btn" onClick={() => setDark((d) => !d)} title="تبديل المظهر الفاتح/الداكن" aria-label="تبديل المظهر الفاتح/الداكن">
           {dark ? '☀' : '☾'}
         </button>
+        </div>
       </header>
 
       {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت: احفظ نسخة المشروع قبل إغلاق الصفحة. الجداول القديمة لم تُحذف.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
@@ -645,7 +674,7 @@ export default function App() {
       >
         <section className="col main" ref={mainRef}>
           <div id="sql-editor" className={`pane editor-pane${expanded ? ' expanded' : ''}`}>
-           <div className="pane-head" dir="rtl">محرر أوامر SQL <span className="pane-subtitle">PostgreSQL</span></div>
+           <div className="pane-head" dir="rtl"><span><span className="pane-icon" aria-hidden="true">🗄️</span> محرر أوامر SQL</span> <span className="pane-subtitle">PostgreSQL</span></div>
             <div className="pane-body editor">
               <SqlEditor
                 value={sql}
@@ -666,7 +695,7 @@ export default function App() {
             onReset={editorH.reset}
           />
           <div id="sql-output" className="pane result-pane">
-            <div className="pane-head" dir="rtl">نتائج التنفيذ <span className="pane-subtitle">نتائج</span></div>
+            <div className="pane-head" dir="rtl"><span><span className="pane-icon" aria-hidden="true">📊</span> نتائج التنفيذ</span> <span className="pane-subtitle">نتائج</span></div>
             <ResultView results={results} error={error} ms={ms} running={running} />
             {error && <SqlErrorHelp message={error} />}
             <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-editor')?.scrollIntoView({ block: 'start' }) }}>المحرر ↑</a></div>
@@ -688,13 +717,13 @@ export default function App() {
                 className={tab === 'schema' ? 'tab active' : 'tab'}
                 onClick={() => setTab('schema')}
               >
-                الجداول
+                <span className="pane-icon" aria-hidden="true">🗂️</span> الجداول
               </button>
               <button
                 className={tab === 'history' ? 'tab active' : 'tab'}
                 onClick={() => setTab('history')}
               >
-                سجل الأوامر
+                <span className="pane-icon" aria-hidden="true">🕘</span> سجل الأوامر
               </button>
             </div>
             {tab === 'schema' ? (

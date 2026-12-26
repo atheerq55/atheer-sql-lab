@@ -712,3 +712,78 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
   .lab-guide { padding: 16px 14px 20px; font-size: 15.5px; }
   .lab-guide-overlay { padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); }
 }
+
+/* Organized buttons + prominent balanced logo/icons + readable Arabic type
+   (Atheer requests: no crowding, logo and section graphics clear and in
+   proportion, Run stays the most prominent button). */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 15.5px; line-height: 1.65;
+}
+:root { --mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+.brand-banner { gap: 18px; padding: 12px 20px; }
+.brand-image {
+  width: 132px; height: 132px; object-fit: contain;
+  background: #0d1729; padding: 3px;
+  border: 3px solid #d8b66b; border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+}
+.brand-copy h1 { font-size: clamp(22px, 3.4vw, 34px); }
+.brand-copy p { font-size: 14.5px; }
+.lab-nav { gap: 10px; padding: 12px; align-items: stretch; }
+.lab-nav-btn { gap: 9px; min-height: 54px; font-size: 16.5px; }
+.lab-nav-btn:hover { background: #f3dfe8; border-color: #5c0e2e; }
+.lab-nav-btn:active { transform: translateY(1px); }
+:root[data-theme='dark'] .lab-nav-btn:hover { background: #4a2c3c; }
+.lab-nav-icon { font-size: 23px; line-height: 1; flex: 0 0 auto; }
+.pane-icon { font-size: 20px; line-height: 1; vertical-align: -3px; }
+.pane-head { font-size: 16px; }
+.toolbar { gap: 10px 14px; }
+.toolbar-group {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  min-width: 0;
+}
+.toolbar-group + .toolbar-group {
+  border-inline-start: 2px solid var(--border); padding-inline-start: 14px;
+}
+.btn { min-height: 46px; padding: 9px 16px; font-size: 15px; }
+.btn:hover:not(:disabled) { background: var(--panel-2); border-color: var(--accent); filter: brightness(1.03); }
+.btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(.97); }
+.btn:disabled { opacity: .72; cursor: not-allowed; color: var(--muted); }
+.btn.primary.run-btn:disabled { opacity: .8; color: var(--accent-text); cursor: wait; }
+.cancel-run-btn { min-height: 56px; padding: 12px 20px; font-size: 16px; font-weight: 800; border-width: 2px; }
+.theme-btn { font-size: 20px; min-width: 52px; }
+.tab { font-size: 15px; padding: 8px 14px; }
+table.grid { font-size: 14px; }
+table.grid th { font-size: 13px; }
+table.grid td.null { color: var(--muted); }
+.badge { font-size: 11.5px; padding: 2px 8px; }
+.col-type { font-size: 12.5px; }
+.col-name { font-size: 13.5px; padding: 3px 2px; }
+.rel-name { font-size: 14px; }
+.hist-sql { font-size: 13px; }
+.result-bar { font-size: 13px; }
+.boot-label { font-size: 13px; }
+.boot-pct { font-size: 12px; }
+kbd { font-size: 12px; }
+.caret { font-size: 12px; }
+table.grid .rownum { font-size: 12px; }
+.lab-guide-head {
+  position: sticky; top: -20px; z-index: 2;
+  background: var(--panel); padding: 10px 0 8px; margin-top: -10px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 900px) {
+  .brand-image { width: 104px; height: 104px; border-radius: 14px; }
+  .brand-banner { padding: 10px 12px; gap: 12px; }
+  .toolbar-group { flex: 1 1 auto; }
+  .toolbar-group + .toolbar-group { border-inline-start: 0; padding-inline-start: 0; }
+  .toolbar-group[aria-label='التنفيذ'] { flex-basis: 100%; }
+  .toolbar-group[aria-label='التنفيذ'] .btn:not(.run-btn) { flex: 1 1 auto; }
+  .cancel-run-btn { flex: 1 1 100%; }
+}
+@media (max-width: 640px) {
+  .brand-image { width: 96px; height: 96px; }
+  .lab-nav-icon { font-size: 21px; }
+  .lab-nav-btn { min-height: 54px; }
+}

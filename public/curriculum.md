@@ -1,7 +1,7 @@
 # منهج معمل أثير SQL: مسار شامل من اثنتي عشرة وحدة
 
 **المؤلفة:** أثير محمد عبدالله قاسم | Atheer Mohammed Abdullah Qassim  
-**البيئة:** معمل أثير SQL — PostgreSQL 17 داخل المتصفح (PGlite)  
+**البيئة:** معمل أثير SQL — PostgreSQL 18 داخل المتصفح (PGlite)  
 **الفئة المستهدفة:** طلاب مقررات أساسيات قواعد البيانات وتحليل البيانات في التعليم العالي  
 **طريقة الاستخدام:** نفّذ كود الإعداد مرة واحدة في بداية الجلسة، ثم ادرس الوحدات بالترتيب: الوحدات 1–6 مسار أساسي، والوحدات 7–12 مسار متقدم. حاول حل كل تمرين قبل فتح الحل.
 
@@ -45,7 +45,7 @@
 
 > **حدود بيئة المتصفح:** يعمل المعمل بمحرك PostgreSQL داخل متصفح الطالب عبر PGlite، وبياناته محلية. معظم مهارات الاستعلام والتصميم والتحليل تعمل كما في PostgreSQL، لكن إدارة المستخدمين والصلاحيات وRLS و`COPY` من ملفات الخادم والنسخ الاحتياطي على مستوى الخادم واتصالات الشبكة لا تمثل بيئة إنتاج متعددة المستخدمين؛ تُدرّس هنا مفاهيميًا وبأمثلة آمنة، وتُطبق فعليًا على خادم PostgreSQL مُدار بصلاحيات مناسبة.
 
-> **ملاحظة عن جداول البداية:** يحتوي المعمل على جداول بداية هي `users` و`cities` و`photos` و`comments` و`likes`. قبل كتابة استعلام عليها، استكشف مخططها من متصفح المخطط (Schema) في المعمل أو بالاستعلام التالي، ولا تفترض أسماء أعمدة لم تتحقق منها:
+> **ملاحظة عن جداول البداية:** يحتوي المعمل على سبعة جداول بداية هي `cities` و`users` و`photos` و`comments` و`likes` و`classes` و`students`. قبل كتابة استعلام عليها، استكشف مخططها من متصفح المخطط (Schema) في المعمل أو بالاستعلام التالي، ولا تفترض أسماء أعمدة لم تتحقق منها:
 >
 > ```sql
 > SELECT table_name, column_name, data_type
@@ -239,6 +239,8 @@ GROUP BY city_id
 ORDER BY students_count DESC, city_id ASC;
 ```
 
+**النتيجة المتوقعة:** 4 صفوف؛ أولها المدينة 1 بعدد 3 طلاب ومتوسط مستوى 5.00، ثم المدينتان 2 و3 بطالبين لكل منهما.
+
 ### تمرين 1
 احسب إجمالي إيرادات كل فئة منتجات في `edu_sales`، مرتبًا من الأعلى إيرادًا.
 
@@ -320,6 +322,8 @@ INNER JOIN edu_cities AS c
 ORDER BY c.name ASC, s.full_name ASC;
 ```
 
+**النتيجة المتوقعة:** 8 صفوف (طالب لكل صف)، تبدأ بعبدالله المطيري من أبها وتنتهي بنورة القحطاني من جدة بحسب ترتيب المدينة ثم الاسم.
+
 ### تمرين 1
 اعرض اسم الطالب واسم المقرر ودرجته لكل تسجيل، مرتبًا بحسب اسم الطالب ثم اسم المقرر. ستحتاج إلى ربط ثلاثة جداول.
 
@@ -396,6 +400,8 @@ INNER JOIN edu_enrollments AS e
 WHERE e.grade > (SELECT AVG(grade) FROM edu_enrollments)
 ORDER BY s.full_name ASC;
 ```
+
+**النتيجة المتوقعة:** 4 أسماء دون تكرار: ريم الحربي، سارة العتيبي، نورة القحطاني، هند الزهراني.
 
 ### تمرين 1
 اعرض أسماء المقررات التي سجّل فيها طالب واحد على الأقل من مدينة الرياض، باستخدام استعلام فرعي مع `IN` ودون تكرار.
@@ -474,6 +480,7 @@ ORDER BY avg_grade DESC;
 أنشئ جدولًا لمشاريع الطلاب مرتبطًا بجدول الطلاب، وأدخل مشروعين، ثم حدّث حالة أحدهما:
 
 ```sql
+DROP TABLE IF EXISTS edu_projects;
 CREATE TABLE edu_projects (
     id         INTEGER PRIMARY KEY,
     student_id INTEGER NOT NULL REFERENCES edu_students(id),
@@ -507,6 +514,7 @@ ORDER BY p.id ASC;
 <summary>الحل</summary>
 
 ```sql
+DROP TABLE IF EXISTS edu_books;
 CREATE TABLE edu_books (
     id           INTEGER PRIMARY KEY,
     title        TEXT NOT NULL,
@@ -582,6 +590,8 @@ FROM edu_sales
 GROUP BY DATE_TRUNC('month', sale_date)
 ORDER BY month ASC;
 ```
+
+**النتيجة المتوقعة:** 3 صفوف: يناير إيراده 8900.00، وفبراير 5800.00، ومارس 5640.00.
 
 ### تمرين 1
 **السؤال:** ما نسبة مساهمة كل فئة منتجات في إجمالي الإيرادات؟ اعرض الفئة وإيرادها ونسبتها المئوية مرتبة تنازليًا، باستخدام `CTE`.
@@ -666,7 +676,7 @@ LIMIT 3;
 - أي عملية حسابية أو مقارنة مع `NULL` تعطي `NULL` غالبًا؛ لذلك عالج الفراغ صراحة قبل الحساب.
 
 ### مثال محلول
-صنّف كل طالب بحسب معدله العام، واعرض اسمه بأحرف كبيرة وعدد مقرراته، مع معالجة غياب الدرجات:
+صنّف كل طالب بحسب معدله العام، واعرض اسمه وعدد مقرراته، مع معالجة غياب الدرجات. ملاحظة: `UPPER` تحوّل الحروف اللاتينية إلى كبيرة، ولا أثر لها على الحروف العربية فتبقى الأسماء كما هي:
 
 ```sql
 SELECT UPPER(s.full_name) AS student_name,
@@ -799,6 +809,8 @@ FROM dept_tree
 ORDER BY path ASC;
 ```
 
+**النتيجة المتوقعة:** 5 صفوف؛ أعمقها «وحدة تحليل البيانات» في المستوى 4 ومسارها: الجامعة ← كلية الحاسب ← قسم علوم البيانات ← وحدة تحليل البيانات.
+
 ### تمرين 1
 اعرض أسماء الطلاب الذين سجّلوا في مقرر «قواعد البيانات» أو مقرر «تحليل البيانات» أو كليهما، مرة واحدة لكل طالب، باستخدام `UNION`.
 
@@ -895,6 +907,8 @@ SELECT sale_date,
 FROM sales
 ORDER BY sale_date, id;
 ```
+
+**النتيجة المتوقعة:** 7 صفوف؛ المجموع الجاري في آخر صف (2026-03-20) يساوي 20340.00، وقيمة التغير في أول صف `NULL` لعدم وجود عملية سابقة.
 
 ### تمرين 1
 اعرض أعلى طالبين من حيث الدرجة في كل مقرر، مع اسم المقرر واسم الطالب والدرجة ورقم الترتيب داخل المقرر.
@@ -1061,7 +1075,8 @@ order_items(order_id FK, product_id FK, quantity, unit_price_at_sale,
 <summary>الحل</summary>
 
 ```sql
--- على خادم PostgreSQL كامل قد يلزم أولًا: CREATE EXTENSION IF NOT EXISTS btree_gist;
+-- مثال خادم كامل فقط: لا تنفّذه في معمل المتصفح، فإضافة btree_gist غير متاحة فيه وسيفشل الإنشاء.
+-- على خادم PostgreSQL كامل نفّذ أولًا: CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TABLE edu_room_bookings (
     id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     room_id INTEGER NOT NULL,
@@ -1151,6 +1166,7 @@ COMMIT;
 <summary>الحل</summary>
 
 ```sql
+DROP MATERIALIZED VIEW IF EXISTS edu_monthly_revenue;
 CREATE MATERIALIZED VIEW edu_monthly_revenue AS
 SELECT DATE_TRUNC('month', sale_date)::date AS month,
        COUNT(*) AS orders_count,
@@ -1190,10 +1206,21 @@ VALUES (8, 4, 59);
 SELECT *
 FROM edu_enrollments
 WHERE student_id = 8;
+-- النتيجة التجريبية: صف واحد (8, 4, 59). تراجع عنها الآن إلى نقطة الحفظ:
+ROLLBACK TO SAVEPOINT before_transfer;
 
--- إن كانت النتيجة صحيحة:
+-- التنفيذ الفعلي المنفصل بعد نجاح التجربة:
+DELETE FROM edu_enrollments
+WHERE student_id = 8 AND course_id = 3;
+
+INSERT INTO edu_enrollments (student_id, course_id, grade)
+VALUES (8, 4, 59);
+
+SELECT *
+FROM edu_enrollments
+WHERE student_id = 8;
+-- النتيجة النهائية بعد التثبيت: صف واحد (8, 4, 59).
 COMMIT;
--- وإن أردت التراجع عن كل شيء بدل التثبيت: ROLLBACK;
 ```
 
 </details>
@@ -1247,7 +1274,7 @@ INSERT INTO edu_products (name, price, tags, attributes) VALUES
     ('كرسي مكتب', 650, ARRAY['أثاث','مكتب'],
      '{"material":"قماش","adjustable":true}'::jsonb);
 
--- منتجات إلكترونية لاسلكية أو بذاكرة كبيرة، مع استخراج قيم نصية
+-- المنتجات الإلكترونية، مع استخراج العلامة والذاكرة نصيًا إن وُجدتا (النتيجة: حاسوب محمول وسماعات)
 SELECT name,
        attributes ->> 'brand' AS brand,
        attributes ->> 'ram_gb' AS ram_gb
@@ -1344,6 +1371,8 @@ BEGIN
 END;
 $$;
 
+-- حذف أي نسخة سابقة من الطالب التجريبي حتى ينجح إعادة تشغيل الحل:
+DELETE FROM edu_students WHERE id = 9;
 CALL edu_add_student(9, 'طالب تجريبي', 1, 1, 2026);
 
 SELECT *

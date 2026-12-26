@@ -235,7 +235,8 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)write
 function build(){
  if(!document.body||$('atheerToolsBar'))return;
  var bar=document.createElement('div');bar.className='atheer-tools-bar';bar.id='atheerToolsBar';
- bar.innerHTML='<button type="button" id="atheerToolsBtn" aria-label="بحث ومفضلة وأخطائي وخطتي وطباعة">🔍 أدواتي</button><button type="button" id="atheerThemeBtn" aria-label="الوضع الليلي"></button>';
+ var isMainApp=!!document.getElementById('root');
+ bar.innerHTML='<button type="button" id="atheerToolsBtn" aria-label="بحث ومفضلة وأخطائي وخطتي وطباعة">🔍 أدواتي</button>'+(isMainApp?'':'<button type="button" id="atheerThemeBtn" aria-label="الوضع الليلي"></button>');
  var panel=document.createElement('div');panel.className='atheer-panel';panel.id='atheerToolsPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','أدوات المعمل');
  panel.innerHTML='<h3>🧰 أدواتي في المعمل</h3><div class="atheer-tabs" id="atheerTabs">'
   +[['search','🔍 بحث'],['fav','⭐ مفضلة'],['mistakes','📒 أخطائي'],['plan','📅 خطتي اليوم'],['print','🖨️ طباعة']].map(function(t,i){return '<button type="button" data-tab="'+t[0]+'"'+(i?'':' class="on"')+'>'+t[1]+'</button>'}).join('')
@@ -244,9 +245,9 @@ function build(){
  document.body.appendChild(bar);document.body.appendChild(panel);document.body.appendChild(resume);
  var saved=read(PKEY,null);
  if(saved&&saved.y>700&&Date.now()-(saved.at||0)<30*864e5&&scrollY<200){resume.style.display='block';resume.onclick=function(){scrollTo({top:saved.y,behavior:'smooth'});resume.style.display='none'};setTimeout(function(){resume.style.display='none'},15000)}
- function themeBtn(){$('atheerThemeBtn').textContent=document.documentElement.getAttribute('data-atheer-theme')==='dark'?'☀️ نهاري':'🌙 ليلي'}
+ function themeBtn(){if(!$('atheerThemeBtn'))return;$('atheerThemeBtn').textContent=document.documentElement.getAttribute('data-atheer-theme')==='dark'?'☀️ نهاري':'🌙 ليلي'}
  themeBtn();
- $('atheerThemeBtn').onclick=function(){var dark=document.documentElement.getAttribute('data-atheer-theme')==='dark';if(dark){document.documentElement.removeAttribute('data-atheer-theme');try{localStorage.setItem('atheer-theme','light')}catch(e){}}else{document.documentElement.setAttribute('data-atheer-theme','dark');try{localStorage.setItem('atheer-theme','dark')}catch(e){}}themeBtn()};
+ if($('atheerThemeBtn'))$('atheerThemeBtn').onclick=function(){var dark=document.documentElement.getAttribute('data-atheer-theme')==='dark';if(dark){document.documentElement.removeAttribute('data-atheer-theme');try{localStorage.setItem('atheer-theme','light')}catch(e){}}else{document.documentElement.setAttribute('data-atheer-theme','dark');try{localStorage.setItem('atheer-theme','dark')}catch(e){}}themeBtn()};
  var tab='search';
  $('atheerToolsBtn').onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open'))render()};
  $('atheerTabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.getAttribute('data-tab');[].forEach.call($('atheerTabs').children,function(x){x.classList.toggle('on',x===b)});render()});
@@ -397,14 +398,14 @@ bar.style.cssText='position:fixed;top:8px;inset-inline-start:8px;z-index:9998;di
 var fs=parseFloat(localStorage.getItem('atheer-font-scale')||'1');document.documentElement.style.fontSize=(16*fs)+'px';
 var btnParent=bar;function btn(t,fn){var b=document.createElement('button');b.textContent=t;b.style.cssText='background:var(--lab-primary);color:#fff;border:2px solid var(--lab-accent);border-radius:999px;padding:8px 12px;cursor:pointer;font-size:14px';b.onclick=fn;btnParent.appendChild(b);return b}
 btn('🏠 الرئيسية',function(){location.href='https://atheer-labs.com/'});
-btn('❓ كيف أستخدم المعمل؟',function(){alert('اختر درسًا أو تمرينًا، اكتب الحل أو الكود، اضغط تشغيل/تحقق، اقرأ الشرح المكتوب، ثم راجع أخطاءك وكرر التدريب. تقدمك محفوظ على هذا الجهاز.')});
+if(!document.getElementById('root'))btn('❓ كيف أستخدم المعمل؟',function(){alert('اختر درسًا أو تمرينًا، اكتب الحل أو الكود، اضغط تشغيل/تحقق، اقرأ الشرح المكتوب، ثم راجع أخطاءك وكرر التدريب. تقدمك محفوظ على هذا الجهاز.')});
 var fsWrap=document.createElement('span');fsWrap.dir='ltr';fsWrap.style.cssText='display:inline-flex;gap:6px';bar.appendChild(fsWrap);btnParent=fsWrap;
 btn('A-',function(){fs=Math.max(0.85,fs-0.1);localStorage.setItem('atheer-font-scale',fs);document.documentElement.style.fontSize=(16*fs)+'px'});
 btn('A+',function(){fs=Math.min(1.4,fs+0.1);localStorage.setItem('atheer-font-scale',fs);document.documentElement.style.fontSize=(16*fs)+'px'});
 btnParent=bar;
 var p=document.createElement('span');p.style.cssText='background:var(--lab-soft);color:var(--lab-primary);border:2px solid var(--lab-accent);border-radius:999px;padding:8px 12px;font-size:14px';
 var done=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/progress|attempt|score|completed|done/i.test(k))done++}}catch(e){}
-p.textContent='📈 تقدمي على هذا الجهاز: '+(done?done+' سجل تقدم':'ابدأ أول تمرين');bar.appendChild(p);
+p.textContent='📈 تقدمي على هذا الجهاز: '+(done?done+' سجل تقدم':'ابدأ أول تمرين');if(!document.getElementById('root'))bar.appendChild(p);
 document.body.appendChild(bar)})})();
 
 

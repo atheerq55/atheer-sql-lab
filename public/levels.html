@@ -39,6 +39,7 @@
 <style>.backlink{display:inline-block;margin:14px 16px 0;padding:10px 18px;border:2px solid #6D1220;border-radius:12px;color:#6D1220;background:#fff;font-weight:700;text-decoration:none;font-size:16px}</style></head>
 <body class="sql">
 <header>
+  <img src="atheer-logo.svg" alt="شعار ATHEER LABS — معامل أثير" width="92" height="92" style="width:92px;height:92px;object-fit:contain;background:#0d1729;padding:3px;border:3px solid #d8b66b;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
   <h1>التمارين المتدرجة ⭐ — SQL</h1>
   <p>معمل أثير SQL · ATHEER LABS — تدرّب مستوى بعد مستوى، والتحقق بتنفيذ استعلامك فعليًا ومقارنة نتيجته بالنتيجة الصحيحة</p>
 </header>
@@ -83,7 +84,7 @@ var EXERCISES = [
   ref:"SELECT * FROM students ORDER BY grade DESC LIMIT 5",ordered:true},
  // ---- SQL: متقدم ----
  {id:"sql-a1",track:"sql",level:2,title:"ربط جدولين",prompt:"اعرض اسم الطالب واسم فصله بربط students مع classes على class_id.",starter:"",hint:"JOIN classes ON students.class_id = classes.id.",
-  ref:"SELECT students.name, classes.name FROM students JOIN classes ON students.class_id = classes.id",ordered:false},
+  ref:"SELECT students.name AS student_name, classes.name AS class_name FROM students JOIN classes ON students.class_id = classes.id",ordered:false},
  {id:"sql-a2",track:"sql",level:2,title:"فصول متفوقة",prompt:"اعرض الفصول التي متوسط درجاتها أعلى من 80.",starter:"",hint:"GROUP BY class ثم HAVING AVG(grade) > 80.",
   ref:"SELECT class FROM students GROUP BY class HAVING AVG(grade) > 80",ordered:false},
  {id:"sql-a3",track:"sql",level:2,title:"فوق المتوسط",prompt:"اعرض الطلاب الذين درجتهم أعلى من متوسط كل الدرجات باستخدام استعلام فرعي.",starter:"",hint:"WHERE grade > (SELECT AVG(grade) FROM students).",

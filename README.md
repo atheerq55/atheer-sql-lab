@@ -20,7 +20,7 @@ An interactive SQL lab running real PostgreSQL entirely in the student's browser
 
 ## المزايا
 
-- **PostgreSQL 17 حقيقي** داخل المتصفح عبر WebAssembly (PGlite)، بصياغة كاملة تشمل CTEs ودوال النوافذ و`jsonb` والمشغلات وPL/pgSQL.
+- **PostgreSQL 18 حقيقي** داخل المتصفح عبر WebAssembly (PGlite)، بصياغة كاملة تشمل CTEs ودوال النوافذ و`jsonb` والمشغلات وPL/pgSQL.
 - **تنفيذ نصوص متعددة العبارات** مع تبويب نتيجة مستقل لكل عبارة.
 - **متصفح مخطط (Schema)** يعرض الجداول والأنواع والمفاتيح الأساسية والخارجية، مع تصفية وإدراج بالنقر.
 - **إكمال تلقائي** واعٍ بالمخطط داخل المحرر.
