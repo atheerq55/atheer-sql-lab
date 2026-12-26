@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Check essential files
+        run: |
+          set -e
+          for f in README.md CURRICULUM.md EXERCISES.md CHANGELOG.md CITATION.cff LICENSE index.html package.json src/App.tsx src/db/seed.sql .github/workflows/deploy.yml; do test -f "$f" || { echo "Missing: $f"; exit 1; }; done
+          if grep -R "Atheer_SQL_Burgundy_Update" .github/workflows/; then echo "ZIP step must stay removed"; exit 1; fi
+          grep -q "curriculum.html" src/App.tsx || { echo "Curriculum button missing"; exit 1; }
+          grep -q "CREATE TABLE users" src/db/seed.sql || { echo "Seed missing"; exit 1; }
