@@ -347,7 +347,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="brand-banner" aria-label="Atheer Labs">
+      <header className="brand-banner" aria-label="معامل أثير">
         <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="ATHEER LABS" />
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
@@ -412,9 +412,9 @@ export default function App() {
           <h2>طريقة الاستخدام والمميزات</h2>
           <h3>طريقة الاستخدام</h3>
           <ol>
-            <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح للجميع، وتقدّمك وبياناتك محفوظة على جهازك فقط.</li>
+            <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح للجميع، وقاعدة بياناتك واستعلاماتك محفوظة على جهازك. لا يُرسل أي سجل نشاط إلا إذا وُجدت جلسة طالب فصلي مسجلة على هذا النطاق، فيُرسل عندها اسم التمرين ونتيجته لمتابعة المعلمة.</li>
             <li>اكتب أمر SQL في المحرر، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
-            <li>اضغط زر <strong>Run</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
+            <li>اضغط زر <strong>تشغيل</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
             <li>قسم «الجداول» يعرض الجداول المتاحة وأعمدتها، و«سجل الأوامر» يحفظ أوامرك السابقة.</li>
             <li>زر «تنسيق الكود» يرتب الأمر، وزر «مشاركة» ينسخ رابطًا فيه كودك.</li>
             <li>للتعلم المنظم اضغط «المنهج الشامل» (12 وحدة)، وللتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
@@ -518,7 +518,7 @@ export default function App() {
           مشاركة
         </button>
         <button className="btn danger" onClick={onReset} disabled={!ready || running}>
-          استعادة البيانات الاصلية
+          استعادة البيانات الأصلية
         </button>
         <button
           className="btn outline-danger"
@@ -532,7 +532,7 @@ export default function App() {
         </details>
         {!ready && !bootError && <BootBar progress={boot} />}
         <span className="spacer" />
-        <button className="btn ghost" onClick={() => setDark((d) => !d)} title="Toggle theme">
+        <button className="btn ghost" onClick={() => setDark((d) => !d)} title="تبديل المظهر الفاتح/الداكن" aria-label="تبديل المظهر الفاتح/الداكن">
           {dark ? '☀' : '☾'}
         </button>
       </header>
@@ -561,26 +561,26 @@ export default function App() {
                 dark={dark}
               />
             </div>
-            <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-output')?.scrollIntoView({ block: 'start' }) }}>Output ↓</a><span className="pane-subtitle">SQL</span></div>
+            <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-output')?.scrollIntoView({ block: 'start' }) }}>النتائج ↓</a><span className="pane-subtitle">SQL</span></div>
           </div>
           <Splitter
             orientation="row"
-            label="Editor height"
+            label="ارتفاع المحرر"
             onMove={dragEditor}
             onNudge={(d) => editorH.save(clamp(editorH.size + d * 2, 15, 85))}
             onReset={editorH.reset}
           />
           <div id="sql-output" className="pane result-pane">
-            <div className="pane-head" dir="rtl">نتائج التنفيذ <span className="pane-subtitle">Output</span></div>
+            <div className="pane-head" dir="rtl">نتائج التنفيذ <span className="pane-subtitle">نتائج</span></div>
             <ResultView results={results} error={error} ms={ms} running={running} />
             {error && <SqlErrorHelp message={error} />}
-            <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-editor')?.scrollIntoView({ block: 'start' }) }}>Editor ↑</a></div>
+            <div className="workspace-nav"><a href="#" onClick={(e) => { e.preventDefault(); document.getElementById('sql-editor')?.scrollIntoView({ block: 'start' }) }}>المحرر ↑</a></div>
           </div>
         </section>
 
         <Splitter
           orientation="col"
-          label="Sidebar width"
+          label="عرض الشريط الجانبي"
           onMove={dragSide}
           onNudge={(d) => side.save(clamp(side.size - d * 16, 220, 720))}
           onReset={side.reset}
@@ -637,7 +637,7 @@ export default function App() {
         </div>
       )}
 
-      <footer className="brand-footer" dir="rtl">© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />Developed by Atheer Mohammed Qassem</footer>
+      <footer className="brand-footer" dir="rtl">© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />تطوير: Atheer Mohammed Abdullah Qassim</footer>
       {toast && <div className="toast">{toast}</div>}
     </div>
   )

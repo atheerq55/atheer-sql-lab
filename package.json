@@ -2,6 +2,14 @@
   "name": "atheer-sql-lab",
   "private": true,
   "version": "0.9.0",
+  "description": "معمل أثير التفاعلي لتعليم قواعد البيانات وSQL — PostgreSQL حقيقي داخل المتصفح (ATHEER LABS)",
+  "author": "Atheer Mohammed Abdullah Qassim (أثير محمد عبدالله قاسم)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atheerq55/atheer-sql-lab.git"
+  },
+  "homepage": "https://atheerq55.github.io/atheer-sql-lab/",
   "type": "module",
   "scripts": {
     "dev": "vite",

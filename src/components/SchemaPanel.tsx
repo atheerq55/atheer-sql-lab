@@ -23,11 +23,11 @@ export function SchemaPanel({ schema, onInsert }: Props) {
     <div className="pane-body schema">
       <input
         className="input"
-        placeholder="Filter tables & columns…"
+        placeholder="تصفية الجداول والأعمدة…" aria-label="تصفية الجداول والأعمدة"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
       />
-      {visible.length === 0 && <p className="muted pad">No tables yet. Create one, or Reset Db.</p>}
+      {visible.length === 0 && <p className="muted pad" dir="rtl">لا جداول بعد. أنشئ جدولًا، أو استعد البيانات الأصلية من «الملفات والأدوات».</p>}
       {visible.map((rel) => {
         const key = `${rel.schema}.${rel.name}`
         const isOpen = open[key] ?? !!q
@@ -43,10 +43,10 @@ export function SchemaPanel({ schema, onInsert }: Props) {
               </button>
               <button
                 className="btn ghost sm"
-                title="Insert a SELECT for this relation"
+                title="إدراج استعلام SELECT لهذا الجدول"
                 onClick={() => onInsert(`SELECT *\nFROM ${qualified}\nLIMIT 100;`)}
               >
-                query
+                استعلام
               </button>
             </div>
             {isOpen && (
@@ -59,7 +59,7 @@ export function SchemaPanel({ schema, onInsert }: Props) {
                     <span className="col-type">{c.type}</span>
                     {c.isPrimaryKey && <span className="badge pk">PK</span>}
                     {c.references && <span className="badge fk">→ {c.references}</span>}
-                    {!c.nullable && !c.isPrimaryKey && <span className="badge">not null</span>}
+                    {!c.nullable && !c.isPrimaryKey && <span className="badge">غير فارغ</span>}
                   </li>
                 ))}
               </ul>

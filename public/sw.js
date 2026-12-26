@@ -2,7 +2,7 @@
    عند التثبيت: يخزّن صفحة المعمل وملفات البناء (JS/CSS/WASM/بيانات المحرك)
    المستخرجة من فهرس الصفحة، ليعمل SQL دون إنترنت بعد أول زيارة ناجحة. */
 'use strict';
-var CACHE='atheer-sql-v28';
+var CACHE='atheer-sql-v29';
 function putAll(cache, urls){
   return Promise.all(urls.map(function(a){
     return fetch(a,{cache:'reload'}).then(function(r){return r&&r.ok?cache.put(a,r):null}).catch(function(){});
@@ -30,7 +30,9 @@ self.addEventListener('install',function(e){
       });
     });
   }).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ns){return Promise.all(ns.map(function(n){return n===CACHE?null:caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
+/* Only this lab's caches (atheer-sql-*) are pruned: the Python lab shares
+   this origin, and its caches must survive SQL activation. */
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ns){return Promise.all(ns.map(function(n){return (n===CACHE||n.indexOf('atheer-sql-')!==0)?null:caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u;try{u=new URL(r.url)}catch(x){return}
  if(u.origin!==self.location.origin)return;
  var key=u.origin+u.pathname;

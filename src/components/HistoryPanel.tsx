@@ -11,15 +11,15 @@ const when = (t: number) => new Date(t).toLocaleTimeString()
 
 export function HistoryPanel({ entries, onLoad, onRerun, onClear }: Props) {
   if (entries.length === 0) {
-    return <div className="pane-body muted pad">Queries you run show up here.</div>
+    return <div className="pane-body muted pad" dir="rtl">تظهر هنا الاستعلامات التي تشغّلها.</div>
   }
   return (
     <div className="pane-body history">
       <div className="result-bar">
-        <span className="muted">{entries.length} saved</span>
+        <span className="muted">{entries.length} محفوظة</span>
         <span className="spacer" />
         <button className="btn ghost sm" onClick={onClear}>
-          Clear
+          مسح السجل
         </button>
       </div>
       <ul>
@@ -28,14 +28,14 @@ export function HistoryPanel({ entries, onLoad, onRerun, onClear }: Props) {
             <div className="hist-head">
               <span className={h.ok ? 'dot ok' : 'dot bad'} />
               <span className="muted sm">
-                {when(h.ranAt)} · {h.ok ? `${h.rowCount} rows` : 'error'} · {h.ms} ms
+                {when(h.ranAt)} · {h.ok ? `${h.rowCount} صف` : 'خطأ'} · {h.ms} ms
               </span>
               <span className="spacer" />
               <button className="btn ghost sm" onClick={() => onRerun(h.sql)}>
-                rerun
+                إعادة تشغيل
               </button>
             </div>
-            <button className="hist-sql" title="Load into editor" onClick={() => onLoad(h.sql)}>
+            <button className="hist-sql" title="تحميل في المحرر" onClick={() => onLoad(h.sql)}>
               {h.sql}
             </button>
           </li>

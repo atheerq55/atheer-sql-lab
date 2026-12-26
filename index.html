@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ar" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Atheer SQL Lab</title>
+    <title>معمل أثير SQL — ATHEER SQL LAB</title>
     <meta
       name="description"
-      content="A free, open-source Postgres playground. Real Postgres compiled to WebAssembly, running entirely in your browser. No signup, no server."
+      content="معمل SQL تفاعلي بالعربية: PostgreSQL حقيقي يعمل داخل متصفحك، دون تسجيل ودون حساب. بياناتك محليًا على جهازك، ولا يُرسل سجل نشاط إلا عند وجود جلسة طالب فصلي مسجلة."
     />
     <link rel="icon" href="./atheer-logo.svg" type="image/svg+xml" />
   </head>
@@ -30,8 +30,12 @@
         document.getElementById('awd-reload').addEventListener('click', function () { location.reload(); });
         document.getElementById('awd-reset').addEventListener('click', function () {
           var jobs = [];
-          if ('serviceWorker' in navigator) { jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); }
-          if (window.caches) { jobs.push(caches.keys().then(function (ns) { return Promise.all(ns.map(function (n) { return caches.delete(n); })); })); }
+          // Scope the reset to this lab only: the Python lab shares this
+          // origin, so unregister only this page's service-worker scope
+          // (or an atheer-sql scope) and delete only atheer-sql-* caches.
+          var here = location.pathname.replace(/[^/]*$/, '');
+          if ('serviceWorker' in navigator) { jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.filter(function (r) { try { var p = new URL(r.scope).pathname; return p === here || p.indexOf('atheer-sql') >= 0; } catch (e) { return false; } }).map(function (r) { return r.unregister(); })); })); }
+          if (window.caches) { jobs.push(caches.keys().then(function (ns) { return Promise.all(ns.filter(function (n) { return n.indexOf('atheer-sql-') === 0; }).map(function (n) { return caches.delete(n); })); })); }
           Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
         });
       }

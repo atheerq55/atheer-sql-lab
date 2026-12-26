@@ -34,10 +34,10 @@ export function ResultView({ results, error, ms, running }: Props) {
       </div>
     )
   }
-  if (running && !results) return <div className="pane-body muted">Running…</div>
-  if (!results) return <div className="pane-body muted">Run a query to see results.</div>
+  if (running && !results) return <div className="pane-body muted" dir="rtl">جارٍ التشغيل…</div>
+  if (!results) return <div className="pane-body muted" dir="rtl">شغّل استعلامًا لعرض النتائج.</div>
   if (results.length === 0) {
-    return <div className="pane-body muted">Statement completed in {ms} ms. No result set.</div>
+    return <div className="pane-body muted" dir="rtl">اكتمل التنفيذ في {ms} مللي ثانية. لا توجد مجموعة نتائج.</div>
   }
 
   const idx = Math.min(active, results.length - 1)
@@ -64,22 +64,22 @@ export function ResultView({ results, error, ms, running }: Props) {
         )}
         <span className="muted">
           {fields.length
-            ? `${rows.length} row${rows.length === 1 ? '' : 's'}`
-            : `${res.affectedRows ?? 0} row${res.affectedRows === 1 ? '' : 's'} affected`}
+            ? `${rows.length} صف`
+            : `${res.affectedRows ?? 0} صف تأثر`}
           {' · '}
-          {ms} ms
-          {rows.length > RENDER_CAP && ` · showing first ${RENDER_CAP}`}
+          {ms} مللي ثانية
+          {rows.length > RENDER_CAP && ` · يُعرض أول ${RENDER_CAP}`}
         </span>
         <span className="spacer" />
         {fields.length > 0 && rows.length > 0 && (
           <button className="btn ghost sm" onClick={() => download('result.csv', toCsv(fields, rows))}>
-            Export CSV
+            تصدير CSV
           </button>
         )}
       </div>
 
       {fields.length === 0 ? (
-        <div className="muted pad">Command OK — {res.affectedRows ?? 0} row(s) affected.</div>
+        <div className="muted pad" dir="rtl">تم التنفيذ بنجاح — تأثر {res.affectedRows ?? 0} صف.</div>
       ) : (
         <div className="grid-scroll">
           <table className="grid">
@@ -109,7 +109,7 @@ export function ResultView({ results, error, ms, running }: Props) {
                 <tr>
                   <td className="rownum" />
                   <td colSpan={fields.length} className="muted">
-                    no rows
+                    لا توجد صفوف
                   </td>
                 </tr>
               )}
