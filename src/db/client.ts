@@ -63,19 +63,45 @@ async function createMemory(file?: File): Promise<PGlite> {
   ]))
   return new PGlite({ dataDir: 'memory://', pgliteWasmModule, fsBundle, ...(file ? { loadDataDir: file } : {}) })
 }
-async function openDb(): Promise<Db> {
+async function openPersistent(): Promise<{ db: Db; mode: string }> {
   // Keep the original desktop data directory intact. Alternate storage never deletes it.
   if (locks && typeof BroadcastChannel !== 'undefined' && !mobile && typeof navigator.storage?.getDirectory === 'function') {
-    try { const db = await openWorker(DATA_DIR); storageMode = 'OPFS'; return db } catch { /* try compatible storage */ }
+    try { return { db: await openWorker(DATA_DIR), mode: 'OPFS' } } catch { /* try compatible storage */ }
   }
   if (locks && typeof BroadcastChannel !== 'undefined' && typeof indexedDB !== 'undefined') {
-    try { const db = await openWorker('idb://pg-sandbox-mobile'); storageMode = 'IndexedDB'; return db } catch { /* temporary fallback */ }
+    return { db: await openWorker('idb://pg-sandbox-mobile'), mode: 'IndexedDB' }
   }
-  // PGliteWorker requires Web Locks. Use a single local engine when unavailable.
-  storageMode = 'Memory'
+  throw new Error('persistent storage unavailable')
+}
+async function openMemory(): Promise<Db> {
   reportBoot({ phase: 'starting' })
   const db = await createMemory()
   try { await deadline(db.waitReady); return db } catch (e) { void db.close().catch(() => {}); throw e }
+}
+async function openDb(): Promise<Db> {
+  // Persistent storage gets a head start. If it stalls (locked by another
+  // tab, slow OPFS/IndexedDB), race a memory engine so Run never stays
+  // disabled for the full sequential timeouts; first ready wins and the
+  // loser is closed. Persistent data on disk is never deleted.
+  const persistent = openPersistent()
+  const winner = await new Promise<{ db: Db; mode: string }>((resolve, reject) => {
+    let settled = false
+    const win = (v: { db: Db; mode: string }) => { if (!settled) { settled = true; resolve(v) } }
+    persistent.then(win, () => {
+      if (!settled) openMemory().then(db => win({ db, mode: 'Memory' }), reject)
+    })
+    setTimeout(() => {
+      if (settled) return
+      openMemory().then(db => {
+        if (settled) { void db.close().catch(() => {}); return }
+        win({ db, mode: 'Memory' })
+        // If persistent finishes later, close it so its lock is released.
+        persistent.then(({ db: late }) => { void late.close().catch(() => {}); activeWorker?.terminate() }, () => {})
+      }, () => { /* persistent may still win */ })
+    }, 6000)
+  })
+  storageMode = winner.mode
+  return winner.db
 }
 
 function spawn() {
