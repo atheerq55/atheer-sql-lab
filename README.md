@@ -69,6 +69,13 @@ Chrome/Edge 108+ أو Firefox 111+ أو Safari 17+. أول تحميل يجلب �
 
 © 2026 Atheer Mohammed Abdullah Qassim — Original Contributions
 
+- **ORCID:** [0000-0003-4777-6546](https://orcid.org/0000-0003-4777-6546)
+- **DOI (ATHEER LABS):** [10.5281/zenodo.25617623](https://doi.org/10.5281/zenodo.25617623)
+
+## الاستشهاد
+
+للاستشهاد بهذا المعمل استخدم بيانات [`CITATION.cff`](CITATION.cff)؛ المعرّف الرقمي للمعامل هو DOI أعلاه، ومعرّف الباحثة/الباحث هو ORCID أعلاه.
+
 ## الترخيص
 
 MIT — انظر ملف [LICENSE](LICENSE).
