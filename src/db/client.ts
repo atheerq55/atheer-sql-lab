@@ -36,6 +36,75 @@ type Db = PGliteWorker | PGlite
 let dbPromise: Promise<Db> | null = null
 let activeWorker: Worker | null = null
 export let storageMode = 'OPFS'
+
+// ---------------------------------------------------------------------------
+// One engine per browser profile — the "Leader changed" fix.
+//
+// PGlite's worker client elects a single leader per data directory across
+// tabs. Every extra instance that joins the election (a second lab tab, or
+// the hidden verification iframe that levels.html / feedback.html embed)
+// can steal or lose leadership mid-operation, and the loser fails with
+// "Leader changed, pending operation in indeterminate state".
+//
+// Three layers prevent that:
+//  1. The verification iframe is loaded with ?engine=memory, so it boots a
+//     private in-memory engine (same deterministic seed) and never joins
+//     the persistent election at all.
+//  2. A Web Lock is held for the page's lifetime by the one instance that
+//     uses persistent storage. Any other tab that finds the lock taken
+//     boots a private memory engine instead of fighting over leadership.
+//  3. If a leader-change error still slips through (e.g. a stale tab
+//     running an older build), the engine is torn down, rebooted once and
+//     the failed operation retried — see withRecovery().
+// ---------------------------------------------------------------------------
+const EMBED_MEMORY = (() => {
+  try { return new URLSearchParams(window.location.search).get('engine') === 'memory' } catch { return false }
+})()
+let forceMemory = EMBED_MEMORY
+
+const ENGINE_LOCK = 'atheer-sql-lab-engine-v1'
+let engineLockCtl: AbortController | null = null
+let engineLockPromise: Promise<boolean> | null = null
+/** Resolves true when this page owns the persistent engine (or Web Locks
+ *  are unavailable, in which case we keep the legacy behaviour). The lock
+ *  itself is held until releaseEngineLock() aborts it or the page closes. */
+function acquireEngineLock(): Promise<boolean> {
+  if (engineLockPromise) return engineLockPromise
+  engineLockPromise = (async () => {
+    if (typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') return true
+    engineLockCtl = new AbortController()
+    let grant!: () => void
+    const granted = new Promise<void>(r => { grant = r })
+    let held = false
+    const request = navigator.locks.request(
+      ENGINE_LOCK,
+      { ifAvailable: true, signal: engineLockCtl.signal },
+      async (lock) => {
+        if (!lock) return // another tab already owns the persistent engine
+        held = true
+        grant()
+        // Never settling is what keeps the lock for the page lifetime.
+        await new Promise<void>(() => {})
+      },
+    )
+    const available = await Promise.race([
+      granted.then(() => true),
+      request.then(() => held, () => held),
+    ])
+    return available
+  })()
+  return engineLockPromise
+}
+function releaseEngineLock(): void {
+  try { engineLockCtl?.abort() } catch { /* already released */ }
+  engineLockCtl = null
+  engineLockPromise = null
+}
+
+const LEADER_ERROR_RE = /leader changed|indeterminate state/i
+export function isLeaderError(e: unknown): boolean {
+  return e instanceof Error && LEADER_ERROR_RE.test(e.message)
+}
 const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const locks = typeof navigator.locks?.request === 'function'
 function deadline<T>(promise: Promise<T>, ms = 12000): Promise<T> {
@@ -44,7 +113,7 @@ function deadline<T>(promise: Promise<T>, ms = 12000): Promise<T> {
     promise.then(v => { clearTimeout(timer); resolve(v) }, e => { clearTimeout(timer); reject(e) })
   })
 }
-async function openWorker(dataDir: string, file?: File): Promise<PGliteWorker> {
+async function openWorker(dataDir: string, file?: File): Promise<{ db: PGliteWorker; worker: Worker }> {
   const w = spawn()
   try {
     const db = await deadline((async () => {
@@ -52,8 +121,7 @@ async function openWorker(dataDir: string, file?: File): Promise<PGliteWorker> {
       await instance.waitReady
       return instance
     })())
-    activeWorker = w
-    return db
+    return { db, worker: w }
   } catch (e) { w.terminate(); throw e }
 }
 async function createMemory(file?: File): Promise<PGlite> {
@@ -63,13 +131,13 @@ async function createMemory(file?: File): Promise<PGlite> {
   ]))
   return new PGlite({ dataDir: 'memory://', pgliteWasmModule, fsBundle, ...(file ? { loadDataDir: file } : {}) })
 }
-async function openPersistent(): Promise<{ db: Db; mode: string }> {
+async function openPersistent(): Promise<{ db: Db; mode: string; worker: Worker }> {
   // Keep the original desktop data directory intact. Alternate storage never deletes it.
   if (locks && typeof BroadcastChannel !== 'undefined' && !mobile && typeof navigator.storage?.getDirectory === 'function') {
-    try { return { db: await openWorker(DATA_DIR), mode: 'OPFS' } } catch { /* try compatible storage */ }
+    try { const r = await openWorker(DATA_DIR); return { ...r, mode: 'OPFS' } } catch { /* try compatible storage */ }
   }
   if (locks && typeof BroadcastChannel !== 'undefined' && typeof indexedDB !== 'undefined') {
-    return { db: await openWorker('idb://pg-sandbox-mobile'), mode: 'IndexedDB' }
+    const r = await openWorker('idb://pg-sandbox-mobile'); return { ...r, mode: 'IndexedDB' }
   }
   throw new Error('persistent storage unavailable')
 }
@@ -79,26 +147,85 @@ async function openMemory(): Promise<Db> {
   try { await deadline(db.waitReady); return db } catch (e) { void db.close().catch(() => {}); throw e }
 }
 async function openDb(): Promise<Db> {
-  // Persistent storage gets a head start. If it stalls (locked by another
-  // tab, slow OPFS/IndexedDB), race a memory engine so Run never stays
-  // disabled for the full sequential timeouts; first ready wins and the
-  // loser is closed. Persistent data on disk is never deleted.
+  // Embedded verification instances and tabs that lost the engine lock get
+  // a private memory engine: they must never join the persistent leader
+  // election (see the note at the top of this section).
+  if (forceMemory) {
+    storageMode = 'Memory'
+    return openMemory()
+  }
+  if (!(await acquireEngineLock())) {
+    // Another tab already hosts the persistent engine. Rather than
+    // triggering "Leader changed" failures there and here, this tab runs
+    // on its own memory engine (the UI shows the temporary-mode notice).
+    storageMode = 'Memory'
+    return openMemory()
+  }
+  // Persistent storage gets a head start. If it stalls (slow OPFS /
+  // IndexedDB), race a memory engine so Run never stays disabled for the
+  // full sequential timeouts; first ready wins and the loser is closed
+  // gracefully (awaited close, then terminate of that exact worker) so a
+  // half-dead leader is never yanked away mid-operation. Persistent data
+  // on disk is never deleted.
   const persistent = openPersistent()
-  const winner = await deadline(new Promise<{ db: Db; mode: string }>((resolve, reject) => {
+  const winner = await deadline(new Promise<{ db: Db; mode: string; worker: Worker | null }>((resolve, reject) => {
     let settled = false
     let failures = 0
-    const win = (v: { db: Db; mode: string }) => { if (!settled) { settled = true; resolve(v) } }
+    const win = (v: { db: Db; mode: string; worker: Worker | null }) => { if (!settled) { settled = true; resolve(v) } }
     const fail = (e: unknown) => { if (!settled && ++failures >= 2) { settled = true; reject(e instanceof Error ? e : new Error('تعذّر تشغيل محرك SQL')) } }
     const memory = () => openMemory().then(db => {
       if (settled) { void db.close().catch(() => {}); return }
-      win({ db, mode: 'Memory' })
-      persistent.then(({ db: late }) => { void late.close().catch(() => {}); activeWorker?.terminate() }, () => {})
+      win({ db, mode: 'Memory', worker: null })
+      persistent.then(async ({ db: late, worker: lateWorker }) => {
+        try { await deadline(late.close(), 3000) } catch { /* close best-effort */ }
+        if (activeWorker === lateWorker) activeWorker = null
+        lateWorker.terminate()
+      }, () => {})
     }, fail)
-    persistent.then(win, () => { if (!settled) memory() })
+    persistent.then(v => win({ ...v }), () => { if (!settled) memory() })
     setTimeout(() => { if (!settled) memory() }, 3000)
   }), 40000)
   storageMode = winner.mode
+  activeWorker = winner.worker
+  if (winner.mode === 'Memory') {
+    // We hold the engine lock but ended up on a memory engine (persistent
+    // storage lost the race). Free the lock so another tab can still host
+    // the persistent engine instead of everyone degrading to memory.
+    releaseEngineLock()
+  }
   return winner.db
+}
+
+/** Tears the current engine down (worker included) so getDb() reboots. */
+async function teardownEngine(): Promise<void> {
+  const pending = dbPromise
+  dbPromise = null
+  if (pending) {
+    try {
+      const db = await pending
+      try { await deadline(db.close(), 2500) } catch { /* close best-effort */ }
+    } catch { /* boot had failed; nothing to close */ }
+  }
+  activeWorker?.terminate()
+  activeWorker = null
+}
+
+/**
+ * Runs an operation against the shared engine. If PGlite reports a leader
+ * change ("Leader changed, pending operation in indeterminate state") the
+ * engine session is considered poisoned: it is torn down, rebooted once,
+ * and the operation retried exactly once on the fresh session.
+ */
+export async function withRecovery<T>(op: (db: Db) => Promise<T>): Promise<T> {
+  const db = await getDb()
+  try {
+    return await op(db)
+  } catch (e) {
+    if (!isLeaderError(e)) throw e
+    await teardownEngine()
+    const fresh = await getDb()
+    return op(fresh)
+  }
 }
 
 function spawn() {
@@ -146,7 +273,21 @@ async function ensureCurriculumTables(db: Db): Promise<void> {
 export function getDb(): Promise<Db> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const db = await deadline(openDb(), 45000)
+      let db: Db
+      try {
+        db = await deadline(openDb(), 45000)
+      } catch (e) {
+        if (!isLeaderError(e)) throw e
+        // Leadership was contested during boot (e.g. a stale tab on an
+        // older build still holds the data directory). Do not fight it:
+        // reboot once on a private memory engine so the lab still runs.
+        // (No teardownEngine() here: it would await this very promise.)
+        activeWorker?.terminate()
+        activeWorker = null
+        forceMemory = true
+        releaseEngineLock()
+        db = await deadline(openDb(), 45000)
+      }
       if (storageMode === 'Memory' || !safeStorage.getItem(SEEDED_KEY)) {
         const { rows } = await db.query<{ n: number }>(
           `SELECT count(*)::int AS n FROM pg_class c
@@ -173,14 +314,27 @@ export function getDb(): Promise<Db> {
 
 /** Runs one or more statements. Returns one result set per statement. */
 export async function runSql(sql: string): Promise<Results[]> {
-  const db = await getDb()
-  const results = await db.exec(sql)
-  return results
+  return withRecovery(db => db.exec(sql))
+}
+
+/**
+ * Runs a single query and returns rows as arrays. Used by the verification
+ * bridge (levels.html / feedback.html) so leader-change recovery applies
+ * to grading queries too, not just the editor's Run button.
+ */
+export async function queryRowsArray(sql: string): Promise<unknown[][]> {
+  return withRecovery(async db => {
+    const q = db as unknown as {
+      query: (s: string, params?: unknown[], opts?: { rowMode: string }) => Promise<{ rows: unknown[][] }>
+    }
+    const r = await q.query(sql, [], { rowMode: 'array' })
+    return r.rows
+  })
 }
 
 /** Drops every user schema, leaving an empty public schema. */
 export async function clearDb(): Promise<void> {
-  const db = await getDb()
+  return withRecovery(async db => {
   const { rows } = await db.query<{ nspname: string }>(
     `SELECT nspname FROM pg_namespace
       WHERE nspname NOT IN ('information_schema','pg_catalog','pg_toast')
@@ -192,13 +346,13 @@ export async function clearDb(): Promise<void> {
   await db.exec(`CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO public;`)
   // Keep the flag set so an empty database survives a reload instead of reseeding.
   safeStorage.setItem(SEEDED_KEY, '1')
+  })
 }
 
 /** Wipes every user schema and restores the starter dataset. */
 export async function resetDb(): Promise<void> {
-  const db = await getDb()
   await clearDb()
-  await db.exec(seedSql)
+  await withRecovery(db => db.exec(seedSql))
 }
 
 const SCHEMA_SQL = `
@@ -246,8 +400,7 @@ type SchemaRow = {
 }
 
 export async function loadSchema(): Promise<Relation[]> {
-  const db = await getDb()
-  const { rows } = await db.query<SchemaRow>(SCHEMA_SQL)
+  const { rows } = await withRecovery(db => db.query<SchemaRow>(SCHEMA_SQL))
   const byKey = new Map<string, Relation>()
   for (const r of rows) {
     const key = `${r.schema}.${r.name}`
@@ -277,12 +430,17 @@ export async function restoreProject(file: File): Promise<void> {
   const oldWorker = activeWorker
   let restored: Db
   if (locks && typeof BroadcastChannel !== 'undefined') {
-    restored = await openWorker('memory://', file)
+    const r = await openWorker('memory://', file)
+    restored = r.db
+    activeWorker = r.worker
   } else {
     restored = await createMemory(file)
     await deadline(restored.waitReady)
     activeWorker = null
   }
+  // The restored project lives in memory; the persistent engine (if any)
+  // is being replaced, so free the engine lock for other tabs.
+  releaseEngineLock()
   dbPromise = Promise.resolve(restored)
   storageMode = 'Memory'
   // The previous database remains on disk. Imported projects are temporary until exported.

@@ -176,7 +176,10 @@ var bridgeFrame = null, bridgeSeq = 0, bridgePending = {};
 function bridgeEnsure(){
   if(bridgeFrame) return bridgeFrame;
   bridgeFrame = document.createElement("iframe");
-  bridgeFrame.src = "./";
+  // ?engine=memory: the verification instance must boot a private in-memory
+  // engine (same seed) and never join the persistent PGlite leader election —
+  // a second persistent instance is what caused "Leader changed" failures.
+  bridgeFrame.src = "./?engine=memory";
   bridgeFrame.style.display = "none";
   bridgeFrame.setAttribute("aria-hidden","true");
   document.body.appendChild(bridgeFrame);
