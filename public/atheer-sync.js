@@ -9,6 +9,14 @@
     try {
       var progKey = 'atheer-' + String(lab).toLowerCase() + '-progress-log-v1';
       var log = JSON.parse(localStorage.getItem(progKey)) || [];
+      /* One completion can be reported twice within moments (an explicit call
+         from the exercise page plus this file's DOM observer). Only that exact
+         duplicate — same lab AND same exercise within 4 seconds — is skipped.
+         A different exercise is never merged, and the same exercise completed
+         again later is a new attempt and is always recorded. */
+      var last = log[0];
+      if (last && last.lab === rec.lab && last.exercise === rec.exercise &&
+          (Date.now() - new Date(last.at).getTime()) < 4000) return;
       log.unshift(rec);
       localStorage.setItem(progKey, JSON.stringify(log.slice(0, 200)));
     } catch (e) {}
@@ -36,10 +44,21 @@
   }, true);
   var success = /أحسنت|إجابة صحيحة|الإجابة صحيحة|تم إكمال|اكتمل التمرين|نجحت|Correct|Well done/i;
   function exerciseName(node) {
-    var el = node && node.closest && node.closest('section,article,main,div');
-    var h = el && el.querySelector && el.querySelector('h1,h2,h3');
-    var name = h && h.textContent.trim();
-    return (name && name.length <= 120 ? name : document.title) || ('تمرين ' + lab);
+    /* Climb from the feedback node to the SMALLEST ancestor that carries a
+       heading, so each exercise is logged under its own title. The old code
+       stopped at the nearest div (the feedback box itself, which has no
+       heading) and fell back to the page title — merging every exercise on
+       the page into one identical log identity. */
+    var cur = (node && node.nodeType === 1) ? node : (node && node.parentElement);
+    while (cur && cur !== document.body) {
+      var h = cur.querySelector && cur.querySelector('h1,h2,h3');
+      if (h) {
+        var name = h.textContent.trim();
+        if (name && name.length <= 120) return name;
+      }
+      cur = cur.parentElement;
+    }
+    return document.title || ('تمرين ' + lab);
   }
   function check(node) {
     if (Date.now() > armedUntil || !node) return;
@@ -49,7 +68,7 @@
     var score = m ? Number(m[1]) : null;
     var name = exerciseName(node);
     var key = lab + '|' + name + '|' + text.slice(0, 80);
-    if (key === lastKey && Date.now() - lastAt < 60000) return;
+    if (key === lastKey && Date.now() - lastAt < 8000) return;
     lastKey = key; lastAt = Date.now(); armedUntil = 0;
     window.atheerSyncProgress(lab, name, score);
   }
