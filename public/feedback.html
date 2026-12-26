@@ -63,7 +63,7 @@
 </header>
 <main>
   <div class="progress">
-    <div class="row"><span>تقدمك</span><span id="counter">أنجزتِ 0 من 3 تمارين</span></div>
+    <div class="row"><span>تقدمك</span><span id="counter">أُنجز 0 من 3 تمارين</span></div>
     <div class="bar"><div id="barfill"></div></div>
   </div>
   <div id="app"></div>
@@ -81,7 +81,7 @@ var EXERCISES=[
   starter:"",
   hint:"كل الأعمدة تعني نجمة بعد SELECT، والترتيب يكون بعبارة ORDER BY يتبعها عمود الاسم.",
   checks:[
-   {label:"اختيار كل الأعمدة بـSELECT *",test:function(c){return /select\s+\*/.test(low(c));}},
+   {label:"اختيار كل الأعمدة بـSELECT *",test:function(c){var s=low(c);return /select\s+\*/.test(s)||["id","name","username","email","city_id","created_at"].every(function(col){return new RegExp("\\b"+col+"\\b").test(s);});}},
    {label:"من جدول users",test:function(c){return /from\s+users\b/.test(low(c));}},
    {label:"الترتيب بـORDER BY حسب الاسم",test:function(c){return /order\s+by\s+(users\.)?(name|username|full_name)\b/.test(low(c));}}
   ]},
@@ -100,9 +100,9 @@ var EXERCISES=[
   starter:"",
   hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّعي حسب المستخدم، ثم صفّي العدد بـHAVING لا بـWHERE.",
   checks:[
-   {label:"ربط photos بـJOIN",test:function(c){return /join\s+photos\b/.test(low(c));}},
-   {label:"شرط الربط بـON بين الجدولين",test:function(c){return /\bon\b[\s\S]*=/.test(low(c));}},
-   {label:"التجميع حسب المستخدم بـGROUP BY",test:function(c){return /group\s+by/.test(low(c));}},
+   {label:"ربط photos بـJOIN",test:function(c){return /join\s+photos\b/.test(low(c))||(/from\s+users\b/.test(low(c))&&/,\s*photos\b/.test(low(c)));}},
+   {label:"شرط الربط بـON بين الجدولين",test:function(c){return /\bon\b[\s\S]*=/.test(low(c))||/\bwhere\b[\s\S]*=/.test(low(c));}},
+   {label:"التجميع حسب المستخدم بـGROUP BY",test:function(c){return /group\s+by\s+[^;]*?(user|u\.)/.test(low(c));}},
    {label:"تصفية العدد بأكثر من 3 بـHAVING COUNT",test:function(c){return /having\s+count\s*\([^)]*\)\s*>\s*3/.test(low(c));}}
   ]}
 ];
@@ -123,7 +123,7 @@ function gradeExercise(ex,code){
 var solved={};
 function updateProgress(){
   var n=Object.keys(solved).filter(function(k){return solved[k];}).length;
-  document.getElementById("counter").textContent="أنجزتِ "+n+" من "+EXERCISES.length+" تمارين";
+  document.getElementById("counter").textContent="أُنجز "+n+" من "+EXERCISES.length+" تمارين";
   document.getElementById("barfill").style.width=(n/EXERCISES.length*100)+"%";
 }
 function build(){
@@ -150,11 +150,11 @@ function build(){
       var r=gradeExercise(ex,ta.value);
       fb.className="feedback "+r.status;
       if(r.status==="ok"){
-        fb.innerHTML="✅ <b>صح، أحسنتِ!</b> حلك مكتمل العناصر ("+r.passed+" من "+r.total+").";
+        fb.innerHTML="✅ <b>صح، أحسنت!</b> حلك مكتمل العناصر ("+r.passed+" من "+r.total+").";
         solved[ex.id]=true;card.classList.add("solved");
       }else{
         var head=r.status==="near"
-          ? "🟡 <b>قريب!</b> أنجزتِ "+r.passed+" من "+r.total+" عناصر. باقي عليك:"
+          ? "🟡 <b>قريب!</b> أُنجز "+r.passed+" من "+r.total+" عناصر. باقي عليك:"
           : "🔴 <b>لسا ما اكتمل الحل</b> ("+r.passed+" من "+r.total+"). ركّز على:";
         fb.innerHTML=head+"<ul>"+r.missing.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ul>";
         solved[ex.id]=false;card.classList.remove("solved");
