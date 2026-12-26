@@ -181,7 +181,7 @@
     panel.innerHTML='<strong>اسأل واشرح لي</strong><textarea id="atheer-explain-q" rows="2" placeholder="اكتب سؤالك هنا"></textarea><div><button id="atheer-explain-go">✍️ اشرح لي مكتوبًا</button></div><div id="atheer-explain-out">اكتب سؤالك أو حدّد نصًا من الصفحة.</div>';
     document.body.appendChild(btn); document.body.appendChild(panel);
     var out=panel.querySelector('#atheer-explain-out'), q=panel.querySelector('#atheer-explain-q');
-    btn.onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';};
+    btn.onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';if(panel.style.display==='block'&&getComputedStyle(panel).position==='static')panel.scrollIntoView({block:'nearest'});};
     panel.querySelector('#atheer-explain-go').onclick=function(){out.textContent=explain(q.value);};
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
@@ -249,7 +249,7 @@ function build(){
  themeBtn();
  if($('atheerThemeBtn'))$('atheerThemeBtn').onclick=function(){var dark=document.documentElement.getAttribute('data-atheer-theme')==='dark';if(dark){document.documentElement.removeAttribute('data-atheer-theme');try{localStorage.setItem('atheer-theme','light')}catch(e){}}else{document.documentElement.setAttribute('data-atheer-theme','dark');try{localStorage.setItem('atheer-theme','dark')}catch(e){}}themeBtn()};
  var tab='search';
- $('atheerToolsBtn').onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open'))render()};
+ $('atheerToolsBtn').onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open')){render();if(getComputedStyle(panel).position==='static')panel.scrollIntoView({block:'nearest'})}};
  $('atheerTabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.getAttribute('data-tab');[].forEach.call($('atheerTabs').children,function(x){x.classList.toggle('on',x===b)});render()});
  function go(el){panel.classList.remove('open');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('atheer-flash');setTimeout(function(){el.classList.remove('atheer-flash')},2200)}
  function favs(){var f=read('atheer-favorites-v1',[]);return Array.isArray(f)?f:[]}
@@ -569,9 +569,10 @@ document.head.appendChild(st);})();
     var log = readJSON(PROGKEY, []); if (!Array.isArray(log)) log = [];
     var sec = document.createElement('section');
     sec.id = 'atheerMyData'; sec.setAttribute('dir', 'rtl');
-    sec.style.cssText = 'max-width:1100px;margin:26px auto;padding:20px 18px;border:2px solid ' + ACCENT + ';border-radius:18px;background:rgba(127,127,127,.07);font:600 16px/1.9 system-ui;color:inherit;position:relative;z-index:5';
+    sec.style.cssText = 'max-width:1100px;width:min(1100px,calc(100% - 24px));box-sizing:border-box;clear:both;margin:26px auto;padding:20px 18px;border:2px solid ' + ACCENT + ';border-radius:18px;background:rgba(127,127,127,.07);font:600 16px/1.9 system-ui;color:inherit;position:static;z-index:0';
     sec.innerHTML =
       '<h2 style="margin:0 0 6px;font-size:22px">💾 بياناتي وتقدّمي — معمل ' + LABNAME + '</h2>' +
+      '<button type="button" id="amdToggle" aria-expanded="true" style="min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid ' + ACCENT + ';background:transparent;color:inherit;font:inherit;cursor:pointer;margin:0 0 10px">إغلاق ✕</button>' +
       '<p style="margin:0 0 12px">بيانات هذا المعمل محفوظة على جهازك ومستقلة عن بقية المعامل، وتُحفظ تلقائيًا بعد كل إجابة/تمرين، دون أي تسجيل. ولا يُرسل سجل نشاط (اسم التمرين ونتيجته) إلا عند وجود جلسة طالب فصلي مسجلة على هذا النطاق.' +
       '<br>تمارين ومحاولات مسجلة: <b data-atheer-progress-count="1">' + log.length + '</b></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
@@ -586,6 +587,36 @@ document.head.appendChild(st);})();
       '<div id="amdBox" style="margin-top:12px"></div>';
     document.body.appendChild(sec);
     var box = sec.querySelector('#amdBox');
+    /* Closable, and auto-collapses when a run starts or the Arabic error
+       explanation appears, so it can never cover results or the explanation
+       (it also sits in normal flow below the app at z-index 0). The header
+       and its إظهار button stay, so nothing is lost. */
+    var amdToggle = sec.querySelector('#amdToggle');
+    var amdCollapsed = false;
+    var setAmdCollapsed = function (v) {
+      amdCollapsed = v;
+      for (var i = 0; i < sec.children.length; i++) {
+        var ch = sec.children[i];
+        if (ch.tagName === 'H2' || ch === amdToggle) continue;
+        ch.style.display = v ? 'none' : '';
+      }
+      amdToggle.textContent = v ? 'إظهار' : 'إغلاق ✕';
+      amdToggle.setAttribute('aria-expanded', String(!v));
+    };
+    amdToggle.onclick = function () { setAmdCollapsed(!amdCollapsed); };
+    sec.addEventListener('atheer-collapse-mydata', function () { setAmdCollapsed(true); });
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button');
+      if (b && !sec.contains(b) && /Run|تشغيل/.test(b.textContent || '')) setAmdCollapsed(true);
+    }, true);
+    if (window.MutationObserver) {
+      var amdErrorShown = false;
+      new MutationObserver(function () {
+        var shown = !!document.querySelector('.sql-error-help');
+        if (shown && !amdErrorShown) setAmdCollapsed(true);
+        amdErrorShown = shown;
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     sec.querySelector('#amdResume').onclick = function () {
       var ed = document.querySelector('.cm-content, textarea, .view-lines');
       if (ed) { ed.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.innerHTML = 'تم الرجوع إلى المحرر — أكمل من حيث توقفت؛ أكوادك ومسودتك محفوظة تلقائيًا.'; }

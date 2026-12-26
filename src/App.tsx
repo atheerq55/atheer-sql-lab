@@ -8,7 +8,7 @@ import { SchemaPanel } from './components/SchemaPanel'
 import { HistoryPanel } from './components/HistoryPanel'
 import { clamp, Splitter, useSplit } from './components/Splitter'
 import { clearHistory, loadHistory, pushHistory, type HistoryEntry } from './lib/history'
-import { formatSql, queryFromUrl, shareUrl } from './lib/sql'
+import { exerciseFromUrl, formatSql, queryFromUrl, shareUrl } from './lib/sql'
 import { BOOT_CHANNEL, type BootProgress } from './db/boot-channel'
 import { restoreProject, storageMode } from './db/client'
 const DRAFT_KEY = 'pgs.draft'
@@ -198,6 +198,7 @@ export default function App() {
   const [boot, setBoot] = useState<BootProgress | null>(null)
   const [showHelp, setShowHelp] = useState(false)
   const [showTools, setShowTools] = useState(false)
+  const [exercise, setExercise] = useState(() => exerciseFromUrl())
   const [cancelling, setCancelling] = useState(false)
 
   useEffect(() => {
@@ -285,6 +286,10 @@ export default function App() {
     async (text: string) => {
       const trimmed = text.trim()
       if (!trimmed || !ready || running) return
+      // The «بياناتي وتقدّمي» panel must never cover results or the error
+      // explanation: collapse it the moment a run starts (it also lives in
+      // normal flow below the app, at a lower layer — see styles.css).
+      document.getElementById('atheerMyData')?.dispatchEvent(new CustomEvent('atheer-collapse-mydata'))
       setRunning(true)
       setError(null)
       const t0 = performance.now()
@@ -432,7 +437,6 @@ export default function App() {
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
           <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
-          <p>إعداد وتطوير: أثير محمد عبدالله قاسم</p>
         </div>
       </header>
       <nav className="lab-nav" aria-label="التعلم: الأدوات والدليل والمنهج" dir="rtl">
@@ -529,7 +533,7 @@ export default function App() {
               <li><strong>🧰 أدوات</strong>: قائمة فيها «التمارين»، و«التصحيح الفوري»، و«شرح الأخطاء»، و«التمارين المتدرجة»، و«بيانات التدريب».</li>
               <li><strong>☾ / ☀</strong> (أعلى شريط الأدوات): تبديل المظهر الفاتح والداكن داخل المعمل، ويُحفظ اختيارك على جهازك.</li>
               <li><strong>⏹ إيقاف التنفيذ</strong>: يظهر أثناء تشغيل استعلام طويل لإيقافه وإعادة تشغيل المحرك. وإن تجاوز أي تنفيذ 30 ثانية يُلغى تلقائيًا برسالة عربية حتى لا يتجمد المعمل، وتبقى بياناتك المحفوظة كما هي.</li>
-              <li><strong dir="ltr">A+ / A−</strong> (الأزرار العائمة أعلى الشاشة): تكبير خط الصفحة أو تصغيره، وأسفل الشاشة زر «اسأل واشرح لي» لشرح مبسّط لما تكتبه أو تحدّده، وزر «أدواتي» للبحث والمفضلة وأخطائك وخطة يومك والطباعة.</li>
+              <li><strong dir="ltr">A+ / A−</strong> (في أسفل الصفحة): تكبير خط الصفحة أو تصغيره، وبجانبها زر «اسأل واشرح لي» لشرح مبسّط لما تكتبه أو تحدّده، وزر «أدواتي» للبحث والمفضلة وأخطائك وخطة يومك والطباعة.</li>
             </ul>
 
             <h3>٣) تنفيذ الاستعلامات وتصحيح الأخطاء</h3>
@@ -570,7 +574,7 @@ export default function App() {
               <li>منهج شامل من 12 وحدة و120 مهارة فرعية و60 تحديًا، وتمارين متدرجة بنجوم وحفظ تقدم محلي.</li>
               <li>حفظ وفتح ملفات SQL، ونسخ احتياطي للمشروع واستعادته، ومشاركة رابط فيه الكود.</li>
               <li>بعد أول زيارة ناجحة وتحميل المحرك، يمكن فتح المعمل وتنفيذ SQL دون اتصال بالإنترنت، ما دام متصفحك يدعم التخزين المحلي ولم تُمسح بياناته.</li>
-              <li>مظهر فاتح وداكن من زر ☾ / ☀ في شريط الأدوات، وأزرار عائمة لتكبير الخط وتصغيره و«اسأل واشرح لي» و«أدواتي».</li>
+              <li>مظهر فاتح وداكن من زر ☾ / ☀ في شريط الأدوات، وأزرار في أسفل الصفحة لتكبير الخط وتصغيره و«اسأل واشرح لي» و«أدواتي».</li>
             </ul>
 
             <h3>٨) روابط المنصة وبقية المعامل</h3>
@@ -711,6 +715,23 @@ export default function App() {
       </header>
 
       {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت (ذاكرة): يعمل المعمل الآن دون التخزين المحفوظ. بياناتك وجداولك المحفوظة لم تُحذف، لكن جداول هذا الوضع تختفي عند إغلاق الصفحة — احفظ نسخة المشروع قبل الإغلاق.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
+      {exercise && (
+        <section className="exercise-instructions" dir="rtl" aria-label="تعليمات التمرين">
+          <div className="exercise-instructions-head">
+            <h2>📝 {exercise.title}</h2>
+            <button type="button" className="btn" onClick={() => setExercise(null)}>
+              إغلاق ✕
+            </button>
+          </div>
+          {exercise.body && (
+            <div className="exercise-instructions-body">
+              {exercise.body.split('\n').filter((l) => l.trim()).map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       <main
         className="layout"
         ref={layoutRef}
@@ -822,7 +843,7 @@ export default function App() {
       )}
 
       <footer className="brand-footer" dir="rtl">
-        <span>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />تطوير: Atheer Mohammed Abdullah Qassim</span>
+        <span>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />إعداد وتطوير: أثير محمد عبدالله قاسم — Atheer Mohammed Abdullah Qassim</span>
         <span className="brand-footer-links">
           <a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener noreferrer">⭐ قيّم تجربتك</a>
           <a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener noreferrer">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>

@@ -58,3 +58,31 @@ export function queryFromUrl(): string | null {
     return null
   }
 }
+
+export type ExerciseInstructions = { title: string; body: string }
+
+/** Instructions carried by an exercise link (`&ex=` next to `#q=`), so
+ *  opening an exercise shows its existing instructions in a visible panel
+ *  instead of only a `-- تمرين:` comment in the editor. Older links that
+ *  carry just the comment still surface that title. */
+export function exerciseFromUrl(): ExerciseInstructions | null {
+  const m = location.hash.match(/[#&]ex=([^&]+)/)
+  if (m) {
+    try {
+      const text = dec(m[1]).trim()
+      if (text) {
+        const lines = text.split('\n')
+        return { title: lines[0].trim(), body: lines.slice(1).join('\n').trim() }
+      }
+    } catch {
+      /* fall through to the comment title */
+    }
+  }
+  const q = queryFromUrl()
+  if (q) {
+    const first = q.split('\n').find((l) => l.trim())
+    const comment = first?.trim().match(/^--\s*(تمرين:.*)$/)
+    if (comment) return { title: comment[1].trim(), body: '' }
+  }
+  return null
+}

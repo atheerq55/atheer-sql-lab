@@ -230,16 +230,21 @@ function inline(s){return esc(s)
  .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a class="btn linkbtn" href="$2" target="_blank" rel="noopener">$1</a>')
  .replace(/`([^`]+)`/g,'<code>$1</code>')}
-function openInLab(code){
+function b64url(text){
+ var bytes=new TextEncoder().encode(text);
+ var bin=''; bytes.forEach(function(b){bin+=String.fromCharCode(b)});
+ return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function openInLab(code,exercise){
  if(window.__LAB__==='SQL'){
-  var bytes=new TextEncoder().encode(code);
-  var bin=''; bytes.forEach(function(b){bin+=String.fromCharCode(b)});
-  var b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  location.href='./#q='+b64;
+  /* Carry the exercise's existing instructions next to the code so the lab
+     shows them in a visible panel, not only as an editor comment. */
+  location.href='./#q='+b64url(code)+(exercise?'&ex='+b64url(exercise.title+'\n'+exercise.body):'');
  }else{
   location.href='./#py='+encodeURIComponent(code);
  }}
-function render(md){var out=[],code=false,buf=[],lines=md.split(/\n/),i=0;
+var EXERCISES=[];
+function render(md){var out=[],code=false,buf=[],lines=md.split(/\n/),i=0;EXERCISES=[];
  function flushCode(){out.push('<div class="codebox"><pre>'+esc(buf.join('\n'))+'</pre><button type="button" class="btn openlab">▶ افتح في المعمل</button></div>');buf=[]}
  while(i<lines.length){var l=lines[i];
   if(l.trim().startsWith('```')){if(code){flushCode()}code=!code;i++;continue}
@@ -254,7 +259,7 @@ function render(md){var out=[],code=false,buf=[],lines=md.split(/\n/),i=0;
      out.push('<div class="twrap"><table><thead><tr>'+rows[0].map(function(c){return '<th>'+inline(c)+'</th>'}).join('')+'</tr></thead><tbody>'+
        rows.slice(1).map(function(r){return '<tr>'+r.map(function(c){return '<td>'+inline(c)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>');}
    continue}
-  var h=l.match(/^(#{1,4})\s+(.*)/); if(h){out.push('<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>');if(h[1].length===3&&/التمارين/.test(document.title)){out.push('<p><button type="button" class="btn openlab" data-ex="'+esc(h[2].replace(/"/g,''))+'">▶ افتح هذا التمرين في المعمل</button></p>')}i++;continue}
+  var h=l.match(/^(#{1,4})\s+(.*)/); if(h){out.push('<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>');if(h[1].length===3&&/التمارين/.test(document.title)){var parts=[];for(var j=i+1;j<lines.length&&!/^#{1,4}\s/.test(lines[j])&&lines[j].trim()!=='---';j++){var t=lines[j].trim();if(t)parts.push(t.replace(/\*\*/g,'').replace(/`/g,''))}EXERCISES.push({title:h[2],body:parts.join('\n')});out.push('<p><button type="button" class="btn openlab" data-ex="'+esc(h[2].replace(/"/g,''))+'" data-ex-index="'+(EXERCISES.length-1)+'">▶ افتح هذا التمرين في المعمل</button></p>')}i++;continue}
   if(/^\s*[-*]\s+/.test(l)){out.push('<li>'+inline(l.replace(/^\s*[-*]\s+/,''))+'</li>');i++;continue}
   if(/^\s*\d+[.)]\s+/.test(l)){out.push('<li>'+inline(l.replace(/^\s*\d+[.)]\s+/,''))+'</li>');i++;continue}
   if(l.trim())out.push('<p>'+inline(l)+'</p>');
@@ -264,7 +269,7 @@ function render(md){var out=[],code=false,buf=[],lines=md.split(/\n/),i=0;
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('.openlab'); if(!b)return;
  var ex=b.getAttribute('data-ex');
- if(ex){openInLab(window.__LAB__==='SQL'?('-- تمرين: '+ex+'\n'):('# تمرين: '+ex+'\n'));return}
+ if(ex){var idx=b.getAttribute('data-ex-index');openInLab(window.__LAB__==='SQL'?('-- تمرين: '+ex+'\n'):('# تمرين: '+ex+'\n'),idx!=null?EXERCISES[+idx]:null);return}
  var pre=b.parentElement.querySelector('pre'); if(pre)openInLab(pre.textContent);
 });
 function load(){document.getElementById('err').hidden=true;var d=document.getElementById('doc');

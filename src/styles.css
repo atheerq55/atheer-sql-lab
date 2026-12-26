@@ -970,3 +970,77 @@ body > div[aria-live='polite'][role='status'] {
   .boot-card { padding: 18px 16px; font-size: 15.5px; }
   .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
+
+/* No-overlap leftovers (Atheer audit): the «بياناتي وتقدّمي» panel and the
+   injected tools/explain/font buttons used to float (fixed) over the
+   results pane, the Arabic error explanation and the sidebar. They now
+   live in normal flow below the app/footer on this page, so they cannot
+   cover anything at any width. The panel also collapses on Run/error
+   (atheer-sync) and sits at a lower layer than results/explanation.
+   Higher-specificity `body >` selectors + !important beat atheer-sync's
+   injected fixed-position rules. Display is never forced here: the
+   resume button and the two panels keep their own show/hide state. */
+html body { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+body .app { padding-bottom: 0 !important; }
+.brand-footer { padding-bottom: 12px; }
+#sql-output, .sql-error-help { position: relative; z-index: 2; }
+body > #atheerMyData {
+  position: static !important;
+  z-index: 0 !important;
+  clear: both;
+  width: min(1100px, calc(100% - 24px));
+  box-sizing: border-box;
+}
+body > .atheer-tools-bar,
+body > #atheer-details-bar {
+  position: static !important;
+  inset: auto !important;
+  margin: 10px auto !important;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+body > #atheer-explain-btn {
+  position: static !important;
+  inset: auto !important;
+  display: block;
+  margin: 10px auto !important;
+  max-width: calc(100% - 24px);
+}
+body > .atheer-resume {
+  position: static !important;
+  inset: auto !important;
+  margin: 10px 12px !important;
+  max-width: calc(100% - 24px);
+}
+body > .atheer-panel,
+body > #atheer-explain-panel {
+  position: static !important;
+  inset: auto !important;
+  margin: 10px auto !important;
+  width: min(94vw, 560px) !important;
+  max-height: none !important;
+}
+/* Exercise instructions: visible in-flow panel above the workspace when an
+   exercise is opened from the exercises page (closable, never floating). */
+.exercise-instructions {
+  flex: 0 0 auto;
+  margin: 12px 12px 0;
+  padding: 12px 16px;
+  background: #fbf0f4;
+  color: #321c29;
+  border: 2px solid #731d3c;
+  border-radius: 12px;
+  font-size: 15.5px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+:root[data-theme='dark'] .exercise-instructions { background: #39242f; color: #fff3f6; border-color: #f1a6c0; }
+.exercise-instructions-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.exercise-instructions h2 { margin: 0; font-size: 18px; color: #731d3c; }
+:root[data-theme='dark'] .exercise-instructions h2 { color: #f1a6c0; }
+.exercise-instructions-body p { margin: 6px 0 0; }
