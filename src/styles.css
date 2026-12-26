@@ -1367,3 +1367,41 @@ body > div[aria-live='polite'][role='status'] {
 @media print {
   #atheer-boot-splash, #atheerSqlMenuBtn, #atheerSqlMenu { display: none !important; }
 }
+
+/* ===== Zero-overlap pass (Atheer: «SQL جدًا خربان متداخل ببعض»).
+   Nothing in the normal page flow floats over anything else any more:
+   the toolbar and boot bar are static (were sticky over content), the
+   files/tools menu expands in flow (was an absolute dropdown over the
+   editor), the guide header is static, and the row splitter no longer
+   uses negative margins into the panes. The only fixed layers left are
+   deliberate, opaque and mutually separated: boot splash, boot-error /
+   watchdog cards, guide overlay, the single quick-tools menu button and
+   its panel above it, and transient toast/status cards above those. */
+.app .toolbar { position: static; }
+.app .boot-bar { position: static; }
+.app .lab-guide-head { position: static; margin-top: 0; }
+.app .splitter.row { margin: 0; height: 10px; flex: 0 0 10px; }
+.app .tools-menu { min-width: 0; }
+.app .tools-menu[open] { flex: 1 1 100%; }
+.app .tools-actions {
+  position: static; width: 100%; margin-top: 8px; box-shadow: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px;
+}
+.app .tools-actions .btn { width: 100%; }
+.app .toast { bottom: calc(220px + env(safe-area-inset-bottom)); }
+.app table.grid th, .app table.grid .rownum { background: var(--panel-2); }
+@media (min-width: 901px) {
+  .app .layout {
+    grid-template-columns: minmax(0, 1fr) 8px minmax(260px, min(var(--side-w, 360px), 360px));
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .app .layout { grid-template-columns: minmax(0, 1fr) 8px 280px; }
+}
+@media (max-width: 640px) {
+  .app .tools-actions { grid-template-columns: 1fr 1fr; }
+  .app .toast { bottom: calc(230px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .app .tools-actions { grid-template-columns: 1fr; }
+}
