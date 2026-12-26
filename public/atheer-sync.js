@@ -573,13 +573,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if (ed) { ed.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.innerHTML = 'تم الرجوع إلى المحرر — أكمل من حيث توقفت؛ أكوادك ومسودتك محفوظة تلقائيًا.'; }
       else box.innerHTML = 'تقدّمك محفوظ على هذا الجهاز ويظهر في سجل المحاولات.';
     };
-    sec.querySelector('#amdLog').onclick = function () {
+    var renderLog = function () {
       var l = readJSON(PROGKEY, []); if (!Array.isArray(l)) l = [];
       if (!l.length) { box.innerHTML = 'لا توجد محاولات مسجلة بعد في هذا المعمل.'; return; }
-      box.innerHTML = '<b>آخر المحاولات في معمل ' + LABNAME + ':</b>' + l.slice(0, 30).map(function (e) {
+      box.innerHTML = '<div data-atheer-log-view="1"><b>آخر المحاولات في معمل ' + LABNAME + ':</b>' + l.slice(0, 30).map(function (e) {
         return '<div>• ' + fmtDate(new Date(e.at).getTime()) + ' — ' + String(e.exercise == null ? '' : e.exercise).replace(/[<>&]/g, '') + (e.score != null ? ' — الدرجة: ' + e.score : '') + '</div>';
-      }).join('');
+      }).join('') + '</div>';
     };
+    sec.querySelector('#amdLog').onclick = renderLog;
+    /* Live open list: while the attempts list is open in the box, re-render
+       it in place the moment a new attempt is recorded — same tab via the
+       'atheer-progress-updated' event that already drives the live counter,
+       other tabs via 'storage'. The rendered list carries a marker element;
+       any other box content (resume/space/clear messages) has no marker and
+       is never overwritten. Display only: no data is written here. */
+    var refreshOpenLog = function () {
+      if (box.querySelector('[data-atheer-log-view]')) renderLog();
+    };
+    window.addEventListener('atheer-progress-updated', refreshOpenLog);
+    window.addEventListener('storage', function (ev) { if (ev && ev.key === PROGKEY) refreshOpenLog(); });
     sec.querySelector('#amdExport').onclick = function () {
       var data = {};
       labKeys().forEach(function (k) { data[k] = lsGet(k); });
