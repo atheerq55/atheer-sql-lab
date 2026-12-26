@@ -209,6 +209,16 @@ export default function App() {
   }, [refreshSchema])
 
   useEffect(() => {
+    if (!showHelp) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowHelp(false)
+    }
+    window.addEventListener('keydown', onKey)
+    document.getElementById('lab-guide-close')?.focus()
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showHelp])
+
+  useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 2000)
     return () => clearTimeout(t)
@@ -364,25 +374,25 @@ export default function App() {
         >
           🧰 أدوات {showTools ? '▴' : '▾'}
         </button>
+        <button
+          type="button"
+          className="lab-nav-btn lab-guide-btn"
+          aria-haspopup="dialog"
+          aria-expanded={showHelp}
+          onClick={() => { setShowHelp(true); setShowTools(false) }}
+        >
+          📖 دليل الاستخدام والمميزات
+        </button>
+        <a
+          className="lab-nav-btn lab-curriculum-btn"
+          href="curriculum.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          المنهج الشامل
+        </a>
         {showTools && (
           <div className="lab-tools-menu">
-            <button
-              type="button"
-              className="lab-nav-btn"
-              aria-expanded={showHelp}
-              onClick={() => { setShowHelp((v) => !v); setShowTools(false) }}
-            >
-              طريقة الاستخدام والمميزات
-            </button>
-            <a
-              className="lab-nav-btn"
-              href="curriculum.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setShowTools(false)}
-            >
-              المنهج الشامل
-            </a>
             <a
               className="lab-nav-btn"
               href="exercises.html"
@@ -408,33 +418,118 @@ export default function App() {
         )}
       </nav>
       {showHelp && (
-        <section className="lab-help" dir="rtl" aria-label="طريقة الاستخدام والمميزات">
-          <h2>طريقة الاستخدام والمميزات</h2>
-          <h3>طريقة الاستخدام</h3>
-          <ol>
-            <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح للجميع، وقاعدة بياناتك واستعلاماتك محفوظة على جهازك. لا يُرسل أي سجل نشاط إلا إذا وُجدت جلسة طالب فصلي مسجلة على هذا النطاق، فيُرسل عندها اسم التمرين ونتيجته لمتابعة المعلمة.</li>
-            <li>اكتب أمر SQL في المحرر، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
-            <li>اضغط زر <strong>تشغيل</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
-            <li>قسم «الجداول» يعرض الجداول المتاحة وأعمدتها، و«سجل الأوامر» يحفظ أوامرك السابقة.</li>
-            <li>زر «تنسيق الكود» يرتب الأمر، وزر «مشاركة» ينسخ رابطًا فيه كودك.</li>
-            <li>للتعلم المنظم اضغط «المنهج الشامل» (12 وحدة)، وللتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
-          </ol>
-          <h3>المميزات</h3>
-          <ul>
-            <li>قاعدة بيانات PostgreSQL حقيقية تعمل داخل متصفحك دون خادم أو حساب.</li>
-            <li>محرر SQL مع إكمال تلقائي، وتنسيق للكود، وسجل أوامر، وعرض للجداول وأعمدتها.</li>
-            <li>حفظ ملف SQL وفتحه، وحفظ نسخة من المشروع، ومشاركة رابط فيه كودك.</li>
-            <li>تصحيح فوري للتمارين، وشرح تلقائي للخطأ بالعربية عند فشل التشغيل، وشرح الأخطاء، وتمارين متدرجة بنجوم وحفظ تقدم، وبيانات تدريب سعودية افتراضية.</li>
-          </ul>
-          <button type="button" className="btn" onClick={() => setShowHelp(false)}>
-            إغلاق
-          </button>
-        </section>
+        <div className="lab-guide-overlay" onClick={() => setShowHelp(false)}>
+          <section
+            className="lab-guide"
+            dir="rtl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="دليل الاستخدام والمميزات"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="lab-guide-head">
+              <h2>📖 دليل الاستخدام والمميزات</h2>
+              <button id="lab-guide-close" type="button" className="btn lab-guide-close" onClick={() => setShowHelp(false)}>
+                إغلاق ✕
+              </button>
+            </div>
+            <p className="lab-guide-note">يمكنك إغلاق هذا الدليل بزر «إغلاق» أو بمفتاح Escape أو بالضغط خارج اللوحة.</p>
+
+            <h3>١) خطوات البدء</h3>
+            <ol>
+              <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح للجميع دون تسجيل ودون فصل، ولا حاجة لحساب.</li>
+              <li>انتظر حتى يصبح زر <strong dir="ltr">▶ Run</strong> مفعّلًا (أثناء تحميل محرك PostgreSQL يظهر «جارٍ التحميل…»).</li>
+              <li>اكتب أمر SQL في «محرر أوامر SQL»، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
+              <li>اضغط <strong dir="ltr">▶ Run</strong> لتنفيذ الأمر، أو اضغط <kbd dir="ltr">Ctrl/⌘ + Enter</kbd> وأنت داخل المحرر. أثناء التنفيذ يتعطّل الزر ويعرض «جارٍ التشغيل…» ثم يعود كما كان.</li>
+              <li>تظهر النتيجة في «نتائج التنفيذ» مع عدد الصفوف وزمن التنفيذ بالمللي ثانية. إذا نفّذت عدة أوامر معًا تظهر تبويبات مرقّمة <span dir="ltr">#1</span>، <span dir="ltr">#2</span>… لكل نتيجة.</li>
+            </ol>
+
+            <h3>٢) الأزرار الرئيسية ووظيفتها</h3>
+            <ul>
+              <li><strong dir="ltr">▶ Run</strong>: تنفيذ أمر SQL المكتوب في المحرر (الاختصار: <kbd dir="ltr">Ctrl/⌘ + Enter</kbd>).</li>
+              <li><strong>تنسيق الكود</strong>: ترتيب صياغة الأمر لتسهيل قراءته (الاختصار: <kbd dir="ltr">Shift + Ctrl/⌘ + F</kbd>)، دون تغيير معناه.</li>
+              <li><strong>توسيع ⛶ / تصغير</strong>: تكبير مساحة المحرر أو إعادتها.</li>
+              <li><strong>الجداول</strong>: عرض جداول قاعدة بياناتك وأعمدتها وأنواعها والمفاتيح، مع خانة «تصفية الجداول والأعمدة…». زر «استعلام» بجانب أي جدول يدرج أمر <code dir="ltr">SELECT</code> جاهزًا له في المحرر، والضغط على اسم عمود يدرج اسمه.</li>
+              <li><strong>سجل الأوامر</strong>: أوامرك المنفذة سابقًا (حتى 200 أمر) مع وقتها ونتيجتها؛ اضغط الأمر لتحميله في المحرر، أو «إعادة تشغيل» لتنفيذه فورًا، أو «مسح السجل» لحذفه.</li>
+              <li><strong>تصدير CSV</strong>: يظهر في شريط النتائج بعد تنفيذ استعلام أعاد صفوفًا، وينزّل النتيجة ملف <code dir="ltr">result.csv</code>.</li>
+              <li><strong>الملفات والأدوات ▾</strong>: «حفظ SQL» و«فتح ملف SQL» لملف الكود، و«حفظ نسخة المشروع» و«فتح مشروع محفوظ» لنسخة قاعدة البيانات كاملة، و«مشاركة» لنسخ رابط فيه كودك الحالي.</li>
+              <li><strong>استعادة البيانات الأصلية</strong> (داخل «الملفات والأدوات»): حذف جداولك واستعادة جداول البداية السبعة كما كانت؛ يبقى سجل الأوامر محفوظًا. يطلب تأكيدًا قبل التنفيذ.</li>
+              <li><strong>بدء مشروع جديد</strong> (داخل «الملفات والأدوات»): حذف كل الجداول بما فيها بيانات البداية والبدء بقاعدة فارغة؛ لا يمكن التراجع، ويطلب تأكيدًا.</li>
+              <li><strong>المنهج الشامل</strong>: فتح منهج SQL الكامل (انظر القسم ٤).</li>
+              <li><strong>🧰 أدوات</strong>: قائمة فيها «التمارين»، و«التصحيح الفوري»، و«شرح الأخطاء»، و«التمارين المتدرجة»، و«بيانات التدريب».</li>
+              <li><strong>☾ / ☀</strong> (أعلى شريط الأدوات): تبديل المظهر الفاتح والداكن داخل المعمل، ويُحفظ اختيارك على جهازك.</li>
+              <li><strong dir="ltr">A+ / A−</strong> (الأزرار العائمة أسفل الشاشة): تكبير خط الصفحة أو تصغيره، وبجانبها زر الوضع الليلي وزر «اشرح لي» لشرح مبسّط لما تكتبه أو تحدّده.</li>
+            </ul>
+
+            <h3>٣) تنفيذ الاستعلامات وتصحيح الأخطاء</h3>
+            <ul>
+              <li>يمكنك تنفيذ أمر واحد أو عدة أوامر مفصولة بفاصلة منقوطة <code dir="ltr">;</code> في ضغطة <strong dir="ltr">Run</strong> واحدة.</li>
+              <li>المحرر يقترح أسماء جداولك وأعمدتها أثناء الكتابة (إكمال تلقائي)، ويُكتب كلمات SQL المفتاحية بأحرف كبيرة.</li>
+              <li>إذا فشل التنفيذ تظهر رسالة الخطأ الأصلية من PostgreSQL، وتحتها «شرح الخطأ بالعربية»: معنى الخطأ وسببه المحتمل وخطوات إصلاحه. ولشرح أوسع افتح «شرح الأخطاء» من قائمة «🧰 أدوات».</li>
+              <li>نصيحة عند الخطأ: راجع أسماء الجداول والأعمدة من قسم «الجداول»، وجرّب تنفيذ جزء أصغر من الأمر لتحديد موضع المشكلة.</li>
+            </ul>
+
+            <h3>٤) المنهج والتمارين</h3>
+            <ul>
+              <li><strong>المنهج الشامل</strong>: 12 وحدة (الوحدات 1–6 مسار أساسي، و7–12 مسار متقدم)، في كل وحدة تمرينان وسؤال تقويم — أي 24 تمرينًا و12 سؤال تقويم — إضافة إلى بنك 120 مهارة فرعية وبنك 60 تحديًا قصيرًا متدرجًا.</li>
+              <li><strong>التمارين</strong>: تمارين تطبيقية عربية على جداول البداية تُحل داخل المعمل.</li>
+              <li><strong>التمارين المتدرجة</strong>: تمارين مرتبة بالمستوى تُصحَّح بمقارنة نتيجتك الفعلية بالنتيجة المرجعية على محرك PostgreSQL نفسه، وتُمنح نجمة عن كل تمرين منجز، ويُحفظ تقدمك ومسوداتك على جهازك.</li>
+              <li><strong>التصحيح الفوري</strong>: صفحة للتحقق الفوري من إجاباتك.</li>
+              <li><strong>بيانات التدريب</strong>: ثلاث مجموعات بيانات افتراضية للتدريب (درجات الطلاب، مبيعات المتجر، الموظفون) بصيغة CSV.</li>
+            </ul>
+
+            <h3>٥) الحفظ والتقدم والتصدير</h3>
+            <ul>
+              <li>مسودة الكود في المحرر، وسجل الأوامر، واختيار المظهر، وتقدم التمارين المتدرجة: كلها تُحفظ تلقائيًا في متصفحك على جهازك.</li>
+              <li>قاعدة بياناتك (جداولك وبياناتك) تُحفظ محليًا على جهازك أيضًا، فتبقى بعد إغلاق الصفحة وإعادة فتحها في المتصفح نفسه. إذا ظهر تنبيه «وضع مؤقت» أو «وضع توافق الجوال» فاحفظ نسخة المشروع احتياطيًا قبل الإغلاق.</li>
+              <li>للتصدير والنسخ الاحتياطي: «حفظ SQL» لملف الكود، و«حفظ نسخة المشروع» لنسخة قاعدة البيانات كاملة (تُفتح لاحقًا بـ«فتح مشروع محفوظ»)، و«تصدير CSV» لنتيجة استعلام، و«مشاركة» لرابط فيه كودك.</li>
+              <li>حدّ مهم: الحفظ المحلي مرتبط بهذا المتصفح وهذا الجهاز؛ مسح بيانات المتصفح أو تغيير الجهاز يفقد المحفوظ ما لم تكن قد صدّرت نسخة.</li>
+            </ul>
+
+            <h3>٦) الدخول والخصوصية</h3>
+            <p>المعمل مفتوح للجميع: تدخل مباشرة وتتعلم بنفسك وبسرعتك، دون تسجيل ودون فصل ودون حساب، وقاعدة بياناتك واستعلاماتك محفوظة على جهازك. لا يُرسل أي سجل نشاط إلا إذا وُجدت جلسة طالب فصلي مسجلة على هذا النطاق، فيُرسل عندها اسم التمرين ونتيجته لمتابعة المعلمة.</p>
+
+            <h3>٧) المميزات</h3>
+            <ul>
+              <li>قاعدة بيانات PostgreSQL حقيقية تعمل داخل متصفحك (PGlite)، دون خادم قاعدة بيانات ودون حساب.</li>
+              <li>سبعة جداول بداية جاهزة للتدريب: <code dir="ltr">cities</code>، <code dir="ltr">users</code>، <code dir="ltr">photos</code>، <code dir="ltr">comments</code>، <code dir="ltr">likes</code>، <code dir="ltr">classes</code>، <code dir="ltr">students</code> — بياناتها افتراضية للتعليم، وتُستعاد كما هي بزر «استعادة البيانات الأصلية».</li>
+              <li>محرر SQL بإكمال تلقائي من جداولك وأعمدتها، وتنسيق للكود، واختصار تنفيذ <kbd dir="ltr">Ctrl/⌘ + Enter</kbd>.</li>
+              <li>متصفح جداول وأعمدة، وسجل أوامر قابل لإعادة التشغيل، وتصدير النتائج CSV.</li>
+              <li>شرح تلقائي للخطأ بالعربية عند فشل التنفيذ، وصفحة «شرح الأخطاء».</li>
+              <li>منهج شامل من 12 وحدة و120 مهارة فرعية و60 تحديًا، وتمارين متدرجة بنجوم وحفظ تقدم محلي.</li>
+              <li>حفظ وفتح ملفات SQL، ونسخ احتياطي للمشروع واستعادته، ومشاركة رابط فيه الكود.</li>
+              <li>بعد أول زيارة ناجحة وتحميل المحرك، يمكن فتح المعمل وتنفيذ SQL دون اتصال بالإنترنت، ما دام متصفحك يدعم التخزين المحلي ولم تُمسح بياناته.</li>
+              <li>مظهر فاتح وداكن، وأزرار عائمة لتكبير الخط وتصغيره والوضع الليلي و«اشرح لي».</li>
+            </ul>
+
+            <h3>٨) روابط المنصة وبقية المعامل</h3>
+            <div className="lab-guide-links">
+              <a href="https://atheerq55.github.io/atheer-python-lab/home.html" target="_blank" rel="noopener noreferrer">منصة معامل أثير</a>
+              <a href="https://atheerq55.github.io/atheer-python-lab/" target="_blank" rel="noopener noreferrer">معمل Python</a>
+              <a href="https://atheerq55.github.io/atheer-python-lab/qudrat.html" target="_blank" rel="noopener noreferrer">تدريب القدرات</a>
+              <a href="https://atheerq55.github.io/atheer-python-lab/tachseeli.html" target="_blank" rel="noopener noreferrer">تدريب التحصيلي</a>
+              <a href="curriculum.html" target="_blank" rel="noopener noreferrer">المنهج الشامل SQL</a>
+              <a href="exercises.html" target="_blank" rel="noopener noreferrer">تمارين SQL</a>
+            </div>
+            <button type="button" className="btn primary lab-guide-done" onClick={() => setShowHelp(false)}>
+              فهمت، أغلق الدليل
+            </button>
+          </section>
+        </div>
       )}
       <header className="toolbar">
         <h2 className="workspace-title" dir="rtl">معمل قواعد البيانات</h2>
-        <button className="btn primary" onClick={onRun} disabled={!ready || running}>
-          {ready ? (running ? '…' : '▶') : '⏳'} {ready ? 'تشغيل' : 'جارٍ التحميل'} <kbd>⌘↵</kbd>
+        <button
+          type="button"
+          className="btn primary run-btn"
+          dir="ltr"
+          onClick={onRun}
+          disabled={!ready || running}
+          aria-label={running ? 'جارٍ التشغيل' : 'Run — تنفيذ أمر SQL'}
+          title="تنفيذ أمر SQL (Ctrl/⌘ + Enter)"
+        >
+          {!ready ? '⏳ جارٍ التحميل…' : running ? '⏳ جارٍ التشغيل…' : '▶ Run'}
+          {ready && !running && <kbd>Ctrl/⌘+Enter</kbd>}
         </button>
         <button className="btn" onClick={onFormat}>
           تنسيق الكود

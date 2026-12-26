@@ -655,3 +655,60 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 @media (max-width: 640px) {
   .app { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
 }
+
+/* Prominent Run button + full usage/features guide (Atheer request).
+   Run keeps the burgundy accent: white on #731d3c = 10.66:1 (light),
+   #361326 on #f1a6c0 = 8.57:1 (dark) — both above 4.5:1. The toolbar
+   sticks to the top so Run stays reachable and clear of the floating
+   bottom-left tools/explain buttons. */
+.toolbar { position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow); }
+.btn.primary.run-btn {
+  min-height: 56px; padding: 12px 30px; gap: 10px;
+  font-size: 20px; font-weight: 800; letter-spacing: .02em;
+  border: 3px solid #b78d48; border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(92, 14, 46, .35);
+}
+.btn.primary.run-btn:hover:not(:disabled) { filter: brightness(1.12); border-color: #b78d48; }
+.btn.primary.run-btn:focus-visible { outline: 3px solid #b78d48; outline-offset: 2px; }
+.btn.primary.run-btn:disabled { opacity: .65; cursor: wait; }
+.btn.primary.run-btn kbd { font-size: 12px; padding: 4px 7px; background: rgba(127,127,127,.28); }
+.lab-guide-btn { background: #731d3c; color: #fff; border-color: #b78d48; }
+:root[data-theme='dark'] .lab-guide-btn { background: #f1a6c0; color: #361326; border-color: #b78d48; }
+.lab-guide-overlay {
+  position: fixed; inset: 0; z-index: 10000; overflow-y: auto;
+  background: rgba(20, 6, 14, .62); backdrop-filter: blur(2px);
+  padding: 18px 12px calc(18px + env(safe-area-inset-bottom));
+}
+.lab-guide {
+  max-width: 860px; margin: 0 auto; padding: 20px 22px 24px;
+  background: var(--panel); color: var(--text);
+  border: 2px solid #731d3c; border-radius: 18px; box-shadow: var(--shadow);
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 16px; line-height: 1.9; overflow-wrap: anywhere;
+}
+:root[data-theme='dark'] .lab-guide { border-color: #f1a6c0; }
+.lab-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-guide h2 { margin: 0; font-size: 22px; color: #731d3c; }
+:root[data-theme='dark'] .lab-guide h2 { color: #f1a6c0; }
+.lab-guide h3 { margin: 20px 0 6px; font-size: 18px; color: #731d3c; }
+:root[data-theme='dark'] .lab-guide h3 { color: #f1a6c0; }
+.lab-guide ol, .lab-guide ul { margin: 0; padding-inline-start: 24px; }
+.lab-guide li { margin: 4px 0; }
+.lab-guide p { margin: 6px 0; }
+.lab-guide code { direction: ltr; unicode-bidi: embed; font-family: var(--mono); font-size: .92em; background: var(--panel-2); padding: 1px 6px; border-radius: 6px; }
+.lab-guide-note { color: var(--muted); font-size: 14px; }
+.lab-guide-close { min-height: 46px; padding: 8px 18px; font-weight: 700; }
+.lab-guide-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.lab-guide-links a {
+  display: inline-flex; align-items: center; min-height: 46px; padding: 8px 16px;
+  border: 2px solid #731d3c; border-radius: 12px; background: #fbf0f4;
+  color: #5c0e2e; font-weight: 700; text-decoration: none;
+}
+:root[data-theme='dark'] .lab-guide-links a { background: #39242f; color: #fff3f6; border-color: #f1a6c0; }
+.lab-guide-links a:focus-visible, .lab-guide-close:focus-visible { outline: 3px solid #b78d48; outline-offset: 2px; }
+.lab-guide-done { margin-top: 16px; min-height: 50px; padding: 10px 26px; font-size: 16px; }
+@media (max-width: 640px) {
+  .btn.primary.run-btn { flex: 1 1 100%; min-height: 58px; font-size: 21px; }
+  .lab-guide { padding: 16px 14px 20px; font-size: 15.5px; }
+  .lab-guide-overlay { padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); }
+}
