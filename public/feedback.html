@@ -59,7 +59,7 @@
 <header>
   <div class="brand">ATHEER LABS</div>
   <h1>معمل أثير SQL: التصحيح الفوري للتمارين</h1>
-  <p>اكتبي الحل واضغطي «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a></p>
+  <p>اكتب الحل واضغط «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a></p>
 </header>
 <main>
   <div class="progress">
@@ -77,7 +77,7 @@ function low(s){return norm(s).toLowerCase();}
 
 var EXERCISES=[
  {id:"sql1",section:"تمارين SQL",title:"1. العرض والفرز",
-  q:"اعرضي كل أعمدة جدول <code>users</code> مرتبة حسب الاسم.",
+  q:"اعرض كل أعمدة جدول <code>users</code> مرتبة حسب الاسم.",
   starter:"",
   hint:"كل الأعمدة تعني نجمة بعد SELECT، والترتيب يكون بعبارة ORDER BY يتبعها عمود الاسم.",
   checks:[
@@ -86,7 +86,7 @@ var EXERCISES=[
    {label:"الترتيب بـORDER BY حسب الاسم",test:function(c){return /order\s+by\s+(users\.)?(name|username|full_name)\b/.test(low(c));}}
   ]},
  {id:"sql2",section:"تمارين SQL",title:"2. التجميع",
-  q:"احسبي عدد المستخدمين في كل مدينة من جدول <code>users</code> بـ<code>GROUP BY</code>، ورتّبي النتيجة تنازليًا حسب العدد.",
+  q:"احسب عدد المستخدمين في كل مدينة من جدول <code>users</code> بـ<code>GROUP BY</code>، ورتّب النتيجة تنازليًا حسب العدد.",
   starter:"",
   hint:"العدد يكون بـCOUNT، والتجميع حسب عمود المدينة، والترتيب التنازلي يحتاج DESC بعد ORDER BY.",
   checks:[
@@ -96,9 +96,9 @@ var EXERCISES=[
    {label:"ترتيب تنازلي بـORDER BY ... DESC",test:function(c){return /order\s+by[\s\S]*\bdesc\b/.test(low(c));}}
   ]},
  {id:"sql3",section:"تمارين SQL",title:"3. التصفية بعد التجميع",
-  q:"اعرضي المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code>.",
+  q:"اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code>.",
   starter:"",
-  hint:"اربطي الجدولين بـJOIN على مفتاح المستخدم، وجمّعي حسب المستخدم، ثم صفّي العدد بـHAVING لا بـWHERE.",
+  hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّعي حسب المستخدم، ثم صفّي العدد بـHAVING لا بـWHERE.",
   checks:[
    {label:"ربط photos بـJOIN",test:function(c){return /join\s+photos\b/.test(low(c));}},
    {label:"شرط الربط بـON بين الجدولين",test:function(c){return /\bon\b[\s\S]*=/.test(low(c));}},
@@ -155,7 +155,7 @@ function build(){
       }else{
         var head=r.status==="near"
           ? "🟡 <b>قريب!</b> أنجزتِ "+r.passed+" من "+r.total+" عناصر. باقي عليك:"
-          : "🔴 <b>لسا ما اكتمل الحل</b> ("+r.passed+" من "+r.total+"). ركّزي على:";
+          : "🔴 <b>لسا ما اكتمل الحل</b> ("+r.passed+" من "+r.total+"). ركّز على:";
         fb.innerHTML=head+"<ul>"+r.missing.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ul>";
         solved[ex.id]=false;card.classList.remove("solved");
       }

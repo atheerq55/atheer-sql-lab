@@ -130,7 +130,74 @@ main,section,article,.qbox,.question{scroll-margin-bottom:210px}
 <div id="doc" role="status">جارٍ تحميل المحتوى…</div>
 <p id="err" hidden>تعذّر تحميل المحتوى. تحقق من الاتصال ثم <button id="retry">إعادة المحاولة</button></p>
 <footer>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS</footer></main>
-<script>window.__LAB__='SQL';</script><script>
+<script>window.__LAB__='SQL';</script><script type="text/markdown" id="atheer-embedded-md">
+# تمارين تطبيقية — معمل SQL
+
+تمارين عربية قصيرة تُحل مباشرة داخل [معمل أثير لتعليم قواعد البيانات وSQL](https://atheerq55.github.io/atheer-sql-lab/) على بيانات البداية الجاهزة (`users`، `cities`، `photos`، `comments`، `likes`). استكشف الجداول أولًا من متصفح المخطط، ثم نفّذ كل تمرين وتحقق من النتيجة.
+
+## مخطط جداول البداية
+
+| الجدول | الأعمدة |
+|---|---|
+| `cities` | `id`, `name`, `region`, `population` |
+| `users` | `id`, `name`, `username`, `email`, `city_id` ← `cities.id`, `created_at` |
+| `photos` | `id`, `user_id` ← `users.id`, `title`, `image_url`, `created_at` |
+| `comments` | `id`, `photo_id` ← `photos.id`, `user_id` ← `users.id`, `body`, `created_at` |
+| `likes` | `user_id` ← `users.id`, `photo_id` ← `photos.id`, `created_at` (مفتاح أساسي مركّب) |
+
+البيانات افتراضية للتدريب، وتُستعاد كما هي بزر Reset Db. ادخل مباشرة وحلّ التمارين بسرعتك.
+
+## المستوى الأول: الاستعلام
+
+### 1. العرض والفرز
+اعرض كل أعمدة جدول `users` مرتبة حسب الاسم.
+
+### 2. التصفية
+اعرض المستخدمين الذين أنشئ حسابهم بعد سنة 2024، باستخدام `WHERE`.
+
+### 3. الحد والترتيب
+اعرض أحدث خمسة مستخدمين حسب تاريخ الإنشاء، بـ`ORDER BY` و`LIMIT`.
+
+### 4. العدّ
+احسب عدد الصور في جدول `photos`، وعدد التعليقات في `comments`.
+
+### 5. التجميع
+احسب عدد المستخدمين في كل مدينة من جدول `users` بـ`GROUP BY`، ورتّب النتيجة تنازليًا.
+
+## المستوى الثاني: الربط والتحليل
+
+### 6. الربط الأساسي
+اعرض اسم كل مستخدم واسم مدينته بربط `users` مع `cities` بـ`JOIN`.
+
+### 7. الربط مع التجميع
+احسب عدد الصور لكل مستخدم، واعرض الأسماء مع العدد مرتبة من الأعلى.
+
+### 8. التصفية بعد التجميع
+اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام `HAVING`.
+
+### 9. الاستعلام الفرعي
+اعرض المستخدمين الذين لم ينشروا أي صورة، باستعلام فرعي أو `LEFT JOIN` مع `IS NULL`.
+
+### 10. الإعجاب
+احسب أكثر صورة حصلت على إعجاب من جدول `likes`، واعرض رقم الصورة وعدد الإعجاب.
+
+## المستوى الثالث: البناء
+
+### 11. إنشاء جدول
+أنشئ جدول `students` فيه `id` مفتاح أساسي و`name` و`gpa`، ثم أدخل ثلاثة طلاب واعرضهم.
+
+### 12. التعديل والحذف
+حدّث معدل طالب واحد بـ`UPDATE`، واحذف طالبًا آخر بـ`DELETE`، ثم تحقق من النتيجة بـ`SELECT`. عند الانتهاء استخدم Reset Db للعودة إلى بيانات البداية.
+
+## تحدٍّ أخير
+
+اكتب استعلامًا واحدًا يجيب عن سؤال تحليلي من اختيارك، مثل: ما المدينة الأكثر نشاطًا من حيث الصور والتعليقات؟ وصدّر النتيجة CSV.
+
+---
+
+إعداد: **أثير محمد عبدالله قاسم** — جزء من مشروع ATHEER LABS.
+</script>
+<script>
 /* atheer-mdrender-v2: full markdown rendering — tables, clean link buttons, open-in-lab */
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function inline(s){return esc(s)
@@ -174,7 +241,11 @@ document.addEventListener('click',function(e){
  if(ex){openInLab(window.__LAB__==='SQL'?('-- تمرين: '+ex+'\n'):('# تمرين: '+ex+'\n'));return}
  var pre=b.parentElement.querySelector('pre'); if(pre)openInLab(pre.textContent);
 });
-function load(){document.getElementById('err').hidden=true;var d=document.getElementById('doc');d.textContent='جارٍ تحميل المحتوى…';
+function load(){document.getElementById('err').hidden=true;var d=document.getElementById('doc');
+ /* atheer-inline-md-v1: embedded content first (always works, even offline / on fetch failure); fetch stays as fallback */
+ var emb=document.getElementById('atheer-embedded-md');
+ if(emb&&emb.textContent&&emb.textContent.trim().length>50){try{d.innerHTML=render(emb.textContent);return}catch(e){}}
+ d.textContent='جارٍ تحميل المحتوى…';
  fetch('exercises.md').then(function(r){if(!r.ok)throw 0;return r.text()})
  .then(function(t){d.innerHTML=render(t)})
  .catch(function(){d.textContent='';document.getElementById('err').hidden=false})}

@@ -338,7 +338,7 @@ export default function App() {
         </button>
         <a
           className="lab-nav-btn"
-          href="https://github.com/atheerq55/atheer-sql-lab/blob/main/CURRICULUM.md"
+          href="curriculum.html"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -346,7 +346,7 @@ export default function App() {
         </a>
         <a
           className="lab-nav-btn"
-          href="https://github.com/atheerq55/atheer-sql-lab/blob/main/EXERCISES.md"
+          href="exercises.html"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -370,12 +370,12 @@ export default function App() {
           <h2>طريقة الاستخدام والمميزات</h2>
           <h3>طريقة الاستخدام</h3>
           <ol>
-            <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح دون تسجيل ودون فصل أو مجموعة، وتقدّمك وبياناتك محفوظة على جهازك فقط.</li>
+            <li>ادخل مباشرة وابدأ التعلم بنفسك: المعمل مفتوح للجميع، وتقدّمك وبياناتك محفوظة على جهازك فقط.</li>
             <li>اكتب أمر SQL في المحرر، مثل: <code dir="ltr">SELECT * FROM students;</code></li>
             <li>اضغط زر <strong>Run</strong> لتنفيذ الأمر، وستظهر النتيجة في قسم «نتائج التنفيذ».</li>
             <li>قسم «الجداول» يعرض الجداول المتاحة وأعمدتها، و«سجل الأوامر» يحفظ أوامرك السابقة.</li>
             <li>زر «تنسيق الكود» يرتب الأمر، وزر «مشاركة» ينسخ رابطًا فيه كودك.</li>
-            <li>للتعلم المنظم اضغط «المنهج الشامل» (12 وحدة، دون تسجيل ودون فصل)، وللتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
+            <li>للتعلم المنظم اضغط «المنهج الشامل» (12 وحدة)، وللتدرب اضغط «التمارين» أو «التمارين المتدرجة»، وللتحقق فورًا «التصحيح الفوري»، وإذا ظهر خطأ اضغط «شرح الأخطاء»، وللتدرب على بيانات واقعية اضغط «بيانات التدريب».</li>
           </ol>
           <h3>المميزات</h3>
           <ul>
@@ -495,7 +495,7 @@ export default function App() {
         </button>
       </header>
 
-      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت: احفظي نسخة المشروع قبل إغلاق الصفحة. الجداول القديمة لم تُحذف.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظي نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
+      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت: احفظ نسخة المشروع قبل إغلاق الصفحة. الجداول القديمة لم تُحذف.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
       <main
         className="layout"
         ref={layoutRef}
