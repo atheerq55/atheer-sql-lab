@@ -38,7 +38,7 @@ let activeWorker: Worker | null = null
 export let storageMode = 'OPFS'
 const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const locks = typeof navigator.locks?.request === 'function'
-function deadline<T>(promise: Promise<T>, ms = 45000): Promise<T> {
+function deadline<T>(promise: Promise<T>, ms = 25000): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('انتهت مهلة تشغيل PostgreSQL')), ms)
     promise.then(v => { clearTimeout(timer); resolve(v) }, e => { clearTimeout(timer); reject(e) })
