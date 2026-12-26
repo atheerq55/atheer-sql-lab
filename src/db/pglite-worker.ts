@@ -31,7 +31,10 @@ const report = (p: BootProgress) => channel?.postMessage(p)
  * length, so progress is measured against the known uncompressed size instead.
  */
 async function fetchWithProgress(url: string, onChunk: (bytes: number) => void): Promise<Response> {
-  const res = await fetch(url)
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), 45000)
+  let res: Response
+  try { res = await fetch(url, { signal: ctl.signal }) } finally { clearTimeout(timer) }
   if (!res.ok) throw new Error(`Failed to download ${url}: ${res.status} ${res.statusText}`)
   if (!res.body) return res
 

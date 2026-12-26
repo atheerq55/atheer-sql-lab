@@ -38,7 +38,7 @@ let activeWorker: Worker | null = null
 export let storageMode = 'OPFS'
 const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const locks = typeof navigator.locks?.request === 'function'
-function deadline<T>(promise: Promise<T>, ms = 25000): Promise<T> {
+function deadline<T>(promise: Promise<T>, ms = 20000): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('انتهت مهلة تشغيل PostgreSQL')), ms)
     promise.then(v => { clearTimeout(timer); resolve(v) }, e => { clearTimeout(timer); reject(e) })
@@ -84,22 +84,19 @@ async function openDb(): Promise<Db> {
   // disabled for the full sequential timeouts; first ready wins and the
   // loser is closed. Persistent data on disk is never deleted.
   const persistent = openPersistent()
-  const winner = await new Promise<{ db: Db; mode: string }>((resolve, reject) => {
+  const winner = await deadline(new Promise<{ db: Db; mode: string }>((resolve, reject) => {
     let settled = false
+    let failures = 0
     const win = (v: { db: Db; mode: string }) => { if (!settled) { settled = true; resolve(v) } }
-    persistent.then(win, () => {
-      if (!settled) openMemory().then(db => win({ db, mode: 'Memory' }), reject)
-    })
-    setTimeout(() => {
-      if (settled) return
-      openMemory().then(db => {
-        if (settled) { void db.close().catch(() => {}); return }
-        win({ db, mode: 'Memory' })
-        // If persistent finishes later, close it so its lock is released.
-        persistent.then(({ db: late }) => { void late.close().catch(() => {}); activeWorker?.terminate() }, () => {})
-      }, () => { /* persistent may still win */ })
-    }, 6000)
-  })
+    const fail = (e: unknown) => { if (!settled && ++failures >= 2) { settled = true; reject(e instanceof Error ? e : new Error('تعذّر تشغيل محرك SQL')) } }
+    const memory = () => openMemory().then(db => {
+      if (settled) { void db.close().catch(() => {}); return }
+      win({ db, mode: 'Memory' })
+      persistent.then(({ db: late }) => { void late.close().catch(() => {}); activeWorker?.terminate() }, () => {})
+    }, fail)
+    persistent.then(win, () => { if (!settled) memory() })
+    setTimeout(() => { if (!settled) memory() }, 4000)
+  }), 40000)
   storageMode = winner.mode
   return winner.db
 }
@@ -113,7 +110,7 @@ function spawn() {
 export function getDb(): Promise<Db> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const db = await openDb()
+      const db = await deadline(openDb(), 45000)
       if (storageMode === 'Memory' || !safeStorage.getItem(SEEDED_KEY)) {
         const { rows } = await db.query<{ n: number }>(
           `SELECT count(*)::int AS n FROM pg_class c
