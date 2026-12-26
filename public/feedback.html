@@ -138,7 +138,7 @@ var EXERCISES=[
   ],
   expect:"صف لكل مدينة: المدينة (رقمها city_id أو اسمها من جدول cities) وبجانبه عدد مستخدميها، مرتبًا من الأكبر عددًا إلى الأصغر."},
  {id:"sql3",section:"تمارين SQL",title:"3. التصفية بعد التجميع",
-  q:"اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code>.",
+  q:"اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code> — والمطلوب عرض <b>عمود واحد فقط</b> (معرّف المستخدم أو اسمه) دون أي أعمدة إضافية.",
   starter:"",
   hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّع حسب المستخدم، ثم صفِّ العدد بـHAVING لا بـWHERE.",
   compare:"multiset",
@@ -237,15 +237,15 @@ function saveState(){
   try{localStorage.setItem(FKEY,JSON.stringify({solved:solved,drafts:drafts}));}catch(e){}
 }
 function logProgress(ex){
-  var KEY="atheer-sql-progress-log-v1";
-  function logLen(){try{return (JSON.parse(localStorage.getItem(KEY)||"[]")||[]).length;}catch(e){return 0;}}
-  var before=logLen();
-  setTimeout(function(){
-    if(logLen()>before)return; /* the shared sync observer already logged it */
-    if(typeof window.atheerSyncProgress==="function"){
-      window.atheerSyncProgress("SQL",ex.title,100);
-    }
-  },900);
+  /* Log directly and immediately. The old version waited 900ms and skipped
+     logging if the shared DOM observer had appended ANY entry meanwhile —
+     but the observer merged exercises under one identity, so real
+     completions were lost. atheerSyncProgress itself now suppresses only
+     the exact duplicate report of the same completion (same exercise
+     within 4s), so this explicit call is the reliable record. */
+  if(typeof window.atheerSyncProgress==="function"){
+    window.atheerSyncProgress("SQL",ex.title,100);
+  }
 }
 loadState();
 function updateProgress(){
@@ -291,7 +291,7 @@ function build(){
         if(v.ok){
           fb.className="feedback ok";
           fb.innerHTML="✅ <b>صح، أحسنت!</b> ناتج استعلامك يطابق الناتج الصحيح تمامًا.";
-          if(!solved[ex.id]){logProgress(ex);}
+          logProgress(ex);
           solved[ex.id]=true;card.classList.add("solved");
         }else if(v.reason==="guard"){
           fb.className="feedback bad";
