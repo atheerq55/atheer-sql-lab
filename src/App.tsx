@@ -268,13 +268,40 @@ export default function App() {
 
   useEffect(() => {
     if (!showHelp) return
+    const previouslyFocused = document.activeElement as HTMLElement | null
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowHelp(false)
+      if (e.key === 'Escape') { setShowHelp(false); return }
+      if (e.key !== 'Tab') return
+      const dialog = document.querySelector('.lab-guide')
+      if (!dialog) return
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => !el.hasAttribute('disabled'))
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
     }
     window.addEventListener('keydown', onKey)
     document.getElementById('lab-guide-close')?.focus()
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      previouslyFocused?.focus?.()
+    }
   }, [showHelp])
+
+  useEffect(() => {
+    if (!showTools) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowTools(false)
+        document.querySelector<HTMLElement>('.lab-tools-toggle')?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showTools])
 
   useEffect(() => {
     if (!toast) return
@@ -432,6 +459,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#sql-editor">تخطَّ إلى محرر SQL</a>
       <header className="brand-banner" aria-label="معامل أثير">
         <img className="brand-image" src={`${import.meta.env.BASE_URL}atheer-logo.svg`} alt="شعار ATHEER LABS — معامل أثير" width={132} height={132} />
         <div className="brand-copy">
@@ -443,6 +471,8 @@ export default function App() {
         <button
           type="button"
           className="lab-nav-btn lab-tools-toggle"
+          aria-haspopup="menu"
+          aria-controls="lab-tools-menu"
           aria-expanded={showTools}
           onClick={() => setShowTools((v) => !v)}
         >
@@ -466,7 +496,7 @@ export default function App() {
 <span className="lab-nav-icon" aria-hidden="true">📚</span> المنهج الشامل
         </a>
         {showTools && (
-          <div className="lab-tools-menu">
+          <div className="lab-tools-menu" id="lab-tools-menu" role="menu" aria-label="أدوات التعلم">
             <a
               className="lab-nav-btn"
               href="exercises.html"
@@ -533,7 +563,7 @@ export default function App() {
               <li><strong>🧰 أدوات</strong>: قائمة فيها «التمارين»، و«التصحيح الفوري»، و«شرح الأخطاء»، و«التمارين المتدرجة»، و«بيانات التدريب».</li>
               <li><strong>☾ / ☀</strong> (أعلى شريط الأدوات): تبديل المظهر الفاتح والداكن داخل المعمل، ويُحفظ اختيارك على جهازك.</li>
               <li><strong>⏹ إيقاف التنفيذ</strong>: يظهر أثناء تشغيل استعلام طويل لإيقافه وإعادة تشغيل المحرك. وإن تجاوز أي تنفيذ 30 ثانية يُلغى تلقائيًا برسالة عربية حتى لا يتجمد المعمل، وتبقى بياناتك المحفوظة كما هي.</li>
-              <li><strong dir="ltr">A+ / A−</strong> (في أسفل الصفحة): تكبير خط الصفحة أو تصغيره، وبجانبها زر «اسأل واشرح لي» لشرح مبسّط لما تكتبه أو تحدّده، وزر «أدواتي» للبحث والمفضلة وأخطائك وخطة يومك والطباعة.</li>
+              <li><strong>☰ أدوات سريعة</strong> (زر عائم واحد أسفل الصفحة): قائمة واحدة فيها «أدواتي» للبحث والمفضلة وأخطائك وخطة يومك والطباعة، و«اسأل واشرح لي»، وتكبير الخط <span dir="ltr">A+ / A−</span>، و«بياناتي وتقدّمي» لتصدير تقدمك واستيراده. تُغلق القائمة بمفتاح <kbd dir="ltr">Escape</kbd>.</li>
             </ul>
 
             <h3>٣) تنفيذ الاستعلامات وتصحيح الأخطاء</h3>
@@ -557,7 +587,7 @@ export default function App() {
             <ul>
               <li>مسودة الكود في المحرر، وسجل الأوامر، واختيار المظهر، وتقدم التمارين المتدرجة: كلها تُحفظ تلقائيًا في متصفحك على جهازك.</li>
               <li>قاعدة بياناتك (جداولك وبياناتك) تُحفظ محليًا على جهازك أيضًا، فتبقى بعد إغلاق الصفحة وإعادة فتحها في المتصفح نفسه. إذا ظهر تنبيه «وضع مؤقت» أو «وضع توافق الجوال» فاحفظ نسخة المشروع احتياطيًا قبل الإغلاق.</li>
-              <li>للتصدير والنسخ الاحتياطي: «حفظ SQL» لملف الكود، و«حفظ نسخة المشروع» لنسخة قاعدة البيانات كاملة (تُفتح لاحقًا بـ«فتح مشروع محفوظ»)، و«تصدير CSV» لنتيجة استعلام، و«مشاركة» لرابط فيه كودك.</li>
+              <li>للتصدير والنسخ الاحتياطي: «حفظ SQL» لملف الكود، و«حفظ نسخة المشروع» لنسخة قاعدة البيانات كاملة (تُفتح لاحقًا بـ«فتح مشروع محفوظ»)، و«تصدير CSV» لنتيجة استعلام، و«مشاركة» لرابط فيه كودك. ولتقدمك: «بياناتي وتقدّمي» من قائمة «☰ أدوات سريعة» تصدّر ملف تقدم هذا المعمل فقط، واستيراده يتحقق من الملف أولًا ويطلب تأكيدًا قبل استبدال تقدمك.</li>
               <li>حدّ مهم: الحفظ المحلي مرتبط بهذا المتصفح وهذا الجهاز؛ مسح بيانات المتصفح أو تغيير الجهاز يفقد المحفوظ ما لم تكن قد صدّرت نسخة.</li>
             </ul>
 
@@ -574,7 +604,7 @@ export default function App() {
               <li>منهج شامل من 12 وحدة و120 مهارة فرعية و60 تحديًا، وتمارين متدرجة بنجوم وحفظ تقدم محلي.</li>
               <li>حفظ وفتح ملفات SQL، ونسخ احتياطي للمشروع واستعادته، ومشاركة رابط فيه الكود.</li>
               <li>بعد أول زيارة ناجحة وتحميل المحرك، يمكن فتح المعمل وتنفيذ SQL دون اتصال بالإنترنت، ما دام متصفحك يدعم التخزين المحلي ولم تُمسح بياناته.</li>
-              <li>مظهر فاتح وداكن من زر ☾ / ☀ في شريط الأدوات، وأزرار في أسفل الصفحة لتكبير الخط وتصغيره و«اسأل واشرح لي» و«أدواتي».</li>
+              <li>مظهر فاتح وداكن من زر ☾ / ☀ في شريط الأدوات، وقائمة عائمة واحدة «☰ أدوات سريعة» أسفل الصفحة لتكبير الخط وتصغيره و«اسأل واشرح لي» و«أدواتي» و«بياناتي وتقدّمي».</li>
             </ul>
 
             <h3>٨) روابط المنصة وبقية المعامل</h3>
@@ -763,6 +793,9 @@ export default function App() {
             onMove={dragEditor}
             onNudge={(d) => editorH.save(clamp(editorH.size + d * 2, 15, 85))}
             onReset={editorH.reset}
+            value={editorH.size}
+            min={15}
+            max={85}
           />
           <div id="sql-output" className="pane result-pane">
             <div className="pane-head" dir="rtl"><span><span className="pane-icon" aria-hidden="true">📊</span> نتائج التنفيذ</span> <span className="pane-subtitle">نتائج</span></div>
@@ -778,18 +811,44 @@ export default function App() {
           onMove={dragSide}
           onNudge={(d) => side.save(clamp(side.size - d * 16, 220, 720))}
           onReset={side.reset}
+          value={side.size}
+          min={220}
+          max={720}
         />
 
         <aside className="col side">
           <div className="pane">
-            <div className="pane-head tabsbar">
+            <div
+              className="pane-head tabsbar"
+              role="tablist"
+              aria-label="الجداول وسجل الأوامر"
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+                e.preventDefault()
+                const next = tab === 'schema' ? 'history' : 'schema'
+                setTab(next)
+                requestAnimationFrame(() =>
+                  document.getElementById(`side-tab-${next}`)?.focus(),
+                )
+              }}
+            >
               <button
+                type="button"
+                id="side-tab-schema"
+                role="tab"
+                aria-selected={tab === 'schema'}
+                tabIndex={tab === 'schema' ? 0 : -1}
                 className={tab === 'schema' ? 'tab active' : 'tab'}
                 onClick={() => setTab('schema')}
               >
                 <span className="pane-icon" aria-hidden="true">🗂️</span> الجداول
               </button>
               <button
+                type="button"
+                id="side-tab-history"
+                role="tab"
+                aria-selected={tab === 'history'}
+                tabIndex={tab === 'history' ? 0 : -1}
                 className={tab === 'history' ? 'tab active' : 'tab'}
                 onClick={() => setTab('history')}
               >
@@ -849,7 +908,7 @@ export default function App() {
           <a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener noreferrer">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>
         </span>
       </footer>
-      {toast && <div className="toast">{toast}</div>}
+      {toast && <div className="toast" role="status" aria-live="polite">{toast}</div>}
     </div>
   )
 }

@@ -174,9 +174,9 @@
   function build(){
     if(!document.body||document.getElementById('atheer-explain-btn')) return;
     var style=document.createElement('style');
-    style.textContent='#atheer-explain-btn{position:fixed;bottom:18px;left:18px;z-index:99999;background:var(--lab-primary);color:#fff;border:2px solid var(--lab-accent);border-radius:999px;padding:12px 18px;font:700 16px system-ui;cursor:pointer;box-shadow:none}#atheer-explain-panel{position:fixed;bottom:76px;left:18px;z-index:99999;width:min(92vw,380px);background:#fff;color:var(--lab-primary);border:2px solid var(--lab-accent);border-radius:16px;padding:14px;font:17px/1.85 system-ui;box-shadow:none;display:none}#atheer-explain-panel textarea{width:100%;box-sizing:border-box;border:1px solid #bbb;border-radius:10px;padding:9px;font:inherit}#atheer-explain-panel button{background:var(--lab-primary);color:#fff;border:0;border-radius:999px;padding:9px 14px;margin:6px 2px;font:700 15px system-ui;cursor:pointer}#atheer-explain-out{background:var(--lab-soft);border-radius:10px;padding:10px;min-height:52px}';
+    style.textContent='#atheer-explain-btn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:calc(18px + env(safe-area-inset-left));z-index:99999;background:var(--lab-primary);color:#fff;border:2px solid var(--lab-accent);border-radius:999px;padding:12px 18px;font:700 16px system-ui;cursor:pointer;box-shadow:none}#atheer-explain-panel{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:calc(18px + env(safe-area-inset-left));max-height:calc(100dvh - 100px - env(safe-area-inset-bottom));overflow:auto;z-index:99999;width:min(92vw,380px);background:#fff;color:var(--lab-primary);border:2px solid var(--lab-accent);border-radius:16px;padding:14px;font:17px/1.85 system-ui;box-shadow:none;display:none}#atheer-explain-panel textarea{width:100%;box-sizing:border-box;border:1px solid #bbb;border-radius:10px;padding:9px;font:inherit}#atheer-explain-panel button{background:var(--lab-primary);color:#fff;border:0;border-radius:999px;padding:9px 14px;margin:6px 2px;font:700 15px system-ui;cursor:pointer}#atheer-explain-out{background:var(--lab-soft);border-radius:10px;padding:10px;min-height:52px}';
     document.head.appendChild(style);
-    var btn=document.createElement('button'); btn.id='atheer-explain-btn'; btn.textContent='💬 اسأل واشرح لي';
+    var btn=document.createElement('button'); btn.type='button'; btn.id='atheer-explain-btn'; btn.textContent='💬 اسأل واشرح لي'; btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-controls','atheer-explain-panel');
     var panel=document.createElement('div'); panel.id='atheer-explain-panel';
     panel.innerHTML='<strong>اسأل واشرح لي</strong><textarea id="atheer-explain-q" rows="2" placeholder="اكتب سؤالك هنا"></textarea><div><button id="atheer-explain-go">✍️ اشرح لي مكتوبًا</button></div><div id="atheer-explain-out">اكتب سؤالك أو حدّد نصًا من الصفحة.</div>';
     document.body.appendChild(btn); document.body.appendChild(panel);
@@ -393,7 +393,7 @@ if(document.getElementById('root')&&!document.querySelector('.brand-footer')){if
 if(document.querySelector('.brand-footer'))return;
 var d=document.createElement('div');d.id='atheerFeedbackBtns';d.dir='rtl';
 d.style.cssText='position:static;clear:both;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto calc(104px + env(safe-area-inset-bottom));padding:8px 12px;max-width:720px';
-d.innerHTML='<a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener" style="background:var(--lab-accent);color:var(--lab-primary);border:2px solid var(--lab-primary);border-radius:999px;padding:7px 14px;font:700 15px system-ui;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">⭐ قيّم تجربتك</a>'
+d.innerHTML='<a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener" style="background:#D9B45B;color:#102A43;border:2px solid #102A43;border-radius:999px;padding:7px 14px;font:700 15px system-ui;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">⭐ قيّم تجربتك</a>'
 +'<a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener" style="background:var(--lab-primary);color:#fff;border:2px solid var(--lab-accent);border-radius:999px;padding:7px 14px;font:700 15px system-ui;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>';
 document.body.appendChild(d);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();setTimeout(build,1200);})();
@@ -442,9 +442,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* /ATHEER acceptance guard */
 
 /* ATHEER visual system */
-(function(){var sql=((document.currentScript&&document.currentScript.getAttribute('data-lab'))||document.documentElement.getAttribute('data-lab-id')||'').toLowerCase()==='sql';var p=sql?{a:'#6D1220',b:'#7A1626',c:'#C04A63',s:'#FBE9EC',bg:'#FFFAFA',t:'#3D0A12',bd:'#F0C4CE',d:'#2A0810',d2:'#3D0F18'}:{a:'#1D4ED8',b:'#1D4ED8',c:'#60A5FA',s:'#EFF6FF',bg:'#F8FBFF',t:'#172554',bd:'#BFDBFE',d:'#0B1B3A',d2:'#12275C'};
+(function(){var sql=((document.currentScript&&document.currentScript.getAttribute('data-lab'))||document.documentElement.getAttribute('data-lab-id')||'').toLowerCase()==='sql';var p=sql?{a:'#102A43',b:'#1F6F6F',c:'#17605E',s:'#E6F2F2',bg:'#F2F5F7',t:'#142433',bd:'#B9CBD8',d:'#0A1A2A',d2:'#12283D'}:{a:'#1D4ED8',b:'#1D4ED8',c:'#60A5FA',s:'#EFF6FF',bg:'#F8FBFF',t:'#172554',bd:'#BFDBFE',d:'#0B1B3A',d2:'#12275C'};
 var st=document.createElement('style');st.id='atheer-visual-system';
-st.textContent=':root{--lab-primary:'+p.a+';--lab-btn:'+p.b+';--lab-accent:'+p.c+';--lab-soft:'+p.s+';--lab-bg:'+p.bg+';--lab-text:'+p.t+';--lab-border:'+p.bd+';--lab-dark:'+p.d+';--lab-dark2:'+p.d2+';--lab-success:#1E7D46;--lab-error:#B3261E;--lab-warning:#92400E}'
+st.textContent=':root{--lab-primary:'+p.a+';--lab-btn:'+p.b+';--lab-accent:'+p.c+';--lab-soft:'+p.s+';--lab-bg:'+p.bg+';--lab-text:'+p.t+';--lab-border:'+p.bd+';--lab-dark:'+p.d+';--lab-dark2:'+p.d2+';--lab-success:#14532D;--lab-error:#B3261E;--lab-warning:#92400E;--lab-gold:#B9975B;--lab-gold-soft:#F3E5C3;--lab-navy:#102A43;--lab-turquoise:#1F6F6F}'
 +'body{background:var(--lab-bg)!important;color:var(--lab-text)}h1,h2,h3,h4{color:var(--lab-primary)!important}a{color:var(--lab-primary)}'
 +'button:not(.opt):not(.choice),.btn{background:var(--lab-btn)!important;color:#fff!important;border-color:var(--lab-accent)!important;border-radius:12px}'
 +'button:hover{filter:none}button:active{filter:none}button:disabled{opacity:.55;cursor:not-allowed}'
@@ -466,7 +466,7 @@ document.head.appendChild(st);})();
 
 /* atheer-touch-v1 */(function(){var s=document.createElement('style');s.id='atheer-touch-v1';s.textContent="\n/* ATHEER touch buttons: iPhone/mobile/iPad widths, first tap, no overlap */\nhtml{scroll-padding-top:92px;-webkit-text-size-adjust:100%}\nbody{overflow-x:hidden}\nbutton,.btn,[role=button],summary,input,select,textarea,label,\nnav a,footer a,.links a,.chips button,.chips a,[class*=tab] button{\n touch-action:manipulation;-webkit-tap-highlight-color:transparent}\nbutton,.btn,[role=button]{min-height:52px!important;min-width:48px;max-width:100%;\n white-space:normal;overflow-wrap:anywhere;line-height:1.55}\nsummary{min-height:52px!important;display:flex;align-items:center;gap:8px;cursor:pointer}\nnav a,footer a,.links a{display:inline-flex!important;align-items:center;justify-content:center;\n min-height:48px!important;padding:10px 16px!important;line-height:1.5}\ninput,select{min-height:52px!important;font-size:max(16px,1rem)!important}\ntextarea{font-size:max(16px,1rem)!important}\ninput[type=checkbox],input[type=radio]{width:26px!important;height:26px!important;min-height:26px!important;flex:none}\nlabel{min-height:44px}\n.atheer-item button,.atheer-tabs button,.atheer-panel .act,\n#atheer-explain-panel button,.grid.atheer-branch>.card .links a,\n.grid.atheer-branch>.card .links a:not(:first-child){\n min-height:48px!important;padding:10px 16px!important}\n.focus-close,[class*=close],[aria-label*=\"\u0625\u063a\u0644\u0627\u0642\"],[aria-label*=\"\u0627\u063a\u0644\u0627\u0642\"]{\n min-width:48px!important;min-height:48px!important}\n/* floating stack: tools bottom, explain above it, panels above both */\n.atheer-tools-bar{position:fixed!important;top:auto!important;\n bottom:calc(12px + env(safe-area-inset-bottom))!important;left:12px!important;\n z-index:900!important;display:flex;flex-wrap:wrap;gap:8px;\n max-width:calc(100vw - 24px)!important}\n.atheer-tools-bar button{min-height:52px!important}\n#atheer-explain-btn{bottom:calc(76px + env(safe-area-inset-bottom))!important;\n left:12px!important;z-index:901!important;min-height:52px!important;\n max-width:calc(100vw - 24px)!important}\n.atheer-panel{top:auto!important;\n bottom:calc(140px + env(safe-area-inset-bottom))!important;left:12px!important;\n z-index:902!important;width:min(94vw,430px)!important;\n max-height:calc(100dvh - 164px)!important;overflow:auto!important;\n overscroll-behavior:contain}\n#atheer-explain-panel{bottom:calc(140px + env(safe-area-inset-bottom))!important;\n left:12px!important;z-index:903!important;width:min(94vw,430px)!important;\n max-height:calc(100dvh - 164px)!important;overflow:auto!important;\n overscroll-behavior:contain}\n.atheer-resume{bottom:calc(140px + env(safe-area-inset-bottom))!important;\n right:12px!important;z-index:900!important;min-height:52px!important;\n max-width:calc(100vw - 24px)!important}\n.atheer-toast{bottom:calc(140px + env(safe-area-inset-bottom))!important;\n max-width:calc(100vw - 24px)!important;text-align:center}\nbody{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}\n/* windows / overlays fit small screens, close stays reachable */\n.classroom-overlay,.live-overlay,.focus-mode{max-width:100vw;overflow:auto;\n overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom))}\n#confirmBox{padding:12px!important}\n#confirmBox>*{max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto}\ndialog{max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important}\n/* sticky bars do not cover anchors; nav scrolls instead of wrapping tall */\n.secnav{scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}\n.secnav a,.secnav button{flex:none}\ntable{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}\nimg,video,iframe{max-width:100%}\n@media(hover:none){\n button:hover,.btn:hover,a:hover{transform:none!important}\n button:active,.btn:active{filter:none}\n}\n@media(max-width:1024px){\n /* iPad + mobile */\n button,.btn,[role=button]{min-height:52px!important}\n nav a,footer a,.links a{min-height:48px!important}\n .bar,.filebar,.project-tools,.focus-bar{flex-wrap:wrap!important;gap:8px!important}\n}\n@media(max-width:640px){\n html{scroll-padding-top:120px}\n button,.btn,[role=button]{padding-inline:16px!important}\n .atheer-tools-bar button{padding:12px 16px!important}\n #atheer-explain-btn{padding:12px 16px!important}\n .atheer-panel,#atheer-explain-panel{left:3vw!important;width:94vw!important}\n}\n@media print{\n body{padding-bottom:0!important}\n .atheer-tools-bar,#atheer-explain-btn,.atheer-panel,#atheer-explain-panel,\n .atheer-resume,.atheer-toast{display:none!important}\n}\n";document.head.appendChild(s);})();
 
-/* atheer-darkfix-v1 */(function(){try{var sc=document.currentScript;var lab=(sc&&sc.getAttribute('data-lab'))||({python:'Python',sql:'SQL',qudrat:'qudrat',tachseeli:'tachseeli'}[(document.documentElement.getAttribute('data-lab-id')||'').toLowerCase()])||'Python';var s=document.createElement('style');s.id='atheer-darkfix-v1';s.textContent="\n/* ATHEER darkfix v1 (sync) */\nhtml[data-atheer-theme=dark] table td,html[data-atheer-theme=dark] table th,\nhtml[data-atheer-theme=dark] pre,html[data-atheer-theme=dark] .output,\nhtml[data-atheer-theme=dark] #output{color:#FFFFFF!important}\nhtml[data-atheer-theme=dark] table th{background:var(--lab-primary)!important;color:#FFFFFF!important}\nbody.theme-dark #output,body.theme-dark #code,body.theme-dark #stdin,\nbody.theme-dark pre,body.theme-dark #dataPreview,body.theme-dark .files,\nbody.theme-dark td,body.theme-dark th,body.theme-dark .output-state{color:#FFFFFF!important}\nbody.theme-dark #output,body.theme-dark pre,body.theme-dark #dataPreview{background:#0B2440!important}\nbody.theme-dark{--syn-comment:#A9C6DE!important}\nbody.theme-dark table th{background:#16324F!important;color:#FFFFFF!important}\nbody.theme-dark table td{background:#0B2440!important}\n"+(lab==='SQL'?"\n/* ATHEER SQL darkfix: dark burgundy (not bright red); results text pure white in dark mode */\nhtml[data-theme=dark]{--accent:#6D1220!important;--accent-text:#FFF7F8!important}\nhtml[data-theme=dark] table th{background:#6D1220!important;color:#FFFFFF!important}\nhtml[data-theme=dark] table td{color:#FFF7F8!important}\nhtml[data-theme=dark] table td *,html[data-theme=dark] table th *{color:inherit}\nhtml[data-theme=dark] pre,html[data-theme=dark] code,html[data-theme=dark] .output,\nhtml[data-theme=dark] #output,html[data-theme=dark] [class*=result],html[data-theme=dark] [class*=output]{color:#FFF7F8}\nhtml[data-theme=dark] button{background-color:#6D1220;color:#FFF7F8;border-color:#A64D5F}\nhtml[data-theme=dark] [class*=tab] button,html[data-theme=dark] [class*=chip]{background:#6D1220!important;color:#FFF7F8!important}\n":'');document.head.appendChild(s);}catch(e){}})();
+/* atheer-darkfix-v1 */(function(){try{var sc=document.currentScript;var lab=(sc&&sc.getAttribute('data-lab'))||({python:'Python',sql:'SQL',qudrat:'qudrat',tachseeli:'tachseeli'}[(document.documentElement.getAttribute('data-lab-id')||'').toLowerCase()])||'Python';var s=document.createElement('style');s.id='atheer-darkfix-v1';s.textContent="\n/* ATHEER darkfix v1 (sync) */\nhtml[data-atheer-theme=dark] table td,html[data-atheer-theme=dark] table th,\nhtml[data-atheer-theme=dark] pre,html[data-atheer-theme=dark] .output,\nhtml[data-atheer-theme=dark] #output{color:#FFFFFF!important}\nhtml[data-atheer-theme=dark] table th{background:var(--lab-primary)!important;color:#FFFFFF!important}\nbody.theme-dark #output,body.theme-dark #code,body.theme-dark #stdin,\nbody.theme-dark pre,body.theme-dark #dataPreview,body.theme-dark .files,\nbody.theme-dark td,body.theme-dark th,body.theme-dark .output-state{color:#FFFFFF!important}\nbody.theme-dark #output,body.theme-dark pre,body.theme-dark #dataPreview{background:#0B2440!important}\nbody.theme-dark{--syn-comment:#A9C6DE!important}\nbody.theme-dark table th{background:#16324F!important;color:#FFFFFF!important}\nbody.theme-dark table td{background:#0B2440!important}\n"+(lab==='SQL'?"\n/* ATHEER SQL darkfix: navy/gold/muted turquoise; results text pure white in dark mode */\nhtml[data-theme=dark]{--accent:#6FBFB8!important;--accent-text:#062A2A!important}\nhtml[data-theme=dark] table th{background:#102A43!important;color:#FFFFFF!important}\nhtml[data-theme=dark] table td{color:#FFF7F8!important}\nhtml[data-theme=dark] table td *,html[data-theme=dark] table th *{color:inherit}\nhtml[data-theme=dark] pre,html[data-theme=dark] code,html[data-theme=dark] .output,\nhtml[data-theme=dark] #output,html[data-theme=dark] [class*=result],html[data-theme=dark] [class*=output]{color:#FFF7F8}\nhtml[data-theme=dark] button{background-color:#1F6F6F;color:#FFFFFF;border-color:#B9975B}\nhtml[data-theme=dark] [class*=tab] button,html[data-theme=dark] [class*=chip]{background:#1F6F6F!important;color:#FFFFFF!important}\n":'');document.head.appendChild(s);}catch(e){}})();
 
 /* atheer-floatfix-v1 */(function(){try{var s=document.createElement('style');s.id='atheer-floatfix-v1';s.textContent="\n/* ATHEER floatfix v1: floating tools stay a slim bottom stack; content never hides under them */\nbody{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}\n.atheer-tools-bar{bottom:calc(10px + env(safe-area-inset-bottom))!important;gap:6px!important}\n.atheer-tools-bar button{min-height:46px!important;padding:8px 14px!important;font-size:15px!important}\n#atheer-explain-btn{bottom:calc(66px + env(safe-area-inset-bottom))!important;min-height:46px!important;\n padding:9px 14px!important;font-size:15px!important}\n.atheer-panel,#atheer-explain-panel{bottom:calc(126px + env(safe-area-inset-bottom))!important}\n.atheer-resume{bottom:calc(126px + env(safe-area-inset-bottom))!important}\nmain,section,article,.qbox,.question{scroll-margin-bottom:210px}\n@media(max-width:640px){.atheer-tools-bar button,#atheer-explain-btn{min-height:44px!important;padding:7px 10px!important;font-size:14px!important}#atheer-explain-btn{bottom:calc(60px + env(safe-area-inset-bottom))!important;left:8px!important}.atheer-tools-bar{left:8px!important;max-width:calc(100vw - 16px)!important}}\n";document.head.appendChild(s);}catch(e){}})();
 
@@ -485,7 +485,7 @@ document.head.appendChild(st);})();
   var sc = document.currentScript;
   var LABNAME = (sc && sc.getAttribute('data-lab')) || ({python:'Python',sql:'SQL',qudrat:'qudrat',tachseeli:'tachseeli'}[(document.documentElement.getAttribute('data-lab-id')||'').toLowerCase()]) || 'Python';
   var LAB = LABNAME === 'SQL' ? 'sql' : 'python';
-  var ACCENT = LAB === 'sql' ? '#6D1220' : '#16324F';
+  var ACCENT = LAB === 'sql' ? '#102A43' : '#16324F';
   var PROGKEY = 'atheer-' + LAB + '-progress-log-v1';
   var EXACT_PY = ['atheer-python-workspace-v6', 'atheer-python-project-v2', 'atheer-python-lab-draft-v5',
     'atheer-draft-auto', 'atheer-workspace-auto-v6', 'atheer-python-progress-log-v1'];
@@ -643,9 +643,11 @@ document.head.appendChild(st);})();
     window.addEventListener('storage', function (ev) { if (ev && ev.key === PROGKEY) refreshOpenLog(); });
     sec.querySelector('#amdExport').onclick = function () {
       var data = {};
-      labKeys().forEach(function (k) { data[k] = lsGet(k); });
+      /* SQL export is allowlist-only: progress/feedback/levels keys named in
+         EXACT_SQL, never every atheer-sql-* key and never session keys. */
+      (LAB === 'sql' ? EXACT_SQL : labKeys()).forEach(function (k) { var v = lsGet(k); if (v != null) data[k] = v; });
       var done = function (extra) {
-        var payload = { app: 'ATHEER LABS', kind: 'lab-backup', lab: LAB, exportedAt: new Date().toISOString(), data: data, idb: extra || {} };
+        var payload = { app: 'ATHEER LABS', kind: 'lab-backup', version: 1, lab: LAB, exportedAt: new Date().toISOString(), data: data, idb: extra || {} };
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
         a.download = 'atheer-' + LAB + '-backup.json'; a.click();
@@ -659,22 +661,75 @@ document.head.appendChild(st);})();
       } else done({});
     };
     sec.querySelector('#amdImport').onchange = function (ev) {
-      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      var input = ev.target;
+      var f = input.files && input.files[0];
+      input.value = ''; /* allow re-choosing the same file after a rejection */
+      if (!f) return;
+      var fail = function (msg) { box.innerHTML = '✗ ' + msg; };
+      if (f.size > 2 * 1024 * 1024) { fail('الملف أكبر من 2 ميجابايت، فلم يُستورد شيء.'); return; }
       var r = new FileReader();
+      r.onerror = function () { fail('تعذّرت قراءة الملف، فلم يتغير شيء.'); };
       r.onload = function () {
         try {
           var p = JSON.parse(r.result);
-          if (!p || p.lab !== LAB || !p.data) { box.innerHTML = '⚠️ هذا الملف ليس نسخة احتياطية لهذا المعمل.'; return; }
-          Object.keys(p.data).forEach(function (k) {
-            if (EXACT.indexOf(k) >= 0 || PREFIXES.some(function (x) { return k.indexOf(x) === 0; })) lsSet(k, p.data[k]);
-          });
+          if (!p || typeof p !== 'object' || Array.isArray(p) || p.app !== 'ATHEER LABS' ||
+              p.kind !== 'lab-backup' || p.lab !== LAB ||
+              (p.version != null && p.version !== 1) ||
+              !p.data || typeof p.data !== 'object' || Array.isArray(p.data)) {
+            fail('هذا الملف ليس نسخة احتياطية صالحة لهذا المعمل، فلم يتغير شيء.'); return;
+          }
+          var keys = Object.keys(p.data);
+          if (keys.length > 50) { fail('الملف فيه مفاتيح أكثر من المسموح، فلم يُستورد شيء.'); return; }
+          var total = 0, clean = {};
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i], v = p.data[k];
+            var allowed = LAB === 'sql' ? EXACT_SQL.indexOf(k) >= 0
+              : (EXACT.indexOf(k) >= 0 || PREFIXES.some(function (x) { return k.indexOf(x) === 0; }));
+            if (!allowed || typeof v !== 'string' || v.length > 500000) {
+              fail('الملف فيه بيانات غير مسموحة لهذا المعمل، فلم يُستورد شيء.'); return;
+            }
+            total += v.length;
+            if (total > 2 * 1024 * 1024) { fail('حجم البيانات أكبر من المسموح، فلم يُستورد شيء.'); return; }
+            try { JSON.parse(v); } catch (e) { fail('إحدى قيم التقدم في الملف تالفة، فلم يُستورد شيء.'); return; }
+            clean[k] = v;
+          }
+          var projects = null;
+          if (LAB === 'sql' && p.idb && p.idb['sql:projects'] != null) {
+            var list = p.idb['sql:projects'];
+            if (!Array.isArray(list) || list.length > 100) { fail('قائمة المشاريع في الملف غير صالحة، فلم يُستورد شيء.'); return; }
+            projects = [];
+            for (var j = 0; j < list.length; j++) {
+              var pr = list[j];
+              if (!pr || typeof pr !== 'object' || typeof pr.sql !== 'string' || pr.sql.length > 100000) {
+                fail('أحد المشاريع في الملف غير صالح، فلم يُستورد شيء.'); return;
+              }
+              projects.push({ name: String(pr.name || ('استعلام ' + (j + 1))).slice(0, 120),
+                sql: pr.sql, at: (typeof pr.at === 'number' && isFinite(pr.at)) ? pr.at : Date.now() });
+            }
+          }
+          if (!window.confirm('استعادة نسخة معمل ' + LABNAME + '؟\nسيُستبدل تقدمك الحالي على هذا الجهاز (' +
+              keys.length + ' سجل تقدم' + (projects ? ' و' + projects.length + ' مشروع' : '') + ').')) {
+            box.innerHTML = 'أُلغيت الاستعادة، ولم يتغير شيء.'; return;
+          }
+          /* Snapshot first: any write failure rolls back to the old values. */
+          var before = {};
+          keys.forEach(function (k) { before[k] = lsGet(k); });
+          try {
+            keys.forEach(function (k) { localStorage.setItem(k, clean[k]); });
+          } catch (e) {
+            keys.forEach(function (k) { if (before[k] == null) lsDel(k); else lsSet(k, before[k]); });
+            fail('تعذّر الحفظ على هذا الجهاز، فأُعيد تقدمك السابق كما كان.'); return;
+          }
           var jobs = [];
-          if (p.idb) Object.keys(p.idb).forEach(function (k) {
-            if (LAB === 'python' && MIRROR_KEYS.indexOf(k) >= 0) { lsSet(k, p.idb[k]); jobs.push(idbSet('python:' + k, String(p.idb[k]))); }
-            if (LAB === 'sql' && k === 'sql:projects') jobs.push(idbSet('sql:projects', p.idb[k]));
+          if (projects) jobs.push(idbSet('sql:projects', projects));
+          if (LAB === 'python' && p.idb) Object.keys(p.idb).forEach(function (k) {
+            if (MIRROR_KEYS.indexOf(k) >= 0 && typeof p.idb[k] === 'string') { lsSet(k, p.idb[k]); jobs.push(idbSet('python:' + k, p.idb[k])); }
           });
-          Promise.all(jobs).then(function () { box.innerHTML = '✅ تمت الاستعادة. تُحدّث الصفحة الآن…'; setTimeout(function () { location.reload(); }, 900); });
-        } catch (e) { box.innerHTML = '⚠️ تعذّرت قراءة الملف.'; }
+          Promise.all(jobs).then(function () {
+            box.innerHTML = '✓ تمت الاستعادة. تُحدّث الصفحة الآن…';
+            setTimeout(function () { location.reload(); }, 900);
+          }, function () { fail('استُعيد التقدم، لكن تعذّرت استعادة المشاريع المحفوظة.'); });
+        } catch (e) { fail('تعذّرت قراءة الملف، فلم يتغير شيء.'); }
       };
       r.readAsText(f);
     };
@@ -741,4 +796,140 @@ document.head.appendChild(st);})();
     var els = document.querySelectorAll('[data-atheer-progress-count]');
     for (var i = 0; i < els.length; i++) els[i].textContent = String(l.length);
   });
+})();
+
+
+/* ATHEER SQL: one floating menu for every floating control + safe areas.
+   The original explain/tools/font/resume controls and their code stay in
+   the DOM; only their separate floating buttons are hidden, and this single
+   menu triggers them. Panels stay opaque above the menu, inside the safe
+   area. Elements marked incomplete (or labelled قيد التطوير/قريبًا) are
+   hidden, never deleted. SQL pages only. */
+(function () {
+  if (window.__atheerSqlFloatMenu) return;
+  var sc = document.currentScript;
+  var labId = ((sc && sc.getAttribute('data-lab')) ||
+    document.documentElement.getAttribute('data-lab-id') || '').toLowerCase();
+  if (labId !== 'sql') return;
+  window.__atheerSqlFloatMenu = true;
+  var style = document.createElement('style');
+  style.id = 'atheer-sql-float-menu-style';
+  style.textContent =
+    'body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}' +
+    'body>.atheer-tools-bar,body>#atheer-explain-btn,body>#atheer-details-bar,body>.atheer-resume{display:none!important}' +
+    '#atheerSqlMenuBtn{position:fixed;z-index:910;bottom:calc(12px + env(safe-area-inset-bottom));' +
+    'left:calc(12px + env(safe-area-inset-left));min-height:52px;padding:10px 20px;border-radius:999px;' +
+    'background:#102A43;color:#fff;border:2px solid #B9975B;font:700 16px system-ui;cursor:pointer}' +
+    '#atheerSqlMenuBtn:focus-visible,#atheerSqlMenu button:focus-visible{outline:3px solid #17605E;outline-offset:2px}' +
+    '#atheerSqlMenu{position:fixed;z-index:911;bottom:calc(74px + env(safe-area-inset-bottom));' +
+    'left:calc(12px + env(safe-area-inset-left));width:min(92vw,340px);max-height:calc(100dvh - 98px - env(safe-area-inset-bottom));' +
+    'overflow:auto;background:#fff;color:#142433;border:2px solid #B9975B;border-radius:16px;padding:10px;display:none}' +
+    '#atheerSqlMenu.open{display:block}' +
+    '#atheerSqlMenu button{display:block;width:100%;min-height:52px;margin:6px 0;padding:10px 14px;text-align:right;' +
+    'background:#E6F2F2;color:#102A43;border:1.5px solid #17605E;border-radius:12px;font:700 16px system-ui;cursor:pointer}' +
+    'body>.atheer-panel,body>#atheer-explain-panel{position:fixed!important;z-index:912!important;' +
+    'bottom:calc(74px + env(safe-area-inset-bottom))!important;left:calc(12px + env(safe-area-inset-left))!important;' +
+    'top:auto!important;right:auto!important;width:min(94vw,430px)!important;' +
+    'max-height:calc(100dvh - 98px - env(safe-area-inset-bottom))!important;overflow:auto!important;background:#fff!important;color:#142433!important}' +
+    '[data-incomplete],[data-coming-soon]{display:none!important}' +
+    '@media(prefers-color-scheme:dark){#atheerSqlMenu,body>.atheer-panel,body>#atheer-explain-panel{background:#12283D!important;color:#EEF4F8!important}' +
+    '#atheerSqlMenu button{background:#18324B;color:#EEF4F8;border-color:#6FBFB8}}';
+  document.head.appendChild(style);
+
+  function hideIncomplete() {
+    document.querySelectorAll('button,a,[role="button"]').forEach(function (el) {
+      if (el.closest('#atheerSqlMenu')) return;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/قيد التطوير|قريبًا|قريبا|غير متاح حاليًا|coming soon/i.test(t)) {
+        el.setAttribute('data-incomplete', '1');
+        el.setAttribute('aria-hidden', 'true');
+        el.tabIndex = -1;
+      }
+    });
+  }
+
+  function build() {
+    if (!document.body || document.getElementById('atheerSqlMenuBtn')) { hideIncomplete(); return; }
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'atheerSqlMenuBtn';
+    btn.textContent = '☰ أدوات سريعة';
+    btn.setAttribute('aria-haspopup', 'menu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'atheerSqlMenu');
+    var menu = document.createElement('div');
+    menu.id = 'atheerSqlMenu'; menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'أدوات سريعة');
+    document.body.appendChild(btn);
+    document.body.appendChild(menu);
+
+    function closeMenu(refocus) {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus();
+    }
+    function item(label, action) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label;
+      b.onclick = function () { closeMenu(false); action(); };
+      menu.appendChild(b);
+    }
+    function render() {
+      menu.innerHTML = '';
+      var tools = document.getElementById('atheerToolsBtn');
+      if (tools) item('🔍 أدواتي: بحث ومفضلة وأخطائي وخطتي', function () { tools.click(); });
+      var explain = document.getElementById('atheer-explain-btn');
+      if (explain) item('💬 اسأل واشرح لي', function () {
+        explain.click();
+        var panel = document.getElementById('atheer-explain-panel');
+        explain.setAttribute('aria-expanded', String(!!panel && panel.style.display === 'block'));
+      });
+      var details = document.getElementById('atheer-details-bar');
+      if (details) {
+        details.querySelectorAll('button').forEach(function (orig) {
+          var label = (orig.textContent || '').trim();
+          if (label) item(label === 'A+' ? 'تكبير الخط A+' : label === 'A-' ? 'تصغير الخط A−' : label,
+            function () { orig.click(); });
+        });
+      }
+      var my = document.getElementById('atheerMyData');
+      if (my) item('💾 بياناتي وتقدّمي: تصدير واستيراد', function () {
+        my.dispatchEvent(new CustomEvent('atheer-collapse-mydata'));
+        var t = my.querySelector('#amdToggle');
+        if (t && t.getAttribute('aria-expanded') === 'false') t.click();
+        my.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      var resume = document.getElementById('atheerResume');
+      if (resume && resume.onclick) item('↩ أكمل من حيث توقفت', function () { resume.click(); });
+      if (!menu.children.length) item('لا أدوات إضافية في هذه الصفحة', function () {});
+    }
+    btn.onclick = function () {
+      var open = menu.classList.contains('open');
+      if (open) { closeMenu(false); return; }
+      hideIncomplete(); render();
+      menu.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      var first = menu.querySelector('button');
+      if (first) first.focus();
+    };
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (menu.classList.contains('open')) { closeMenu(true); return; }
+      var panel = document.querySelector('.atheer-panel.open');
+      if (panel) { panel.classList.remove('open'); btn.focus(); return; }
+      var ep = document.getElementById('atheer-explain-panel');
+      if (ep && ep.style.display === 'block') {
+        ep.style.display = 'none';
+        var eb = document.getElementById('atheer-explain-btn');
+        if (eb) eb.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) closeMenu(false);
+    });
+    hideIncomplete();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  setInterval(function () { build(); hideIncomplete(); }, 4000);
 })();

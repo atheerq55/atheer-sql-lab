@@ -2,49 +2,49 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>التصحيح الفوري — معمل أثير SQL</title>
 <style>
   :root{
-    --burgundy:#6d1220; --burgundy-2:#8a1c2e; --gold:#a98a56; --gold-soft:#f3e5c3;
-    --bg:#faf6ef; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58; --line:#e7dcc8;
-    --ok:#1e7a3c; --ok-bg:#e7f4ea; --near:#9a6a00; --near-bg:#fdf3d7; --bad:#a11c2e; --bad-bg:#fbe9ec;
+    --navy:#102A43; --turquoise-2:#1F6F6F; --navy:#102A43; --turquoise:#1F6F6F; --gold:#a98a56; --gold-soft:#f3e5c3;
+    --bg:#F2F5F7; --card:#ffffff; --ink:#142433; --muted:#43586B; --line:#D8C9A3;
+    --ok:#14532D; --ok-bg:#e7f4ea; --near:#92400E; --near-bg:#fdf3d7; --bad:#a11c2e; --bad-bg:#E6F2F2;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:19px;line-height:1.75}
-  header{background:#5c0e2e;color:#fff;
+  header{background:#102A43;color:#fff;
     padding:28px 20px 22px;text-align:center;border-bottom:4px solid var(--gold)}
   header .brand{letter-spacing:3px;color:var(--gold-soft);font-size:15px}
   header h1{margin:6px 0 4px;font-size:30px;color:#ffffff!important}
-  @media (prefers-color-scheme:dark){header{background:#3d0a18}header h1{color:#ffffff!important}}
-  header p{margin:0;color:#f0dcc8;font-size:17px}
+  @media (prefers-color-scheme:dark){header{background:#0B1F33}header h1{color:#ffffff!important}}
+  header p{margin:0;color:#F3E5C3;font-size:17px}
   main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
   .progress{background:var(--card);border:1px solid var(--line);border-radius:14px;
     padding:16px 18px;margin-bottom:22px;position:sticky;top:10px;z-index:5;
     box-shadow:none}
   .progress .row{display:flex;justify-content:space-between;align-items:center;font-weight:700}
   .bar{height:14px;background:var(--gold-soft);border-radius:99px;margin-top:10px;overflow:hidden}
-  .bar>div{height:100%;width:0;background:#5c0e2e;
+  .bar>div{height:100%;width:0;background:#102A43;
     border-radius:99px;transition:width .4s}
-  h2.section{color:var(--burgundy);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:30px 0 16px}
+  h2.section{color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:30px 0 16px}
   .ex{background:var(--card);border:1px solid var(--line);border-radius:16px;
     padding:20px;margin-bottom:20px;box-shadow:none}
   .ex.solved{border-color:var(--ok)}
-  .ex h3{margin:0 0 8px;font-size:22px;color:var(--burgundy)}
+  .ex h3{margin:0 0 8px;font-size:22px;color:var(--navy)}
   .ex h3 .tick{display:none;color:var(--ok)}
   .ex.solved h3 .tick{display:inline}
   .ex p{margin:6px 0 12px}
   code{background:var(--gold-soft);padding:1px 7px;border-radius:6px;font-size:17px;direction:ltr;unicode-bidi:embed}
   textarea{width:100%;min-height:130px;direction:ltr;text-align:left;
     font-family:Consolas,"Courier New",monospace;font-size:17px;line-height:1.6;
-    border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fffdf8;color:var(--ink)}
+    border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#FFFFFF;color:var(--ink)}
   textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
   .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-  button{font:inherit;font-weight:700;border-radius:11px;padding:9px 26px;cursor:pointer;border:1.5px solid var(--burgundy)}
-  .check{background:var(--burgundy);color:#fff}
-  .check:hover{background:var(--burgundy-2)}
-  .hintb{background:#fff;color:var(--burgundy)}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:9px 26px;cursor:pointer;border:1.5px solid var(--navy)}
+  .check{background:var(--turquoise);color:#fff}
+  .check:hover{background:var(--turquoise-2)}
+  .hintb{background:#fff;color:var(--navy)}
   .hintb:hover{background:var(--gold-soft)}
   .feedback{display:none;margin-top:14px;border-radius:12px;padding:13px 16px;font-size:18px}
   .feedback.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
@@ -55,7 +55,13 @@
   .hint.show{display:block}
   footer{text-align:center;color:var(--muted);font-size:16px;padding:0 16px 34px}
 </style>
-</head>
+<style>/* ATHEER LABS identity: navy/gold/muted turquoise; WCAG AA text; keyboard focus; safe areas */
+:focus-visible{outline:3px solid #17605E!important;outline-offset:2px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+main{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+[data-incomplete],[data-coming-soon]{display:none!important}
+@media(prefers-color-scheme:dark){body{background:#0A1A2A!important;color:#EEF4F8!important}}
+</style></head>
 <body>
 <header>
   <img src="atheer-logo.svg" alt="شعار ATHEER LABS — معامل أثير" width="92" height="92" style="width:92px;height:92px;object-fit:contain;background:#ffffff;padding:3px;border:3px solid #a98a56;border-radius:14px;box-shadow:none">
@@ -257,6 +263,7 @@ function updateProgress(){
   document.getElementById("counter").textContent="أُنجز "+n+" من "+EXERCISES.length+" تمارين";
   document.getElementById("barfill").style.width=(n/EXERCISES.length*100)+"%";
 }
+function escHtml(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function build(){
   var app=document.getElementById("app"),lastSection="";
   EXERCISES.forEach(function(ex){
@@ -276,15 +283,15 @@ function build(){
     var checkBtn=document.createElement("button");checkBtn.className="check";checkBtn.textContent="تحقق";
     var hintBtn=document.createElement("button");hintBtn.className="hintb";hintBtn.textContent="تلميح";
     btns.appendChild(checkBtn);btns.appendChild(hintBtn);card.appendChild(btns);
-    var fb=document.createElement("div");fb.className="feedback";card.appendChild(fb);
+    var fb=document.createElement("div");fb.className="feedback";fb.setAttribute("role","status");fb.setAttribute("aria-live","polite");card.appendChild(fb);
     var hint=document.createElement("div");hint.className="hint";hint.textContent="💡 "+ex.hint;card.appendChild(hint);
-    hintBtn.onclick=function(){hint.classList.toggle("show");};
+    hintBtn.setAttribute("aria-expanded","false");hintBtn.onclick=function(){var open=hint.classList.toggle("show");hintBtn.setAttribute("aria-expanded",String(open));};
     checkBtn.onclick=async function(){
       var code=ta.value;
       drafts[ex.id]=code;saveState();
       if(!code.trim()){
         fb.className="feedback bad";
-        fb.innerHTML="🔴 <b>اكتب إجابتك أولًا</b> ثم اضغط تحقق.";
+        fb.innerHTML="✗ <b>لا توجد إجابة بعد.</b><br><b>السبب:</b> مربع الحل فارغ.<br><b>الخطوة:</b> اكتب استعلامك ثم اضغط «تحقق».";
         return;
       }
       checkBtn.disabled=true;
@@ -294,28 +301,28 @@ function build(){
         var v=await verifyByExecution(ex,code);
         if(v.ok){
           fb.className="feedback ok";
-          fb.innerHTML="✅ <b>صح، أحسنت!</b> ناتج استعلامك يطابق الناتج الصحيح تمامًا.";
+          fb.innerHTML="✓ <b>صح، أحسنت!</b> ناتج استعلامك يطابق الناتج الصحيح تمامًا.";
           logProgress(ex);
           solved[ex.id]=true;card.classList.add("solved");
         }else if(v.reason==="guard"){
           logProgress(ex,0);
           fb.className="feedback bad";
-          fb.innerHTML="🔴 <b>مطلوب استعلام SELECT واحد فقط</b>، دون أي أوامر إضافية أو أوامر تعديل.";
+          fb.innerHTML="✗ <b>إجابة غير مقبولة بهذه الصيغة.</b><br><b>السبب:</b> المطلوب استعلام SELECT واحد فقط، دون أوامر إضافية أو أوامر تعديل.<br><b>الخطوات:</b> احذف أي أمر قبل SELECT أو بعده، ثم تحقق مجددًا.";
           solved[ex.id]=false;card.classList.remove("solved");
         }else if(v.reason==="exec"){
           logProgress(ex,0);
           fb.className="feedback bad";
-          fb.innerHTML="🔴 <b>استعلامك فيه خطأ يمنع تنفيذه.</b> راجع الصياغة: أسماء الجداول والأعمدة والفواصل وعلامات التنصيص."+(v.error?"<br>تفاصيل المحرك: "+v.error:"");
+          fb.innerHTML="✗ <b>استعلامك فيه خطأ يمنع تنفيذه.</b><br><b>السبب المحتمل:</b> صياغة SQL أو اسم جدول/عمود أو فاصلة أو علامة تنصيص.<br><b>الخطوات:</b> راجع الأسماء من جدول البيانات، وجرّب جزءًا أصغر من الاستعلام، ثم تحقق مجددًا."+(v.error?"<br>تفاصيل المحرك: "+escHtml(v.error):"");
           solved[ex.id]=false;card.classList.remove("solved");
         }else{
           logProgress(ex,0);
           fb.className="feedback near";
-          fb.innerHTML="🟡 <b>قريب!</b> استعلامك يعمل لكن نتيجته لا تطابق المطلوب (نتيجتك: "+v.got+" صف، والمطلوب: "+v.want+" صف).<br>الناتج المتوقع: "+ex.expect;
+          fb.innerHTML="✗ <b>قريب، لكن الإجابة غير صحيحة بعد.</b><br><b>السبب:</b> استعلامك يعمل لكن نتيجته لا تطابق المطلوب (نتيجتك: "+v.got+" صف، والمطلوب: "+v.want+" صف).<br><b>الخطوات:</b> قارن الأعمدة والشرط والترتيب بالمطلوب، وافتح «تلميح» إن احتجت، ثم تحقق مجددًا.<br>الناتج المتوقع: "+escHtml(ex.expect);
           solved[ex.id]=false;card.classList.remove("solved");
         }
       }catch(err){
         fb.className="feedback near";
-        fb.innerHTML="🟡 تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب النتيجة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
+        fb.innerHTML="⚠ تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب النتيجة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
       }finally{
         checkBtn.disabled=false;
         saveState();

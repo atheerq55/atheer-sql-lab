@@ -2,22 +2,22 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>التمارين المتدرجة — معمل أثير SQL</title>
 <style>
-  :root{--main:#6d1220;--main2:#8a1c2e;--bg:#faf1f2;--soft:#f6e3e6;--border:#e8ccd1;--text:#38121a;--muted:#8a5a63;--gold:#a98a56;--ok:#177245;--okbg:#e6f4ec;--warn:#9a6a00;--warnbg:#fdf3d7}
+  :root{--main:#102A43;--main2:#1F6F6F;--bg:#F2F5F7;--soft:#E6F2F2;--border:#B9CBD8;--text:#142433;--muted:#43586B;--gold:#a98a56;--ok:#14532D;--okbg:#e6f4ec;--warn:#92400E;--warnbg:#fdf3d7}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
-  header{background:#5c0e2e;color:#fff;padding:22px 16px;text-align:center}
+  header{background:#102A43;color:#fff;padding:22px 16px;text-align:center}
   header h1{margin:0 0 6px;font-size:26px;color:#ffffff!important}
-  @media (prefers-color-scheme:dark){header{background:#3d0a18}header h1{color:#ffffff!important}}
+  @media (prefers-color-scheme:dark){header{background:#0B1F33}header h1{color:#ffffff!important}}
   header p{margin:0;opacity:.92;font-size:15px}
   main{max-width:860px;margin:0 auto;padding:16px 14px 48px}
   .progress{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px}
   .progress .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .stars{font-size:20px;color:var(--gold);letter-spacing:2px;word-break:break-all}
   .bar{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:10px}
-  .bar>div{height:100%;width:0;background:#5c0e2e;transition:width .4s}
+  .bar>div{height:100%;width:0;background:#102A43;transition:width .4s}
   .reset{border:1px solid var(--border);background:#fff;color:var(--main);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
   h2.level{color:var(--main);margin:26px 4px 10px;font-size:21px}
   .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:none}
@@ -28,16 +28,23 @@
   textarea{width:100%;min-height:92px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:16px;line-height:1.6;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fcfbff;color:#1c1430;resize:vertical}
   .actions{display:flex;gap:10px;margin-top:10px}
   .actions button{flex:1;padding:12px;font-size:16px;font-weight:700;border-radius:12px;cursor:pointer;border:2px solid var(--main)}
-  .check{background:var(--main);color:#fff}
+  .check{background:#1F6F6F;color:#fff}
   .check[disabled]{opacity:.6;cursor:wait}
   .hintb{background:#fff;color:var(--main)}
   .msg{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;line-height:1.8;font-size:15px}
   .msg.ok{display:block;background:var(--okbg);color:var(--ok)}
-  .msg.part{display:block;background:var(--warnbg);color:var(--warn)}
+  .msg.part{display:block;background:var(--warnbg);color:var(--warn);border:1.5px solid var(--warn)}
+  .msg.ok{border:1.5px solid var(--ok)}
   .msg.hint{display:block;background:var(--soft);color:var(--text)}
   footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px;line-height:1.9}
 </style>
-<style>.backlink{display:inline-block;margin:14px 16px 0;padding:10px 18px;border:2px solid #6D1220;border-radius:12px;color:#6D1220;background:#fff;font-weight:700;text-decoration:none;font-size:16px}</style></head>
+<style>.backlink{display:inline-block;margin:14px 16px 0;padding:10px 18px;border:2px solid #102A43;border-radius:12px;color:#102A43;background:#fff;font-weight:700;text-decoration:none;font-size:16px}</style><style>/* ATHEER LABS identity: navy/gold/muted turquoise; WCAG AA text; keyboard focus; safe areas */
+:focus-visible{outline:3px solid #17605E!important;outline-offset:2px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+main{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+[data-incomplete],[data-coming-soon]{display:none!important}
+@media(prefers-color-scheme:dark){body{background:#0A1A2A!important;color:#EEF4F8!important}}
+</style></head>
 <body class="sql">
 <header>
   <img src="atheer-logo.svg" alt="شعار ATHEER LABS — معامل أثير" width="92" height="92" style="width:92px;height:92px;object-fit:contain;background:#ffffff;padding:3px;border:3px solid #a98a56;border-radius:14px;box-shadow:none">
@@ -283,6 +290,8 @@ if (typeof document !== "undefined") {
         hintBtn.className = "hintb"; hintBtn.textContent = "💡 تلميح";
         var msg = document.createElement("div");
         msg.className = "msg";
+        msg.setAttribute("role", "status");
+        msg.setAttribute("aria-live", "polite");
         hintBtn.onclick = function(){
           msg.className = "msg hint";
           msg.textContent = "تلميح: " + ex.hint;
@@ -296,7 +305,7 @@ if (typeof document !== "undefined") {
           progress = markDone(storage, ex.id);
           if (window.atheerSyncProgress) { try { window.atheerSyncProgress("SQL", ex.title, 100); } catch(e){} }
           msg.className = "msg ok";
-          msg.textContent = note || "أحسنت! إجابة صحيحة ⭐ تقدّمك محفوظ.";
+          msg.textContent = note || "✓ أحسنت! إجابة صحيحة ⭐ تقدّمك محفوظ.";
           card.className = "card done";
           badge.textContent = "⭐";
           var st2 = trackStats(progress, track);
@@ -309,7 +318,7 @@ if (typeof document !== "undefined") {
           var code = ta.value;
           if(!code.trim()){
             msg.className = "msg part";
-            msg.textContent = "اكتب إجابتك أولًا.";
+            msg.textContent = "✗ لا توجد إجابة بعد. السبب: مربع الحل فارغ. الخطوة: اكتب استعلامك ثم اضغط «تحقق».";
             return;
           }
           checkBtn.disabled = true;
@@ -321,21 +330,21 @@ if (typeof document !== "undefined") {
             else if(v.reason === "guard"){
               logFail();
               msg.className = "msg part";
-              msg.textContent = "مطلوب استعلام SELECT واحد فقط، دون أي أوامر إضافية.";
+              msg.textContent = "✗ إجابة غير مقبولة بهذه الصيغة. السبب: المطلوب استعلام SELECT واحد فقط دون أوامر إضافية. الخطوات: احذف أي أمر زائد ثم تحقق مجددًا.";
             } else if(v.reason === "exec"){
               logFail();
               msg.className = "msg part";
-              msg.textContent = "استعلامك فيه خطأ يمنع تنفيذه. راجع الصياغة (أسماء الجداول والأعمدة والفواصل) ثم حاول مجددًا." + (v.error ? " تفاصيل المحرك: " + v.error : "");
+              msg.textContent = "✗ استعلامك فيه خطأ يمنع تنفيذه. السبب المحتمل: الصياغة أو أسماء الجداول والأعمدة أو الفواصل. الخطوات: راجع الأسماء، وجرّب جزءًا أصغر، ثم حاول مجددًا." + (v.error ? " تفاصيل المحرك: " + v.error : "");
             } else if(v.reason === "diff"){
               logFail();
               msg.className = "msg part";
-              msg.textContent = "قريب! استعلامك يعمل لكن نتيجته تختلف عن المطلوب (نتيجتك: " + v.got + " صف، والمطلوب: " + v.want + " صف). راجع الشرط والقيم الرقمية حرفيًا.";
+              msg.textContent = "✗ قريب، لكن الإجابة غير صحيحة بعد. السبب: النتيجة تختلف عن المطلوب (نتيجتك: " + v.got + " صف، والمطلوب: " + v.want + " صف). الخطوات: راجع الأعمدة والشرط والقيم الرقمية حرفيًا، وافتح التلميح إن احتجت، ثم تحقق مجددًا.";
             }
           }catch(err){
             /* Engine unreachable: execution-only grading — no star is awarded
                without actually running the query. Ask the student to retry. */
             msg.className = "msg part";
-            msg.textContent = "تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب أي نجمة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
+            msg.textContent = "⚠ تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب أي نجمة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
           } finally {
             checkBtn.disabled = false;
           }

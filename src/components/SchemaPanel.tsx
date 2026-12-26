@@ -35,7 +35,7 @@ export function SchemaPanel({ schema, onInsert }: Props) {
         return (
           <div key={key} className="rel">
             <div className="rel-head">
-              <button className="rel-toggle" onClick={() => setOpen({ ...open, [key]: !isOpen })}>
+              <button type="button" className="rel-toggle" aria-expanded={isOpen} aria-label={`${isOpen ? 'طي' : 'فتح'} جدول ${rel.name}`} onClick={() => setOpen({ ...open, [key]: !isOpen })}>
                 <span className={isOpen ? 'caret open' : 'caret'}>▸</span>
                 <span className="rel-name">{rel.name}</span>
                 {rel.kind !== 'table' && <span className="badge">{rel.kind}</span>}

@@ -26,9 +26,9 @@ export function HistoryPanel({ entries, onLoad, onRerun, onClear }: Props) {
         {entries.map((h) => (
           <li key={h.id} className={h.ok ? 'hist' : 'hist failed'}>
             <div className="hist-head">
-              <span className={h.ok ? 'dot ok' : 'dot bad'} />
+              <span className={h.ok ? 'dot ok' : 'dot bad'} aria-hidden="true">{h.ok ? '✓' : '✗'}</span>
               <span className="muted sm">
-                {when(h.ranAt)} · {h.ok ? `${h.rowCount} صف` : 'خطأ'} · {h.ms} ms
+                {when(h.ranAt)} · {h.ok ? `نجح: ${h.rowCount} صف` : 'فشل: خطأ'} · {h.ms} ms
               </span>
               <span className="spacer" />
               <button className="btn ghost sm" onClick={() => onRerun(h.sql)}>

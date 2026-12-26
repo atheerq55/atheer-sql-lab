@@ -45,9 +45,12 @@ type Props = {
   onNudge: (delta: number) => void
   onReset: () => void
   label: string
+  value?: number
+  min?: number
+  max?: number
 }
 
-export function Splitter({ orientation, onMove, onNudge, onReset, label }: Props) {
+export function Splitter({ orientation, onMove, onNudge, onReset, label, value, min, max }: Props) {
   const [dragging, setDragging] = useState(false)
 
   useEffect(() => {
@@ -88,6 +91,9 @@ export function Splitter({ orientation, onMove, onNudge, onReset, label }: Props
       role="separator"
       aria-label={label}
       aria-orientation={orientation === 'col' ? 'vertical' : 'horizontal'}
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max}
       tabIndex={0}
       title={`${label} — drag to resize, double-click to reset`}
       onPointerDown={(e) => {

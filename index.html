@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl" data-lab-id="sql" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#102A43" />
     <title>معمل أثير SQL — ATHEER SQL LAB</title>
     <meta
       name="description"
@@ -19,7 +20,7 @@
   <body>
     <!-- Open-access banner lives in the source; the deploy step only injects
          its own banner when this text is absent, so no editorial note returns. -->
-    <div dir="rtl" style="text-align:center;padding:8px 12px;font:600 14px/1.7 system-ui;background:#731d3c;color:#ffffff">معمل متاح لجميع الطلاب</div>
+    <div dir="rtl" style="text-align:center;padding:8px 12px;font:600 14px/1.7 system-ui;background:#102A43;color:#ffffff;border-bottom:3px solid #B9975B">معمل متاح لجميع الطلاب</div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
@@ -36,8 +37,8 @@
         if (ready() || Date.now() - last < 60000 || document.getElementById('atheer-sql-watchdog')) return;
         var d = document.createElement('div');
         d.id = 'atheer-sql-watchdog'; d.setAttribute('dir', 'rtl');
-        d.style.cssText = 'position:fixed;inset:0;z-index:999800;background:#2A0810;color:#FFF7F8;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;font:600 17px/1.9 system-ui;text-align:center';
-        d.innerHTML = '<div style="max-width:430px"><h2 style="margin:0 0 10px;font-size:22px">طال تحميل معمل SQL</h2><p>قد تكون نسخة قديمة محفوظة في متصفحك. جرّب إعادة التحميل، أو إعادة التعيين لحذف النسخة المحفوظة وتحميل أحدث إصدار.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button id="awd-reload" style="min-height:52px;padding:12px 22px;border-radius:14px;border:0;background:#C04A63;color:#fff;font:inherit;cursor:pointer">إعادة التحميل</button><button id="awd-reset" style="min-height:52px;padding:12px 22px;border-radius:14px;border:2px solid #C04A63;background:transparent;color:#FFF7F8;font:inherit;cursor:pointer">إعادة تعيين المعمل</button></div></div>';
+        d.style.cssText = 'position:fixed;inset:0;z-index:999800;background:#0A1A2A;color:#EEF4F8;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));overflow-y:auto;font:600 17px/1.9 system-ui;text-align:center';
+        d.innerHTML = '<div style="max-width:430px"><h2 style="margin:0 0 10px;font-size:22px">طال تحميل معمل SQL</h2><p>قد تكون نسخة قديمة محفوظة في متصفحك. جرّب إعادة التحميل، أو إعادة التعيين لحذف النسخة المحفوظة وتحميل أحدث إصدار.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button id="awd-reload" style="min-height:52px;padding:12px 22px;border-radius:14px;border:0;background:#1F6F6F;color:#fff;border:2px solid #B9975B;font:inherit;cursor:pointer">إعادة التحميل</button><button id="awd-reset" style="min-height:52px;padding:12px 22px;border-radius:14px;border:2px solid #B9975B;background:transparent;color:#EEF4F8;font:inherit;cursor:pointer">إعادة تعيين المعمل</button></div></div>';
         document.body.appendChild(d);
         document.getElementById('awd-reload').addEventListener('click', function () { location.reload(); });
         document.getElementById('awd-reset').addEventListener('click', function () {

@@ -22,7 +22,7 @@ const baseTheme = EditorView.theme({
     padding: '12px 0',
   },
   '.cm-content': { paddingInline: '4px' },
-  '&.cm-focused': { outline: 'none' },
+  '&.cm-focused': { outline: '3px solid #17605E', outlineOffset: '-3px' },
 })
 
 export function SqlEditor({ value, onChange, onRun, onFormat, schema, dark }: Props) {
@@ -37,6 +37,9 @@ export function SqlEditor({ value, onChange, onRun, onFormat, schema, dark }: Pr
       baseTheme,
       sql({ dialect: PostgreSQL, schema: tables, upperCaseKeywords: true }),
       EditorView.lineWrapping,
+      EditorView.contentAttributes.of({
+        'aria-label': 'محرر أوامر SQL — Ctrl أو Command مع Enter للتنفيذ',
+      }),
       // Highest precedence so Mod-Enter beats CodeMirror's default bindings.
       Prec.highest(
         keymap.of([

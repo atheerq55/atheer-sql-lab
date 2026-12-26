@@ -30,6 +30,7 @@ export function ResultView({ results, error, ms, running }: Props) {
   if (error) {
     return (
       <div className="pane-body">
+        <p dir="rtl" role="alert"><strong>✗ فشل التنفيذ.</strong> شرح الخطأ بالعربية أسفل هذه الرسالة.</p>
         <pre className="error">{error}</pre>
       </div>
     )
@@ -50,10 +51,29 @@ export function ResultView({ results, error, ms, running }: Props) {
     <div className="pane-body result">
       <div className="result-bar">
         {results.length > 1 && (
-          <div className="tabs">
+          <div
+            className="tabs"
+            role="tablist"
+            aria-label="مجموعات النتائج"
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+              e.preventDefault()
+              const delta = e.key === 'ArrowLeft' ? 1 : -1
+              const next = (idx + delta + results.length) % results.length
+              setActive(next)
+              requestAnimationFrame(() =>
+                document.getElementById(`result-tab-${next}`)?.focus(),
+              )
+            }}
+          >
             {results.map((_, i) => (
               <button
+                type="button"
                 key={i}
+                id={`result-tab-${i}`}
+                role="tab"
+                aria-selected={i === idx}
+                tabIndex={i === idx ? 0 : -1}
                 className={i === idx ? 'tab active' : 'tab'}
                 onClick={() => setActive(i)}
               >
@@ -62,7 +82,7 @@ export function ResultView({ results, error, ms, running }: Props) {
             ))}
           </div>
         )}
-        <span className="muted">
+        <span className="muted" role="status" aria-live="polite">
           {fields.length
             ? `${rows.length} صف`
             : `${res.affectedRows ?? 0} صف تأثر`}
@@ -79,7 +99,7 @@ export function ResultView({ results, error, ms, running }: Props) {
       </div>
 
       {fields.length === 0 ? (
-        <div className="muted pad" dir="rtl">تم التنفيذ بنجاح — تأثر {res.affectedRows ?? 0} صف.</div>
+        <div className="muted pad" dir="rtl">✓ تم التنفيذ بنجاح — تأثر {res.affectedRows ?? 0} صف.</div>
       ) : (
         <div className="grid-scroll">
           <table className="grid">
