@@ -15,6 +15,41 @@ const DRAFT_KEY = 'pgs.draft'
 const THEME_KEY = 'pgs.theme'
 const STARTER = ''
 
+// One automatic asset-cache recovery per browser session: if PostgreSQL
+// still cannot boot after client.ts already retried in memory mode, the
+// likeliest remaining cause is a stale service-worker asset cache from the
+// many same-day deploys. Clear ONLY this lab's asset caches (atheer-sql-*)
+// and its service-worker registration, then reload once. OPFS/IndexedDB
+// databases and localStorage are never touched. The sessionStorage guard
+// prevents a reload loop; it is cleared on the next successful boot.
+const BOOT_RECOVERY_KEY = 'atheer-sql-boot-recovery-v1'
+async function clearAssetCachesAndReload(): Promise<void> {
+  const jobs: Promise<unknown>[] = []
+  try {
+    const here = window.location.pathname.replace(/[^/]*$/, '')
+    if ('serviceWorker' in navigator) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then((rs) =>
+        Promise.all(rs.filter((r) => {
+          try { const p = new URL(r.scope).pathname; return p === here || p.includes('atheer-sql') } catch { return false }
+        }).map((r) => r.unregister()))))
+    }
+    if (window.caches) {
+      jobs.push(caches.keys().then((ns) =>
+        Promise.all(ns.filter((n) => n.startsWith('atheer-sql-')).map((n) => caches.delete(n)))))
+    }
+  } catch { /* fall through to reload */ }
+  try { await Promise.all(jobs) } catch { /* reload anyway */ }
+  window.location.reload()
+}
+function claimAutoBootRecovery(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get('engine') === 'memory') return false
+    if (sessionStorage.getItem(BOOT_RECOVERY_KEY)) return false
+    sessionStorage.setItem(BOOT_RECOVERY_KEY, '1')
+    return true
+  } catch { return false }
+}
+
 function describeError(e: unknown): string {
   const err = e as { message?: string; hint?: string; detail?: string; position?: string }
   const parts = [err?.message ?? String(e)]
@@ -159,6 +194,7 @@ export default function App() {
   const [expanded, setExpanded] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
+  const [bootRecovering, setBootRecovering] = useState(false)
   const [boot, setBoot] = useState<BootProgress | null>(null)
   const [showHelp, setShowHelp] = useState(false)
   const [showTools, setShowTools] = useState(false)
@@ -180,7 +216,10 @@ export default function App() {
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return
     const ch = new BroadcastChannel(BOOT_CHANNEL)
-    ch.onmessage = (e) => setBoot(e.data as BootProgress)
+    ch.onmessage = (e) => {
+      ;(window as unknown as { __ATHEER_SQL_LAST_BOOT?: number }).__ATHEER_SQL_LAST_BOOT = Date.now()
+      setBoot(e.data as BootProgress)
+    }
     return () => ch.close()
   }, [])
 
@@ -207,14 +246,23 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    ;(window as unknown as { __ATHEER_SQL_LAST_BOOT?: number }).__ATHEER_SQL_LAST_BOOT = Date.now()
     getDb()
       .then(() => {
         ;(window as unknown as { __ATHEER_SQL_READY?: boolean }).__ATHEER_SQL_READY = true
+        try { sessionStorage.removeItem(BOOT_RECOVERY_KEY) } catch { /* ignore */ }
         setReady(true)
         setBootError(null)
         refreshSchema()
       })
-      .catch((e) => setBootError(describeError(e)))
+      .catch((e) => {
+        if (claimAutoBootRecovery()) {
+          setBootRecovering(true)
+          void clearAssetCachesAndReload()
+          return
+        }
+        setBootError(describeError(e))
+      })
   }, [refreshSchema])
 
   useEffect(() => {
@@ -662,7 +710,7 @@ export default function App() {
         </div>
       </header>
 
-      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت: احفظ نسخة المشروع قبل إغلاق الصفحة. الجداول القديمة لم تُحذف.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
+      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت (ذاكرة): يعمل المعمل الآن دون التخزين المحفوظ. بياناتك وجداولك المحفوظة لم تُحذف، لكن جداول هذا الوضع تختفي عند إغلاق الصفحة — احفظ نسخة المشروع قبل الإغلاق.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
       <main
         className="layout"
         ref={layoutRef}
@@ -744,17 +792,28 @@ export default function App() {
         </aside>
       </main>
 
+      {bootRecovering && (
+        <div className="boot-error" role="status" dir="rtl">
+          <div className="boot-card">
+            <h2>جارٍ التعافي تلقائيًا…</h2>
+            <p>تعذّر تشغيل PostgreSQL، فسنمسح نسخة ملفات المعمل القديمة المحفوظة في المتصفح فقط ونعيد التحميل مرة واحدة. بياناتك وجداولك المحفوظة لم تُحذف ولن تُمس.</p>
+          </div>
+        </div>
+      )}
       {bootError && (
-        <div className="boot-error" role="alert">
+        <div className="boot-error" role="alert" dir="rtl">
           <div className="boot-card">
             <h2>تعذر تشغيل PostgreSQL</h2>
-            <pre>{bootError}</pre>
+            <pre dir="ltr">{bootError}</pre>
             <p className="muted">
-              قد تكون المشكلة في توافق المتصفح أو التخزين أو الاتصال. لم تُحذف بياناتك. جرب إعادة التحميل أو متصفحاً آخر. يمكنك إغلاق الرسالة وحفظ الكود.
+              حاول المعمل تلقائيًا بوضع الذاكرة المؤقت ثم بمسح نسخة الملفات القديمة وإعادة التحميل، ولم ينجح بعد. قد تكون المشكلة في توافق المتصفح أو التخزين أو الاتصال. لم تُحذف بياناتك. جرّب إعادة التحميل أو متصفحًا آخر، أو أغلق الرسالة واحفظ الكود.
             </p>
             <div className="boot-actions">
               <button className="btn" onClick={() => location.reload()}>
                 إعادة المحاولة
+              </button>
+              <button className="btn" onClick={() => { try { sessionStorage.setItem(BOOT_RECOVERY_KEY, '1') } catch { /* ignore */ } void clearAssetCachesAndReload() }}>
+                مسح نسخة الملفات القديمة وإعادة التحميل
               </button>
               <button className="btn" onClick={() => setBootError(null)}>إغلاق وحفظ الكود</button>
             </div>

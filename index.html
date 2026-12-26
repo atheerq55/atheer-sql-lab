@@ -17,17 +17,20 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- atheer-visitor-fix: boot watchdog. If the app has not signalled ready
-         within 60s and no boot-error card is shown, offer reload / full reset
-         (unregister service workers + delete caches) instead of endless loading. -->
+    <!-- Boot watchdog: only when boot has made NO progress for 60s (the app
+         stamps __ATHEER_SQL_LAST_BOOT on every progress report), so a slow
+         phone still downloading the engine is never covered by this card.
+         Offers reload / asset-cache reset (never deletes databases). -->
     <script>
     (function () {
+      var started = Date.now();
       function ready() { return window.__ATHEER_SQL_READY === true || !!document.querySelector('.boot-error'); }
       function show() {
-        if (ready() || document.getElementById('atheer-sql-watchdog')) return;
+        var last = window.__ATHEER_SQL_LAST_BOOT || started;
+        if (ready() || Date.now() - last < 60000 || document.getElementById('atheer-sql-watchdog')) return;
         var d = document.createElement('div');
         d.id = 'atheer-sql-watchdog'; d.setAttribute('dir', 'rtl');
-        d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#2A0810;color:#FFF7F8;display:flex;align-items:center;justify-content:center;padding:20px;font:600 17px/1.9 system-ui;text-align:center';
+        d.style.cssText = 'position:fixed;inset:0;z-index:999800;background:#2A0810;color:#FFF7F8;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;font:600 17px/1.9 system-ui;text-align:center';
         d.innerHTML = '<div style="max-width:430px"><h2 style="margin:0 0 10px;font-size:22px">طال تحميل معمل SQL</h2><p>قد تكون نسخة قديمة محفوظة في متصفحك. جرّب إعادة التحميل، أو إعادة التعيين لحذف النسخة المحفوظة وتحميل أحدث إصدار.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button id="awd-reload" style="min-height:52px;padding:12px 22px;border-radius:14px;border:0;background:#C04A63;color:#fff;font:inherit;cursor:pointer">إعادة التحميل</button><button id="awd-reset" style="min-height:52px;padding:12px 22px;border-radius:14px;border:2px solid #C04A63;background:transparent;color:#FFF7F8;font:inherit;cursor:pointer">إعادة تعيين المعمل</button></div></div>';
         document.body.appendChild(d);
         document.getElementById('awd-reload').addEventListener('click', function () { location.reload(); });
@@ -42,9 +45,19 @@
           Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
         });
       }
-      setTimeout(show, 60000);
-      setInterval(function () { if (ready()) { var d = document.getElementById('atheer-sql-watchdog'); if (d) d.remove(); } }, 3000);
+      setInterval(function () {
+        if (ready()) { var d = document.getElementById('atheer-sql-watchdog'); if (d) d.remove(); }
+        else show();
+      }, 5000);
     })();
+    </script>
+    <script>
+    // Ask the browser to check for a newer service worker on every visit, so
+    // a stale asset cache from earlier deploys is replaced promptly instead
+    // of lingering. Registration itself is idempotent (same scope).
+    if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(function (r) { return r.update(); }).catch(function () {});
+    }
     </script>
     <script src="./atheer-sync.js" data-lab="SQL"></script>
   </body>

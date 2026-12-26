@@ -65,6 +65,10 @@ const EMBED_MEMORY = (() => {
   try { return new URLSearchParams(window.location.search).get('engine') === 'memory' } catch { return false }
 })()
 let forceMemory = EMBED_MEMORY
+// Set for the one automatic memory-mode retry after a failed boot:
+// engine assets are then fetched bypassing the HTTP cache, so a stale
+// or half-downloaded wasm/data pair cannot fail the retry the same way.
+let freshAssetsOnMemory = false
 let rebootingForCancel = false
 
 const ENGINE_LOCK = 'atheer-sql-lab-engine-v1'
@@ -121,19 +125,23 @@ function deadline<T>(promise: Promise<T>, ms = 12000): Promise<T> {
 async function openWorker(dataDir: string, file?: File): Promise<{ db: PGliteWorker; worker: Worker }> {
   const w = spawn()
   try {
+    // 60s, not 12s: on a slow phone/network the ~5MB engine download plus
+    // WASM compile legitimately takes longer, and the old short deadline
+    // killed healthy boots (the boot-error card Atheer saw on her device).
     const db = await deadline((async () => {
       const instance = await PGliteWorker.create(w, { dataDir, ...(file ? { loadDataDir: file } : {}) })
       await instance.waitReady
       return instance
-    })())
+    })(), 60000)
     return { db, worker: w }
   } catch (e) { w.terminate(); throw e }
 }
 async function createMemory(file?: File): Promise<PGlite> {
+  const init: RequestInit | undefined = freshAssetsOnMemory ? { cache: 'reload' } : undefined
   const [pgliteWasmModule, fsBundle] = await deadline(Promise.all([
-    fetch(wasmUrl).then(async r => { if (!r.ok) throw new Error('WASM download failed'); return WebAssembly.compile(await r.arrayBuffer()) }),
-    fetch(dataUrl).then(r => { if (!r.ok) throw new Error('Data download failed'); return r.blob() }),
-  ]))
+    fetch(wasmUrl, init).then(async r => { if (!r.ok) throw new Error('WASM download failed'); return WebAssembly.compile(await r.arrayBuffer()) }),
+    fetch(dataUrl, init).then(r => { if (!r.ok) throw new Error('Data download failed'); return r.blob() }),
+  ]), 60000)
   return new PGlite({ dataDir: 'memory://', pgliteWasmModule, fsBundle, ...(file ? { loadDataDir: file } : {}) })
 }
 async function openPersistent(): Promise<{ db: Db; mode: string; worker: Worker }> {
@@ -149,7 +157,7 @@ async function openPersistent(): Promise<{ db: Db; mode: string; worker: Worker 
 async function openMemory(): Promise<Db> {
   reportBoot({ phase: 'starting' })
   const db = await createMemory()
-  try { await deadline(db.waitReady); return db } catch (e) { void db.close().catch(() => {}); throw e }
+  try { await deadline(db.waitReady, 60000); return db } catch (e) { void db.close().catch(() => {}); throw e }
 }
 async function openDb(): Promise<Db> {
   // Embedded verification instances and tabs that lost the engine lock get
@@ -176,9 +184,10 @@ async function openDb(): Promise<Db> {
   const winner = await deadline(new Promise<{ db: Db; mode: string; worker: Worker | null }>((resolve, reject) => {
     let settled = false
     let failures = 0
+    let memoryStarted = false
     const win = (v: { db: Db; mode: string; worker: Worker | null }) => { if (!settled) { settled = true; resolve(v) } }
     const fail = (e: unknown) => { if (!settled && ++failures >= 2) { settled = true; reject(e instanceof Error ? e : new Error('تعذّر تشغيل محرك SQL')) } }
-    const memory = () => openMemory().then(db => {
+    const memory = () => { if (memoryStarted) return; memoryStarted = true; openMemory().then(db => {
       if (settled) { void db.close().catch(() => {}); return }
       win({ db, mode: 'Memory', worker: null })
       persistent.then(async ({ db: late, worker: lateWorker }) => {
@@ -186,10 +195,14 @@ async function openDb(): Promise<Db> {
         if (activeWorker === lateWorker) activeWorker = null
         lateWorker.terminate()
       }, () => {})
-    }, fail)
+    }, fail) }
     persistent.then(v => win({ ...v }), () => { if (!settled) memory() })
-    setTimeout(() => { if (!settled) memory() }, 3000)
-  }), 40000)
+    // 15s head start for persistent storage (was 3s): racing a second engine
+    // almost immediately doubled the 5MB download + WASM compile on slow
+    // phones and starved both engines past their deadlines. Persistent
+    // failure still starts memory at once via the handler above.
+    setTimeout(() => { if (!settled) memory() }, 15000)
+  }), 80000)
   storageMode = winner.mode
   activeWorker = winner.worker
   if (winner.mode === 'Memory') {
@@ -290,24 +303,9 @@ async function ensureCurriculumTables(db: Db): Promise<void> {
   } catch { /* exercises degrade, lab still runs; retried next boot */ }
 }
 
-export function getDb(): Promise<Db> {
-  if (!dbPromise) {
-    dbPromise = (async () => {
-      let db: Db
-      try {
-        db = await deadline(openDb(), 45000)
-      } catch (e) {
-        if (!isLeaderError(e)) throw e
-        // Leadership was contested during boot (e.g. a stale tab on an
-        // older build still holds the data directory). Do not fight it:
-        // reboot once on a private memory engine so the lab still runs.
-        // (No teardownEngine() here: it would await this very promise.)
-        activeWorker?.terminate()
-        activeWorker = null
-        forceMemory = true
-        releaseEngineLock()
-        db = await deadline(openDb(), 45000)
-      }
+async function bootOnce(): Promise<Db> {
+  const db = await deadline(openDb(), 100000)
+  {
       if (storageMode === 'Memory' || !safeStorage.getItem(SEEDED_KEY)) {
         const { rows } = await db.query<{ n: number }>(
           `SELECT count(*)::int AS n FROM pg_class c
@@ -323,6 +321,31 @@ export function getDb(): Promise<Db> {
       await ensureCurriculumTables(db)
       reportBoot({ phase: 'ready' })
       return db
+  }
+}
+
+export function getDb(): Promise<Db> {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      try {
+        return await bootOnce()
+      } catch {
+        // Automatic safe recovery, once: whatever stopped the first boot
+        // (contested leadership from a stale tab, locked/corrupt OPFS or
+        // IndexedDB, a stale or half-downloaded engine asset, a slow
+        // device), reboot on a private memory engine with freshly fetched
+        // assets so the lab still runs. Persistent data on disk is never
+        // deleted or touched; the UI shows the temporary-mode notice
+        // («الجداول القديمة لم تُحذف»). If even this fails, App.tsx clears
+        // only the asset caches and reloads once (sessionStorage guard).
+        // (No teardownEngine() here: it would await this very promise.)
+        activeWorker?.terminate()
+        activeWorker = null
+        forceMemory = true
+        freshAssetsOnMemory = true
+        releaseEngineLock()
+        return bootOnce()
+      }
     })()
     // A failed boot must not stay cached, or retrying is impossible.
     dbPromise.catch(() => {
@@ -503,7 +526,7 @@ export async function restoreProject(file: File): Promise<void> {
     activeWorker = r.worker
   } else {
     restored = await createMemory(file)
-    await deadline(restored.waitReady)
+    await deadline(restored.waitReady, 60000)
     activeWorker = null
   }
   // The restored project lives in memory; the persistent engine (if any)
