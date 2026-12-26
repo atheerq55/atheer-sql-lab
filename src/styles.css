@@ -630,3 +630,13 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 .sql-error-help ol { margin: 4px 0 2px; padding-inline-start: 22px; }
 :root[data-theme='dark'] .sql-error-help { background: #39242f; color: #fff3f6; border-color: #f1a6c0; }
 :root[data-theme='dark'] .sql-error-help h3 { color: #f1a6c0; }
+
+/* atheer-visitor-fix: iPhone/small-screen nav + boot bar (no overlap, no squeeze) */
+@media (max-width: 640px) {
+  .lab-nav { gap: 6px; padding: 8px; }
+  .lab-nav-btn { flex: 1 1 44%; min-height: 52px; font-size: 17px; padding: 10px 8px; }
+  .lab-tools-toggle { flex: 1 1 100%; min-width: 0; }
+  .lab-tools-menu { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+  .boot-bar { position: sticky; top: 0; z-index: 6; }
+  .brand-image { max-width: 150px; height: auto; }
+}

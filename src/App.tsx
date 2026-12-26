@@ -174,6 +174,7 @@ export default function App() {
   useEffect(() => {
     getDb()
       .then(() => {
+        ;(window as unknown as { __ATHEER_SQL_READY?: boolean }).__ATHEER_SQL_READY = true
         setReady(true)
         setBootError(null)
         refreshSchema()
