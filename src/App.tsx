@@ -105,7 +105,7 @@ const SQL_ERROR_EXPLANATIONS: Array<SqlErrorExplanation & { patterns: RegExp[] }
     title: 'خطأ التجميع GROUP BY / HAVING',
     patterns: [/must appear in the GROUP BY clause/i, /aggregate functions are not allowed in WHERE/i, /column .* must appear in/i],
     meaning: 'خلطت بين الأعمدة العادية ودوال التجميع مثل COUNT وAVG، أو وضعت شرط تجميع في WHERE بدل HAVING.',
-    cause: 'كل عمود في SELECT ليس داخل دالة تجميع يجب أن يظهر في GROUP BY، وWHERE تُنفذ قبل التجميع فلا تقبل دواله.',
+    cause: 'كل عمود في SELECT ليس داخل دالة تجميع يجب أن يظهر في GROUP BY (إلا ما يعتمد وظيفيًا على مفتاح أساسي مجمّع به)، وWHERE تُنفذ قبل التجميع فلا تقبل دواله.',
     fix: [
       'أضف كل عمود عادي في SELECT إلى GROUP BY.',
       'انقل شروط دوال التجميع من WHERE إلى HAVING بعد GROUP BY.',
