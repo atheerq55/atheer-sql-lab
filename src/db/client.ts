@@ -15,6 +15,10 @@ const DATA_DIR = 'pg-sandbox'
 // v2: starter seed data added in 0.9.0; existing empty databases (seeded with
 // the previous placeholder) are re-checked and seeded, non-empty ones untouched.
 const SEEDED_KEY = 'pgs.seeded.v2'
+// Set once the starter students/classes tables have been guaranteed (or the
+// user deliberately emptied the database). After that, deleting those tables
+// is respected across reloads instead of being undone on every boot.
+const CURRICULUM_KEY = 'pgs.curriculum-tables.v1'
 
 export type Column = {
   name: string
@@ -262,12 +266,26 @@ SELECT * FROM (VALUES
   (9, 'عمر الزهراني', 83, 'الثاني الثانوي', 2),
   (10, 'ليان الشمري', 100, 'الثالث الثانوي', 3)) AS v(id, name, grade, class, class_id)
 WHERE NOT EXISTS (SELECT 1 FROM students);
+SELECT setval(pg_get_serial_sequence('classes', 'id'),
+              COALESCE((SELECT max(id) FROM classes), 1),
+              (SELECT max(id) FROM classes) IS NOT NULL);
+SELECT setval(pg_get_serial_sequence('students', 'id'),
+              COALESCE((SELECT max(id) FROM students), 1),
+              (SELECT max(id) FROM students) IS NOT NULL);
 `
 async function ensureCurriculumTables(db: Db): Promise<void> {
   // Leveled exercises and instant feedback query students/classes. Databases
   // created before those tables existed in the seed never re-run the seed,
-  // so guarantee the tables (and their fixed rows) on every boot. Idempotent.
-  try { await db.exec(CURRICULUM_SQL) } catch { /* exercises degrade, lab still runs */ }
+  // so guarantee the tables (and their fixed rows) once, then record that
+  // with CURRICULUM_KEY: a later deliberate DROP TABLE or an emptied
+  // "new project" database must stay deleted/empty across reloads. The
+  // reset button (seed.sql) is how the starter tables come back. Memory
+  // engines are seeded fresh from seed.sql, which already has the tables.
+  if (storageMode !== 'Memory' && safeStorage.getItem(CURRICULUM_KEY)) return
+  try {
+    await db.exec(CURRICULUM_SQL)
+    safeStorage.setItem(CURRICULUM_KEY, '1')
+  } catch { /* exercises degrade, lab still runs; retried next boot */ }
 }
 
 export function getDb(): Promise<Db> {
@@ -344,8 +362,10 @@ export async function clearDb(): Promise<void> {
     await db.exec(`DROP SCHEMA IF EXISTS "${nspname}" CASCADE`)
   }
   await db.exec(`CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO public;`)
-  // Keep the flag set so an empty database survives a reload instead of reseeding.
+  // Keep the flags set so an empty database survives a reload instead of
+  // reseeding or regaining the starter students/classes tables.
   safeStorage.setItem(SEEDED_KEY, '1')
+  safeStorage.setItem(CURRICULUM_KEY, '1')
   })
 }
 
