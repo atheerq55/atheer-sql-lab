@@ -3,19 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التمارين المتدرجة — معامل أثير</title>
+<title>التمارين المتدرجة — معمل أثير SQL</title>
 <style>
-  :root{--main:#4c2a85;--main2:#6d3fc0;--bg:#FBF1F3;--soft:#ede4f7;--border:#ddd0f2;--text:#2a1e3f;--muted:#7A4A56;--gold:#b8862b;--ok:#177245;--okbg:#e6f4ec;--warn:#9a6a00;--warnbg:#fdf3d7}
-  body.sql{--main:#6d1220;--main2:#8a1c2e;--bg:#faf1f2;--soft:#f6e3e6;--border:#e8ccd1;--text:#38121a;--muted:#8a5a63}
+  :root{--main:#6d1220;--main2:#8a1c2e;--bg:#faf1f2;--soft:#f6e3e6;--border:#e8ccd1;--text:#38121a;--muted:#8a5a63;--gold:#b8862b;--ok:#177245;--okbg:#e6f4ec;--warn:#9a6a00;--warnbg:#fdf3d7}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .3s}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
   header{background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;padding:22px 16px;text-align:center}
   header h1{margin:0 0 6px;font-size:26px}
   header p{margin:0;opacity:.92;font-size:15px}
   main{max-width:860px;margin:0 auto;padding:16px 14px 48px}
-  .tracks{display:flex;gap:10px;margin:6px 0 14px}
-  .tracks button{flex:1;padding:14px;font-size:18px;font-weight:700;border:2px solid var(--border);border-radius:14px;background:#fff;color:var(--text);cursor:pointer}
-  .tracks button.active{background:var(--main);border-color:var(--main);color:#fff}
   .progress{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px}
   .progress .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .stars{font-size:20px;color:var(--gold);letter-spacing:2px;word-break:break-all}
@@ -32,6 +28,7 @@
   .actions{display:flex;gap:10px;margin-top:10px}
   .actions button{flex:1;padding:12px;font-size:16px;font-weight:700;border-radius:12px;cursor:pointer;border:2px solid var(--main)}
   .check{background:var(--main);color:#fff}
+  .check[disabled]{opacity:.6;cursor:wait}
   .hintb{background:#fff;color:var(--main)}
   .msg{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;line-height:1.8;font-size:15px}
   .msg.ok{display:block;background:var(--okbg);color:var(--ok)}
@@ -42,18 +39,16 @@
 <style>.backlink{display:inline-block;margin:14px 16px 0;padding:10px 18px;border:2px solid #6D1220;border-radius:12px;color:#6D1220;background:#fff;font-weight:700;text-decoration:none;font-size:16px}</style></head>
 <body class="sql">
 <header>
-  <h1>التمارين المتدرجة ⭐</h1>
-  <p>معامل أثير ATHEER LABS — تدرّب مستوى بعد مستوى، وتقدّمك محفوظ في متصفحك</p>
+  <h1>التمارين المتدرجة ⭐ — SQL</h1>
+  <p>معمل أثير SQL · ATHEER LABS — تدرّب مستوى بعد مستوى، والتحقق بتنفيذ استعلامك فعليًا ومقارنة نتيجته بالنتيجة الصحيحة</p>
 </header>
 <a class="backlink" href="./">→ الرجوع إلى معمل SQL</a>
+<a class="backlink" href="curriculum.html">📚 المنهج الشامل — درس لكل تمرين</a>
+<a class="backlink" href="feedback.html">✓ التصحيح الفوري</a>
 <main>
-  <div class="tracks">
-    <button id="tab-python">🐍 Python</button>
-    <button id="tab-sql" class="active">🗄️ SQL</button>
-  </div>
   <section class="progress">
     <div class="row">
-      <strong id="progress-text">تقدّمك: 0 من 12</strong>
+      <strong id="progress-text">تقدّمك في SQL: 0 من 12</strong>
       <span class="stars" id="stars"></span>
       <button class="reset" id="reset">↺ إعادة التقدم</button>
     </div>
@@ -61,52 +56,116 @@
   </section>
   <div id="levels"></div>
 </main>
-<footer>التحقق يفحص عناصر الكود المطلوبة، وتقدّمك يُحفظ على هذا الجهاز فقط.<br>ATHEER LABS · Developed by Atheer Mohammed Qassim<br>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS</footer>
+<footer>التحقق يُنفّذ استعلامك على قاعدة البيانات الحقيقية ويقارن النتائج صفًّا بصف، وتقدّمك يُحفظ على هذا الجهاز فقط.<br>ATHEER LABS · إعداد: أثير محمد عبدالله قاسم<br>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS</footer>
 
 <script>
 // ===== LOGIC START (pure, testable in Node) =====
 var LEVELS = ["مبتدئ", "متوسط", "متقدم"];
+var GUARD = ["__guard__", "استعلام SELECT واحد فقط دون أوامر إضافية"];
 var EXERCISES = [
- // ---- Python: مبتدئ ----
- {id:"py-b1",track:"python",level:0,title:"اطبع اسمك",prompt:"اكتب أمرًا يطبع اسمك على الشاشة.",starter:"# اكتب كودك هنا\n",hint:"استخدم print وضع النص بين علامتي تنصيص.",checks:[["print\\s*\\(","أمر الطباعة print"],["[\"'][^\"']+[\"']","نص بين علامتي تنصيص"]]},
- {id:"py-b2",track:"python",level:0,title:"متغير ودرجة",prompt:"عرّف متغيرًا اسمه score وقيمته 95 ثم اطبعه.",starter:"",hint:"الإسناد بعلامة = ثم print(score).",checks:[["score\\s*=\\s*95","تعريف score بقيمة 95"],["print\\s*\\(\\s*score\\s*\\)","طباعة المتغير score"]]},
- {id:"py-b3",track:"python",level:0,title:"جمع عددين",prompt:"اجمع العددين 7 و 5 وخزّن الناتج في total ثم اطبعه.",starter:"",hint:"total = 7 + 5",checks:[["total\\s*=\\s*7\\s*\\+\\s*5","جمع 7 و 5 في total"],["print\\s*\\(\\s*total","طباعة total"]]},
- {id:"py-b4",track:"python",level:0,title:"إدخال من المستخدم",prompt:"اطلب اسم الطالب من المستخدم وخزّنه في name ثم اطبع تحية فيها الاسم.",starter:"",hint:"name = input(...) ثم print مع name.",checks:[["name\\s*=\\s*input\\s*\\(","قراءة الإدخال بـ input"],["print\\s*\\([^)]*name","طباعة تحية فيها name"]]},
- // ---- Python: متوسط ----
- {id:"py-m1",track:"python",level:1,title:"ناجح أم راسب",prompt:"إذا كانت grade أكبر من أو تساوي 60 اطبع «ناجح» وإلا اطبع «راسب».",starter:"grade = 72\n",hint:"if grade >= 60: ثم else:",checks:[["if\\s+grade\\s*>=\\s*60\\s*:","شرط if بحد 60"],["else\\s*:","فرع else"],["print","أمر طباعة"]]},
- {id:"py-m2",track:"python",level:1,title:"حلقة عدّ",prompt:"استخدم حلقة for لطباعة الأعداد من 1 إلى 5.",starter:"",hint:"for i in range(1, 6):",checks:[["for\\s+\\w+\\s+in\\s+range\\s*\\(\\s*1\\s*,\\s*6\\s*\\)","حلقة for مع range(1, 6)"],["print\\s*\\(","طباعة العدد"]]},
- {id:"py-m3",track:"python",level:1,title:"قائمة درجات",prompt:"أنشئ قائمة scores فيها ثلاث درجات، واطبع أكبر درجة باستخدام max.",starter:"",hint:"scores = [80, 95, 70] ثم print(max(scores)).",checks:[["scores\\s*=\\s*\\[[^\\]]*,[^\\]]*,","قائمة فيها ثلاث درجات"],["max\\s*\\(\\s*scores\\s*\\)","استخدام max على القائمة"]]},
- {id:"py-m4",track:"python",level:1,title:"دالة ترحيب",prompt:"عرّف دالة greet تأخذ name وتعيد نص تحية، ثم استدعها واطبع الناتج.",starter:"",hint:"def greet(name): ثم return ثم print(greet(...)).",checks:[["def\\s+greet\\s*\\(\\s*name\\s*\\)\\s*:","تعريف الدالة greet"],["return","إعادة قيمة بـ return"],["greet\\s*\\(","استدعاء الدالة"]]},
- // ---- Python: متقدم ----
- {id:"py-a1",track:"python",level:2,title:"قراءة ملف بيانات",prompt:"استورد pandas باسم pd واقرأ ملف students.csv في df واعرض أول خمسة صفوف.",starter:"",hint:"import pandas as pd ثم pd.read_csv ثم df.head().",checks:[["import\\s+pandas\\s+as\\s+pd","استيراد pandas باسم pd"],["read_csv\\s*\\(\\s*[\"']students\\.csv[\"']","قراءة students.csv"],["\\.head\\s*\\(\\s*\\)","عرض أول الصفوف بـ head"]]},
- {id:"py-a2",track:"python",level:2,title:"متوسط الدرجات",prompt:"احسب متوسط عمود grade في df وخزّنه في avg واطبعه.",starter:"",hint:"avg = df['grade'].mean()",checks:[["avg\\s*=\\s*df\\s*\\[\\s*[\"']grade[\"']\\s*\\]\\s*\\.mean\\s*\\(","متوسط عمود grade"],["print\\s*\\(\\s*avg","طباعة المتوسط"]]},
- {id:"py-a3",track:"python",level:2,title:"تجميع حسب الفصل",prompt:"جمّع df حسب عمود class واحسب متوسط grade لكل فصل.",starter:"",hint:"df.groupby('class')['grade'].mean()",checks:[["groupby\\s*\\(\\s*[\"']class[\"']\\s*\\)","التجميع حسب class"],["mean\\s*\\(","حساب المتوسط"]]},
- {id:"py-a4",track:"python",level:2,title:"رسم بياني",prompt:"استورد matplotlib.pyplot باسم plt وارسم أعمدة من قائمتين ثم اعرض الرسم.",starter:"",hint:"plt.bar(...) ثم plt.show().",checks:[["import\\s+matplotlib\\.pyplot\\s+as\\s+plt","استيراد pyplot باسم plt"],["plt\\.bar\\s*\\(","رسم أعمدة بـ bar"],["plt\\.show\\s*\\(","عرض الرسم بـ show"]]},
  // ---- SQL: مبتدئ ----
- {id:"sql-b1",track:"sql",level:0,title:"عرض كل الطلاب",prompt:"اكتب استعلامًا يعرض كل أعمدة جدول students.",starter:"",hint:"SELECT * FROM students;",checks:[["select\\s+\\*","اختيار كل الأعمدة بـ *"],["from\\s+students","من جدول students"]]},
- {id:"sql-b2",track:"sql",level:0,title:"أعمدة محددة",prompt:"اعرض عمودي name و grade فقط من جدول students.",starter:"",hint:"اذكر العمودين بعد SELECT مفصولين بفاصلة.",checks:[["select\\s+name\\s*,\\s*grade","اختيار name و grade"],["from\\s+students","من جدول students"]]},
- {id:"sql-b3",track:"sql",level:0,title:"تصفية الناجحين",prompt:"اعرض كل الطلاب الذين درجتهم grade أكبر من أو تساوي 60.",starter:"",hint:"أضف WHERE grade >= 60.",checks:[["from\\s+students","من جدول students"],["where\\s+grade\\s*>=\\s*60","شرط الدرجة 60 فأكثر"]]},
- {id:"sql-b4",track:"sql",level:0,title:"ترتيب تنازلي",prompt:"اعرض الطلاب مرتبين من الأعلى درجة إلى الأقل.",starter:"",hint:"ORDER BY grade DESC.",checks:[["order\\s+by\\s+grade\\s+desc","الترتيب التنازلي حسب grade"]]},
+ {id:"sql-b1",track:"sql",level:0,title:"عرض كل الطلاب",prompt:"اكتب استعلامًا يعرض كل أعمدة جدول students.",starter:"",hint:"SELECT * FROM students;",
+  ref:"SELECT * FROM students",ordered:false,
+  checks:[GUARD,["select\\s+\\*","اختيار كل الأعمدة بـ *"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-b2",track:"sql",level:0,title:"أعمدة محددة",prompt:"اعرض عمودي name و grade فقط من جدول students.",starter:"",hint:"اذكر العمودين بعد SELECT مفصولين بفاصلة.",
+  ref:"SELECT name, grade FROM students",ordered:false,
+  checks:[GUARD,["select\\s+name\\s*,\\s*grade","اختيار name و grade"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-b3",track:"sql",level:0,title:"تصفية الناجحين",prompt:"اعرض كل الطلاب الذين درجتهم grade أكبر من أو تساوي 60.",starter:"",hint:"أضف WHERE grade >= 60 — انتبه: الرقم 60 كاملًا، فالقيمة 600 نتيجة مختلفة.",
+  ref:"SELECT * FROM students WHERE grade >= 60",ordered:false,
+  checks:[GUARD,["from\\s+students\\b","من جدول students"],["where\\s+grade\\s*(>=\\s*60\\b|>\\s*59\\b)","شرط الدرجة 60 فأكثر"]]},
+ {id:"sql-b4",track:"sql",level:0,title:"ترتيب تنازلي",prompt:"اعرض الطلاب مرتبين من الأعلى درجة إلى الأقل.",starter:"",hint:"ORDER BY grade DESC.",
+  ref:"SELECT * FROM students ORDER BY grade DESC",ordered:true,
+  checks:[GUARD,["from\\s+students\\b","من جدول students"],["order\\s+by\\s+grade\\s+desc","الترتيب التنازلي حسب grade"]]},
  // ---- SQL: متوسط ----
- {id:"sql-m1",track:"sql",level:1,title:"عدّ الطلاب",prompt:"احسب عدد الطلاب في جدول students.",starter:"",hint:"استخدم COUNT(*).",checks:[["count\\s*\\(\\s*\\*\\s*\\)","استخدام COUNT(*)"],["from\\s+students","من جدول students"]]},
- {id:"sql-m2",track:"sql",level:1,title:"متوسط الدرجات",prompt:"احسب متوسط درجات الطلاب وسمِّ الناتج avg_grade.",starter:"",hint:"AVG(grade) AS avg_grade.",checks:[["avg\\s*\\(\\s*grade\\s*\\)","متوسط grade"],["as\\s+avg_grade","تسمية الناتج avg_grade"]]},
- {id:"sql-m3",track:"sql",level:1,title:"عدد كل فصل",prompt:"اعرض كل فصل class وعدد طلابه.",starter:"",hint:"GROUP BY class مع COUNT(*).",checks:[["count\\s*\\(","عدّ الطلاب"],["group\\s+by\\s+class","التجميع حسب class"]]},
- {id:"sql-m4",track:"sql",level:1,title:"أعلى خمسة",prompt:"اعرض أعلى خمسة طلاب درجة.",starter:"",hint:"ORDER BY grade DESC ثم LIMIT 5.",checks:[["order\\s+by\\s+grade\\s+desc","الترتيب التنازلي"],["limit\\s+5","تحديد خمسة صفوف"]]},
+ {id:"sql-m1",track:"sql",level:1,title:"عدّ الطلاب",prompt:"احسب عدد الطلاب في جدول students.",starter:"",hint:"استخدم COUNT(*).",
+  ref:"SELECT COUNT(*) FROM students",ordered:false,
+  checks:[GUARD,["count\\s*\\(\\s*\\*\\s*\\)","استخدام COUNT(*)"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-m2",track:"sql",level:1,title:"متوسط الدرجات",prompt:"احسب متوسط درجات الطلاب وسمِّ الناتج avg_grade.",starter:"",hint:"AVG(grade) AS avg_grade.",
+  ref:"SELECT AVG(grade) AS avg_grade FROM students",ordered:false,
+  checks:[GUARD,["avg\\s*\\(\\s*grade\\s*\\)","متوسط grade"],["as\\s+avg_grade","تسمية الناتج avg_grade"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-m3",track:"sql",level:1,title:"عدد كل فصل",prompt:"اعرض كل فصل class وعدد طلابه.",starter:"",hint:"GROUP BY class مع COUNT(*).",
+  ref:"SELECT class, COUNT(*) FROM students GROUP BY class",ordered:false,
+  checks:[GUARD,["count\\s*\\(","عدّ الطلاب"],["group\\s+by\\s+class\\b","التجميع حسب class"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-m4",track:"sql",level:1,title:"أعلى خمسة",prompt:"اعرض أعلى خمسة طلاب درجة.",starter:"",hint:"ORDER BY grade DESC ثم LIMIT 5.",
+  ref:"SELECT * FROM students ORDER BY grade DESC LIMIT 5",ordered:true,
+  checks:[GUARD,["order\\s+by\\s+grade\\s+desc","الترتيب التنازلي"],["limit\\s+5\\b","تحديد خمسة صفوف"],["from\\s+students\\b","من جدول students"]]},
  // ---- SQL: متقدم ----
- {id:"sql-a1",track:"sql",level:2,title:"ربط جدولين",prompt:"اعرض اسم الطالب واسم فصله بربط students مع classes على class_id.",starter:"",hint:"JOIN classes ON students.class_id = classes.id.",checks:[["join\\s+classes","ربط جدول classes"],["on\\s+\\w+\\.class_id\\s*=\\s*\\w+\\.id","شرط الربط على class_id"]]},
- {id:"sql-a2",track:"sql",level:2,title:"فصول متفوقة",prompt:"اعرض الفصول التي متوسط درجاتها أعلى من 80.",starter:"",hint:"GROUP BY class ثم HAVING AVG(grade) > 80.",checks:[["group\\s+by\\s+class","التجميع حسب class"],["having\\s+avg\\s*\\(\\s*grade\\s*\\)\\s*>\\s*80","شرط HAVING على المتوسط"]]},
- {id:"sql-a3",track:"sql",level:2,title:"فوق المتوسط",prompt:"اعرض الطلاب الذين درجتهم أعلى من متوسط كل الدرجات باستخدام استعلام فرعي.",starter:"",hint:"WHERE grade > (SELECT AVG(grade) FROM students).",checks:[["where\\s+grade\\s*>\\s*\\(\\s*select\\s+avg\\s*\\(\\s*grade\\s*\\)","مقارنة بمتوسط استعلام فرعي"]]},
- {id:"sql-a4",track:"sql",level:2,title:"تصنيف الدرجات",prompt:"اعرض الاسم وتصنيفًا: «ممتاز» لمن درجته 90 فأكثر وإلا «جيد» باستخدام CASE.",starter:"",hint:"CASE WHEN grade >= 90 THEN 'ممتاز' ELSE 'جيد' END.",checks:[["case\\s+when\\s+grade\\s*>=\\s*90","بداية CASE بشرط 90"],["then","فرع THEN"],["else","فرع ELSE"],["end","إغلاق CASE بـ END"]]}
+ {id:"sql-a1",track:"sql",level:2,title:"ربط جدولين",prompt:"اعرض اسم الطالب واسم فصله بربط students مع classes على class_id.",starter:"",hint:"JOIN classes ON students.class_id = classes.id.",
+  ref:"SELECT students.name, classes.name FROM students JOIN classes ON students.class_id = classes.id",ordered:false,
+  checks:[GUARD,["join\\s+classes","ربط جدول classes"],["on\\s+\\w+\\.class_id\\s*=\\s*\\w+\\.id","شرط الربط على class_id"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-a2",track:"sql",level:2,title:"فصول متفوقة",prompt:"اعرض الفصول التي متوسط درجاتها أعلى من 80.",starter:"",hint:"GROUP BY class ثم HAVING AVG(grade) > 80.",
+  ref:"SELECT class FROM students GROUP BY class HAVING AVG(grade) > 80",ordered:false,
+  checks:[GUARD,["group\\s+by\\s+class\\b","التجميع حسب class"],["having\\s+avg\\s*\\(\\s*grade\\s*\\)\\s*>\\s*80\\b","شرط HAVING على المتوسط 80"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-a3",track:"sql",level:2,title:"فوق المتوسط",prompt:"اعرض الطلاب الذين درجتهم أعلى من متوسط كل الدرجات باستخدام استعلام فرعي.",starter:"",hint:"WHERE grade > (SELECT AVG(grade) FROM students).",
+  ref:"SELECT * FROM students WHERE grade > (SELECT AVG(grade) FROM students)",ordered:false,
+  checks:[GUARD,["where\\s+grade\\s*>\\s*\\(\\s*select\\s+avg\\s*\\(\\s*grade\\s*\\)","مقارنة بمتوسط استعلام فرعي"],["from\\s+students\\b","من جدول students"]]},
+ {id:"sql-a4",track:"sql",level:2,title:"تصنيف الدرجات",prompt:"اعرض الاسم وتصنيفًا: «ممتاز» لمن درجته 90 فأكثر وإلا «جيد» باستخدام CASE.",starter:"",hint:"CASE WHEN grade >= 90 THEN 'ممتاز' ELSE 'جيد' END.",
+  ref:"SELECT name, CASE WHEN grade >= 90 THEN 'ممتاز' ELSE 'جيد' END FROM students",ordered:false,
+  checks:[GUARD,["case\\s+when\\s+grade\\s*>=\\s*90\\b","بداية CASE بشرط 90"],["then","فرع THEN"],["else","فرع ELSE"],["end","إغلاق CASE بـ END"],["from\\s+students\\b","من جدول students"]]}
 ];
+function cleanSql(code){
+  return (code||"")
+    .replace(/'(?:[^']|'')*'/g,"''")
+    .replace(/"(?:[^"]|"")*"/g,'""')
+    .replace(/--[^\n]*/g," ")
+    .replace(/\/\*[\s\S]*?\*\//g," ");
+}
+function guardOk(code){
+  var c = cleanSql(code).toLowerCase();
+  var stmts = c.split(";").map(function(x){return x.trim();}).filter(Boolean);
+  if(stmts.length !== 1) return false;
+  if(!/^select\b/.test(stmts[0])) return false;
+  if(/\b(insert|update|delete|drop|alter|create|truncate|grant|replace|merge|into)\b/.test(stmts[0])) return false;
+  return true;
+}
 function checkAnswer(ex, code){
   var missing = [];
   if(!code || !code.trim()) return {ok:false, missing:["اكتب إجابتك أولًا"]};
   ex.checks.forEach(function(c){
+    if(c[0] === "__guard__"){ if(!guardOk(code)) missing.push(c[1]); return; }
     if(!new RegExp(c[0], "i").test(code)) missing.push(c[1]);
   });
   return {ok: missing.length === 0, missing: missing};
 }
-var STORAGE_KEY = "atheer-leveled-progress-v1";
+function canonVal(v){
+  if(v === null || v === undefined) return "∅";
+  if(typeof v === "number") return "n:" + v;
+  return "s:" + String(v);
+}
+function canonRows(rows, ordered){
+  var list = (rows || []).map(function(r){ return r.map(canonVal).join("¦"); });
+  if(!ordered) list.sort();
+  return list;
+}
+function sameResults(studentRows, refRows, ordered){
+  var a = canonRows(studentRows, ordered), b = canonRows(refRows, ordered);
+  if(a.length !== b.length) return false;
+  for(var i=0;i<a.length;i++) if(a[i] !== b[i]) return false;
+  return true;
+}
+var STORAGE_KEY = "atheer-sql-leveled-progress-v1";
+var LEGACY_KEY = "atheer-leveled-progress-v1";
+var DRAFTS_KEY = "atheer-sql-levels-drafts-v1";
+function migrateLegacy(storage){
+  try{
+    if(storage.getItem(STORAGE_KEY) != null) return;
+    var raw = storage.getItem(LEGACY_KEY);
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    if(!data || typeof data !== "object") return;
+    var mine = {};
+    Object.keys(data).forEach(function(k){ if(k.indexOf("sql-") === 0) mine[k] = data[k]; });
+    storage.setItem(STORAGE_KEY, JSON.stringify(mine));
+  }catch(e){}
+}
+function loadDrafts(storage){
+  try{ var d = JSON.parse(storage.getItem(DRAFTS_KEY) || "{}"); return (d && typeof d === "object") ? d : {}; }
+  catch(e){ return {}; }
+}
+function saveDraft(storage, drafts, id, text){
+  drafts[id] = text;
+  try{ storage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); }catch(e){}
+}
 function loadProgress(storage){
   try{
     var raw = storage.getItem(STORAGE_KEY);
@@ -133,18 +192,78 @@ function trackStats(progress, track){
 }
 // ===== LOGIC END =====
 
+/* ===== Execution bridge: run SQL on the real lab engine (same-origin iframe) ===== */
+var bridgeFrame = null, bridgeSeq = 0, bridgePending = {};
+function bridgeEnsure(){
+  if(bridgeFrame) return bridgeFrame;
+  bridgeFrame = document.createElement("iframe");
+  bridgeFrame.src = "./";
+  bridgeFrame.style.display = "none";
+  bridgeFrame.setAttribute("aria-hidden","true");
+  document.body.appendChild(bridgeFrame);
+  window.addEventListener("message", function(e){
+    if(e.origin !== location.origin) return;
+    var d = e.data || {};
+    if(d.type !== "atheer-verify-result" || !bridgePending[d.id]) return;
+    var p = bridgePending[d.id]; delete bridgePending[d.id];
+    if(d.ok) p.resolve(d.rows || []); else p.reject(new Error(d.error || "خطأ في التنفيذ"));
+  });
+  return bridgeFrame;
+}
+function bridgeRun(sql, timeoutMs){
+  bridgeEnsure();
+  return new Promise(function(resolve, reject){
+    var id = "v" + (++bridgeSeq) + "-" + Date.now();
+    var timer = setTimeout(function(){
+      delete bridgePending[id];
+      reject(new Error("انتهت مهلة التحقق"));
+    }, timeoutMs || 30000);
+    bridgePending[id] = {
+      resolve: function(rows){ clearTimeout(timer); resolve(rows); },
+      reject: function(err){ clearTimeout(timer); reject(err); }
+    };
+    var post = function(){
+      try{ bridgeFrame.contentWindow.postMessage({type:"atheer-verify-sql", id:id, sql:sql}, location.origin); }
+      catch(e){ clearTimeout(timer); delete bridgePending[id]; reject(e); }
+    };
+    if(bridgeFrame.contentWindow && bridgeFrame.dataset.ready === "1") post();
+    else {
+      var tries = 0;
+      var iv = setInterval(function(){
+        tries++;
+        if(!bridgePending[id]){ clearInterval(iv); return; }
+        post();
+        if(tries > 40){ clearInterval(iv); }
+      }, 700);
+      bridgeFrame.onload = function(){ bridgeFrame.dataset.ready = "1"; post(); };
+    }
+  });
+}
+var bridgeWarm = false;
+async function verifyByExecution(ex, code){
+  if(!guardOk(code)) return {ok:false, reason:"guard"};
+  var timeout = bridgeWarm ? 30000 : 90000;
+  var refRows = await bridgeRun(ex.ref, timeout);
+  bridgeWarm = true;
+  var stuRows;
+  try{ stuRows = await bridgeRun(code, 30000); }
+  catch(e){ return {ok:false, reason:"exec", error:(e && e.message) || ""}; }
+  if(sameResults(stuRows, refRows, ex.ordered)) return {ok:true};
+  return {ok:false, reason:"diff", got: stuRows.length, want: refRows.length};
+}
+
 if (typeof document !== "undefined") {
   var track = "sql";
   var storage = window.localStorage;
+  migrateLegacy(storage);
   var progress = loadProgress(storage);
+  var drafts = loadDrafts(storage);
 
   function render(){
-    document.body.className = track === "sql" ? "sql" : "";
-    document.getElementById("tab-python").className = track === "python" ? "active" : "";
-    document.getElementById("tab-sql").className = track === "sql" ? "active" : "";
+    document.body.className = "sql";
     var st = trackStats(progress, track);
     document.getElementById("progress-text").textContent =
-      "تقدّمك في " + (track === "python" ? "Python" : "SQL") + ": " + st.done + " من " + st.total;
+      "تقدّمك في SQL: " + st.done + " من " + st.total;
     document.getElementById("stars").textContent = "⭐".repeat(st.stars);
     document.getElementById("bar-fill").style.width = (st.total ? st.done * 100 / st.total : 0) + "%";
 
@@ -168,7 +287,8 @@ if (typeof document !== "undefined") {
         var p = document.createElement("p");
         p.textContent = ex.prompt;
         var ta = document.createElement("textarea");
-        ta.value = ex.starter || "";
+        ta.value = (drafts[ex.id] != null ? drafts[ex.id] : (ex.starter || ""));
+        ta.addEventListener("input", function(){ saveDraft(storage, drafts, ex.id, ta.value); });
         ta.setAttribute("spellcheck", "false");
         ta.setAttribute("autocapitalize", "off");
         var actions = document.createElement("div");
@@ -183,22 +303,52 @@ if (typeof document !== "undefined") {
           msg.className = "msg hint";
           msg.textContent = "تلميح: " + ex.hint;
         };
-        checkBtn.onclick = function(){
-          var r = checkAnswer(ex, ta.value);
-          if(r.ok){
-            progress = markDone(storage, ex.id);
-            msg.className = "msg ok";
-            msg.textContent = "أحسنت! إجابة صحيحة ⭐ تقدّمك محفوظ.";
-            card.className = "card done";
-            badge.textContent = "⭐";
-            var st2 = trackStats(progress, track);
-            document.getElementById("progress-text").textContent =
-              "تقدّمك في " + (track === "python" ? "Python" : "SQL") + ": " + st2.done + " من " + st2.total;
-            document.getElementById("stars").textContent = "⭐".repeat(st2.stars);
-            document.getElementById("bar-fill").style.width = (st2.done * 100 / st2.total) + "%";
-          } else {
+        function markOk(note){
+          progress = markDone(storage, ex.id);
+          msg.className = "msg ok";
+          msg.textContent = note || "أحسنت! إجابة صحيحة ⭐ تقدّمك محفوظ.";
+          card.className = "card done";
+          badge.textContent = "⭐";
+          var st2 = trackStats(progress, track);
+          document.getElementById("progress-text").textContent =
+            "تقدّمك في SQL: " + st2.done + " من " + st2.total;
+          document.getElementById("stars").textContent = "⭐".repeat(st2.stars);
+          document.getElementById("bar-fill").style.width = (st2.done * 100 / st2.total) + "%";
+        }
+        checkBtn.onclick = async function(){
+          var code = ta.value;
+          if(!code.trim()){
             msg.className = "msg part";
-            msg.textContent = "قريب! ينقصك: " + r.missing.join("، ") + ".";
+            msg.textContent = "اكتب إجابتك أولًا.";
+            return;
+          }
+          checkBtn.disabled = true;
+          msg.className = "msg hint";
+          msg.textContent = "جارٍ تنفيذ استعلامك على قاعدة البيانات ومقارنة النتيجة…";
+          try{
+            var v = await verifyByExecution(ex, code);
+            if(v.ok){ markOk(); }
+            else if(v.reason === "guard"){
+              msg.className = "msg part";
+              msg.textContent = "مطلوب استعلام SELECT واحد فقط، دون أي أوامر إضافية.";
+            } else if(v.reason === "exec"){
+              msg.className = "msg part";
+              msg.textContent = "استعلامك فيه خطأ يمنع تنفيذه. راجع الصياغة (أسماء الجداول والأعمدة والفواصل) ثم حاول مجددًا." + (v.error ? " تفاصيل المحرك: " + v.error : "");
+            } else if(v.reason === "diff"){
+              msg.className = "msg part";
+              msg.textContent = "قريب! استعلامك يعمل لكن نتيجته تختلف عن المطلوب (نتيجتك: " + v.got + " صف، والمطلوب: " + v.want + " صف). راجع الشرط والقيم الرقمية حرفيًا.";
+            }
+          }catch(err){
+            /* Engine unreachable: fall back to strict code checks. */
+            var r = checkAnswer(ex, code);
+            if(r.ok){
+              markOk("أحسنت! إجابة صحيحة ⭐ (تحقق احتياطي بعناصر الكود — تعذّر الوصول لمحرك التنفيذ).");
+            } else {
+              msg.className = "msg part";
+              msg.textContent = "تعذّر التحقق بالتنفيذ الآن. وبالفحص الاحتياطي ينقصك: " + r.missing.join("، ") + ".";
+            }
+          } finally {
+            checkBtn.disabled = false;
           }
         };
         actions.appendChild(checkBtn);
@@ -209,8 +359,6 @@ if (typeof document !== "undefined") {
       });
     });
   }
-  document.getElementById("tab-python").onclick = function(){ track = "python"; render(); };
-  document.getElementById("tab-sql").onclick = function(){ track = "sql"; render(); };
   document.getElementById("reset").onclick = function(){
     progress = resetProgress(storage); render();
   };

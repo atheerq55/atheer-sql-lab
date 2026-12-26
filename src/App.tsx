@@ -18,9 +18,9 @@ const STARTER = ''
 function describeError(e: unknown): string {
   const err = e as { message?: string; hint?: string; detail?: string; position?: string }
   const parts = [err?.message ?? String(e)]
-  if (err?.detail) parts.push(`DETAIL: ${err.detail}`)
-  if (err?.hint) parts.push(`HINT: ${err.hint}`)
-  if (err?.position) parts.push(`POSITION: ${err.position}`)
+  if (err?.detail) parts.push(`التفاصيل: ${err.detail}`)
+  if (err?.hint) parts.push(`تلميح: ${err.hint}`)
+  if (err?.position) parts.push(`الموضع: ${err.position}`)
   return parts.join('\n')
 }
 
@@ -172,6 +172,32 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    // Verification bridge for levels.html (same-origin iframe): run the
+    // student's SQL and the reference SQL on the real engine and return the
+    // actual rows, so grading compares results — not code substrings.
+    const onVerify = async (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return
+      const d = e.data as { type?: string; id?: string; sql?: string } | null
+      if (!d || d.type !== 'atheer-verify-sql' || !d.id) return
+      const src = e.source as Window | null
+      const reply = (payload: Record<string, unknown>) =>
+        src?.postMessage({ type: 'atheer-verify-result', id: d.id, ...payload }, window.location.origin)
+      try {
+        const db = await getDb()
+        const q = db as unknown as {
+          query: (sql: string, params?: unknown[], opts?: { rowMode: string }) => Promise<{ rows: unknown[][] }>
+        }
+        const r = await q.query(String(d.sql || ''), [], { rowMode: 'array' })
+        reply({ ok: true, rows: r.rows })
+      } catch (err) {
+        reply({ ok: false, error: describeError(err) })
+      }
+    }
+    window.addEventListener('message', onVerify)
+    return () => window.removeEventListener('message', onVerify)
+  }, [])
+
+  useEffect(() => {
     getDb()
       .then(() => {
         ;(window as unknown as { __ATHEER_SQL_READY?: boolean }).__ATHEER_SQL_READY = true
@@ -248,13 +274,13 @@ export default function App() {
   }, [])
 
   const onReset = useCallback(async () => {
-    if (!confirm('Reset the database?\n\nEvery table you created is dropped and the starter dataset is restored. Query history is kept.')) return
+    if (!confirm('إعادة تعيين قاعدة البيانات؟\n\nستُحذف كل الجداول التي أنشأتها وتُستعاد بيانات البداية. سجل الأوامر يبقى محفوظًا.')) return
     setRunning(true)
     try {
       await resetDb()
       setResults(null)
       setError(null)
-      setToast('Database reset')
+      setToast('تمت استعادة بيانات البداية')
     } catch (e) {
       setError(describeError(e))
     } finally {
@@ -264,13 +290,13 @@ export default function App() {
   }, [refreshSchema])
 
   const onClear = useCallback(async () => {
-    if (!confirm('Clear the database?\n\nEvery schema and table is dropped, including the starter dataset, leaving an empty database. This cannot be undone.')) return
+    if (!confirm('بدء مشروع جديد؟\n\nستُحذف كل المخططات والجداول بما فيها بيانات البداية، وتبقى قاعدة البيانات فارغة. لا يمكن التراجع عن هذا الإجراء.')) return
     setRunning(true)
     try {
       await clearDb()
       setResults(null)
       setError(null)
-      setToast('Database cleared')
+      setToast('تم بدء مشروع جديد فارغ')
     } catch (e) {
       setError(describeError(e))
     } finally {
@@ -284,7 +310,7 @@ export default function App() {
     history_replace(url)
     try {
       await navigator.clipboard.writeText(url)
-      setToast('Share link copied')
+      setToast('تم نسخ رابط المشاركة')
     } catch {
       setToast(url)
     }
@@ -326,7 +352,7 @@ export default function App() {
         <div className="brand-copy">
           <h1>ATHEER SQL LAB</h1>
           <p dir="rtl">المعرفة • التطبيق • الابتكار</p>
-          <p>Developed by Atheer Mohammed Qassem</p>
+          <p>إعداد وتطوير: أثير محمد عبدالله قاسم</p>
         </div>
       </header>
       <nav className="lab-nav" aria-label="روابط المعمل" dir="rtl">
@@ -408,16 +434,16 @@ export default function App() {
       <header className="toolbar">
         <h2 className="workspace-title" dir="rtl">معمل قواعد البيانات</h2>
         <button className="btn primary" onClick={onRun} disabled={!ready || running}>
-          {ready ? (running ? '…' : '▶') : '⏳'} {ready ? 'Run' : 'جارٍ التحميل'} <kbd>⌘↵</kbd>
+          {ready ? (running ? '…' : '▶') : '⏳'} {ready ? 'تشغيل' : 'جارٍ التحميل'} <kbd>⌘↵</kbd>
         </button>
         <button className="btn" onClick={onFormat}>
           تنسيق الكود
         </button>
         <button className="btn" onClick={() => setExpanded((v) => !v)} aria-pressed={expanded}>
-          {expanded ? 'Restore' : 'Expand ⛶'}
+          {expanded ? 'تصغير' : 'توسيع ⛶'}
         </button>
         <details className="tools-menu">
-          <summary className="btn">Files &amp; Tools ▾</summary>
+          <summary className="btn">الملفات والأدوات ▾</summary>
           <div className="tools-actions">
         <button className="btn" onClick={() => {
   const blob = new Blob([sql], { type: 'text/plain;charset=utf-8' })
@@ -498,7 +524,7 @@ export default function App() {
           className="btn outline-danger"
           onClick={onClear}
           disabled={!ready || running}
-          title="Drop every schema, including the starter tables"
+          title="حذف كل الجداول وبدء مشروع فارغ"
         >
           بدء مشروع جديد
         </button>
@@ -632,7 +658,7 @@ function BootBar({ progress }: { progress: BootProgress | null }) {
         : 'جارٍ التحميل'
 
   return (
-    <div className="boot-bar" title="First visit downloads the Postgres WebAssembly build; it is cached afterwards.">
+    <div className="boot-bar" title="أول زيارة تحمّل محرك PostgreSQL، وبعدها يعمل من ذاكرة جهازك دون اتصال.">
       <div className="boot-label">
         <span>{label}…</span>
         {pct !== null && <span className="boot-pct">{Math.round(pct)}%</span>}

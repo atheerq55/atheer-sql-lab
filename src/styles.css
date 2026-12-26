@@ -640,3 +640,11 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
   .boot-bar { position: sticky; top: 0; z-index: 6; }
   .brand-image { max-width: 150px; height: auto; }
 }
+
+/* atheer-sql-run-fix: brand title contrast on burgundy + readable boot label */
+.brand-banner { background:#421328 !important; color:#FFF5F6; }
+.brand-copy h1 { color:#FFFFFF !important; font-weight:800; }
+.brand-copy p { color:#F3D18C !important; }
+.brand-copy p:last-child { color:#FFF5F6 !important; }
+.boot-label { color:#4A2432; font-weight:700; }
+:root[data-theme='dark'] .boot-label { color:#F3D9E2; }

@@ -59,7 +59,7 @@
 <header>
   <div class="brand">ATHEER LABS</div>
   <h1>معمل أثير SQL: التصحيح الفوري للتمارين</h1>
-  <p>اكتب الحل واضغط «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a></p>
+  <p>اكتب الحل واضغط «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a> · <a href="levels.html" style="color:#f3e5c3;font-weight:700">التمارين المتدرجة</a> · <a href="curriculum.html" style="color:#f3e5c3;font-weight:700">المنهج الشامل</a></p>
 </header>
 <main>
   <div class="progress">
@@ -74,44 +74,71 @@
 /*__CHECKER_START__*/
 function norm(s){return (s||"").replace(/\s+/g," ").trim();}
 function low(s){return norm(s).toLowerCase();}
-
+/* Strip string literals and comments so keyword guards cannot be fooled or
+   falsely triggered by text inside quotes. */
+function cleanSql(code){
+  return (code||"")
+    .replace(/'(?:[^']|'')*'/g,"''")
+    .replace(/"(?:[^"]|"")*"/g,'""')
+    .replace(/--[^\n]*/g," ")
+    .replace(/\/\*[\s\S]*?\*\//g," ");
+}
+function ctxOf(code){
+  var c=low(cleanSql(code));
+  var stmts=c.split(";").map(function(x){return x.trim();}).filter(Boolean);
+  return {s:low(code), c:c, stmts:stmts,
+    singleSelect: stmts.length===1 && /^select\b/.test(stmts[0]),
+    hasDml: /\b(insert|update|delete|drop|alter|create|truncate|grant|replace|merge)\b/.test(c)};
+}
+function selectList(ctx){
+  var m=ctx.c.match(/^select\s+([\s\S]*?)\s+from\s+/);
+  return m?m[1]:"";
+}
+function fromPart(ctx){
+  var i=ctx.c.indexOf(" from ");
+  return i>=0?ctx.c.slice(i):"";
+}
 var EXERCISES=[
  {id:"sql1",section:"تمارين SQL",title:"1. العرض والفرز",
   q:"اعرض كل أعمدة جدول <code>users</code> مرتبة حسب الاسم.",
   starter:"",
   hint:"كل الأعمدة تعني نجمة بعد SELECT، والترتيب يكون بعبارة ORDER BY يتبعها عمود الاسم.",
   checks:[
-   {label:"اختيار كل الأعمدة بـSELECT *",test:function(c){var s=low(c);return /select\s+\*/.test(s)||["id","name","username","email","city_id","created_at"].every(function(col){return new RegExp("\\b"+col+"\\b").test(s);});}},
-   {label:"من جدول users",test:function(c){return /from\s+users\b/.test(low(c));}},
-   {label:"الترتيب بـORDER BY حسب الاسم",test:function(c){return /order\s+by\s+(users\.)?(name|username|full_name)\b/.test(low(c));}}
+   {label:"استعلام SELECT واحد فقط دون أوامر إضافية",test:function(c,x){return x.singleSelect&&!x.hasDml;}},
+   {label:"اختيار كل الأعمدة بـSELECT * أو سردها كاملة",test:function(c,x){var l=selectList(x);if(l==="*")return true;var cols=["id","name","username","email","city_id","created_at"];var got=l.split(",").map(function(v){return v.trim().replace(/^(users\.)/,"");});return got.length===cols.length&&cols.every(function(col){return got.indexOf(col)>=0;});}},
+   {label:"من جدول users وحده دون ربط أو تصفية",test:function(c,x){var f=fromPart(x);return /^ from\s+users\b/.test(f)&&!/\bjoin\b/.test(f)&&!/\bwhere\b/.test(f);}},
+   {label:"الترتيب بـORDER BY حسب الاسم",test:function(c,x){return /order\s+by\s+(users\.)?(name|username)\s*(asc|desc)?\s*$/.test(x.c.replace(/;\s*$/,""));}}
   ]},
  {id:"sql2",section:"تمارين SQL",title:"2. التجميع",
   q:"احسب عدد المستخدمين في كل مدينة من جدول <code>users</code> بـ<code>GROUP BY</code>، ورتّب النتيجة تنازليًا حسب العدد.",
   starter:"",
-  hint:"العدد يكون بـCOUNT، والتجميع حسب عمود المدينة، والترتيب التنازلي يحتاج DESC بعد ORDER BY.",
+  hint:"العدد يكون بـCOUNT، والتجميع حسب عمود المدينة، والترتيب التنازلي يحتاج DESC بعد ORDER BY على العدد نفسه.",
   checks:[
-   {label:"عدّ المستخدمين بـCOUNT",test:function(c){return /count\s*\(/.test(low(c));}},
-   {label:"من جدول users",test:function(c){return /from\s+users\b/.test(low(c));}},
-   {label:"التجميع حسب المدينة بـGROUP BY",test:function(c){return /group\s+by\s+(users\.)?(city|city_id)\b/.test(low(c));}},
-   {label:"ترتيب تنازلي بـORDER BY ... DESC",test:function(c){return /order\s+by[\s\S]*\bdesc\b/.test(low(c));}}
+   {label:"استعلام SELECT واحد فقط دون أوامر إضافية",test:function(c,x){return x.singleSelect&&!x.hasDml;}},
+   {label:"عرض المدينة وعدّ المستخدمين بـCOUNT في قائمة الاختيار",test:function(c,x){var l=selectList(x);return /count\s*\(/.test(l)&&/\bcity(_id)?\b/.test(l);}},
+   {label:"من جدول users وحده",test:function(c,x){var f=fromPart(x);return /^ from\s+users\b/.test(f)&&!/\bjoin\b/.test(f)&&!/,/.test(f.split(" where ")[0].split(" group ")[0]);}},
+   {label:"التجميع حسب المدينة بـGROUP BY",test:function(c,x){return /group\s+by\s+(users\.)?city(_id)?\b/.test(x.c);}},
+   {label:"ترتيب تنازلي حسب العدد نفسه بـORDER BY ... DESC",test:function(c,x){var l=selectList(x);var am=l.match(/count\s*\([^)]*\)\s*(?:as\s+)?(\w+)/);var alias=am?am[1]:null;var tail=x.c.replace(/;\s*$/,"");if(/order\s+by\s+count\s*\([^)]*\)\s+desc\s*$/.test(tail))return true;if(/order\s+by\s+2\s+desc\s*$/.test(tail))return true;if(alias&&new RegExp("order\\s+by\\s+"+alias+"\\s+desc\\s*$").test(tail))return true;return false;}}
   ]},
  {id:"sql3",section:"تمارين SQL",title:"3. التصفية بعد التجميع",
   q:"اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code>.",
   starter:"",
-  hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّعي حسب المستخدم، ثم صفّي العدد بـHAVING لا بـWHERE.",
+  hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّع حسب المستخدم، ثم صفِّ العدد بـHAVING لا بـWHERE.",
   checks:[
-   {label:"ربط photos بـJOIN",test:function(c){return /join\s+photos\b/.test(low(c))||(/from\s+users\b/.test(low(c))&&/,\s*photos\b/.test(low(c)));}},
-   {label:"شرط الربط بـON بين الجدولين",test:function(c){return /\bon\b[\s\S]*=/.test(low(c))||/\bwhere\b[\s\S]*=/.test(low(c));}},
-   {label:"التجميع حسب المستخدم بـGROUP BY",test:function(c){return /group\s+by\s+[^;]*?(user|u\.)/.test(low(c));}},
-   {label:"تصفية العدد بأكثر من 3 بـHAVING COUNT",test:function(c){return /having\s+count\s*\([^)]*\)\s*>\s*3/.test(low(c));}}
+   {label:"استعلام SELECT واحد فقط دون أوامر إضافية",test:function(c,x){return x.singleSelect&&!x.hasDml;}},
+   {label:"ربط photos مع users بـJOIN أو بفاصلة",test:function(c,x){return /join\s+photos\b/.test(x.c)||(/from\s+users\b/.test(x.c)&&/,\s*photos\b/.test(x.c));}},
+   {label:"شرط الربط الصحيح: users.id = photos.user_id",test:function(c,x){return /((users|u)\s*\.\s*id\s*=\s*(photos|p)\s*\.\s*user_id)|((photos|p)\s*\.\s*user_id\s*=\s*(users|u)\s*\.\s*id)/.test(x.c);}},
+   {label:"التجميع حسب معرّف المستخدم بـGROUP BY",test:function(c,x){var g=(x.c.match(/group\s+by\s+([^;]+?)(having|order\s+by|limit|$)/)||[])[1]||"";if(/username|\bname\b/.test(g))return false;return /((users|u)\s*\.\s*id\b)|((photos|p)\s*\.\s*user_id\b)|(\buser_id\b)/.test(g);}},
+   {label:"تصفية العدد بأكثر من 3 بـHAVING COUNT",test:function(c,x){return /having\s+count\s*\([^)]*\)\s*>\s*3\b/.test(x.c)||/having\s+count\s*\([^)]*\)\s*>=\s*4\b/.test(x.c);}}
   ]}
 ];
 
 function gradeExercise(ex,code){
   var missing=[],passed=0;
+  var x=ctxOf(code||"");
   ex.checks.forEach(function(ch){
     var ok=false;
-    try{ok=!!ch.test(code||"");}catch(e){ok=false;}
+    try{ok=!!ch.test(code||"",x);}catch(e){ok=false;}
     if(ok){passed++;}else{missing.push(ch.label);}
   });
   var total=ex.checks.length;
@@ -121,6 +148,32 @@ function gradeExercise(ex,code){
 /*__CHECKER_END__*/
 
 var solved={};
+var drafts={};
+var FKEY="atheer-sql-feedback-v1";
+function loadState(){
+  try{
+    var st=JSON.parse(localStorage.getItem(FKEY)||"{}");
+    if(st&&typeof st==="object"){
+      if(st.solved&&typeof st.solved==="object")solved=st.solved;
+      if(st.drafts&&typeof st.drafts==="object")drafts=st.drafts;
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem(FKEY,JSON.stringify({solved:solved,drafts:drafts}));}catch(e){}
+}
+function logProgress(ex){
+  var KEY="atheer-sql-progress-log-v1";
+  function logLen(){try{return (JSON.parse(localStorage.getItem(KEY)||"[]")||[]).length;}catch(e){return 0;}}
+  var before=logLen();
+  setTimeout(function(){
+    if(logLen()>before)return; /* the shared sync observer already logged it */
+    if(typeof window.atheerSyncProgress==="function"){
+      window.atheerSyncProgress("SQL",ex.title,100);
+    }
+  },900);
+}
+loadState();
 function updateProgress(){
   var n=Object.keys(solved).filter(function(k){return solved[k];}).length;
   document.getElementById("counter").textContent="أُنجز "+n+" من "+EXERCISES.length+" تمارين";
@@ -136,7 +189,9 @@ function build(){
     var card=document.createElement("section");card.className="ex";card.id="card-"+ex.id;
     card.innerHTML="<h3>"+ex.title+" <span class='tick'>✓</span></h3><p>"+ex.q+"</p>";
     var ta=document.createElement("textarea");
-    ta.value=ex.starter;ta.spellcheck=false;
+    ta.value=(drafts[ex.id]!=null?drafts[ex.id]:(ex.starter||""));ta.spellcheck=false;
+    ta.addEventListener("input",function(){drafts[ex.id]=ta.value;saveState();});
+    if(solved[ex.id]){card.classList.add("solved");}
     ta.setAttribute("aria-label","محرر حل "+ex.title);
     card.appendChild(ta);
     var btns=document.createElement("div");btns.className="btns";
@@ -151,6 +206,7 @@ function build(){
       fb.className="feedback "+r.status;
       if(r.status==="ok"){
         fb.innerHTML="✅ <b>صح، أحسنت!</b> حلك مكتمل العناصر ("+r.passed+" من "+r.total+").";
+        if(!solved[ex.id]){logProgress(ex);}
         solved[ex.id]=true;card.classList.add("solved");
       }else{
         var head=r.status==="near"
@@ -159,6 +215,7 @@ function build(){
         fb.innerHTML=head+"<ul>"+r.missing.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ul>";
         solved[ex.id]=false;card.classList.remove("solved");
       }
+      drafts[ex.id]=ta.value;saveState();
       updateProgress();
     };
     app.appendChild(card);
@@ -167,5 +224,6 @@ function build(){
 }
 if(typeof document!=="undefined"){build();}
 </script>
+<script src="./atheer-sync.js" data-lab="SQL"></script>
 </body>
 </html>
