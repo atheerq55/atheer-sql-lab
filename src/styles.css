@@ -648,3 +648,10 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 .brand-copy p:last-child { color:#FFF5F6 !important; }
 .boot-label { color:#4A2432; font-weight:700; }
 :root[data-theme='dark'] .boot-label { color:#F3D9E2; }
+
+/* Floating tools/explain buttons (atheer-sync) sit bottom-left; reserve
+   space in the app shell so they never cover the results pane or footer. */
+.app { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+@media (max-width: 640px) {
+  .app { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+}
