@@ -41,3 +41,5 @@ self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')re
  }
  e.respondWith(caches.match(key,{ignoreSearch:true}).then(function(hit){var fresh=fetch(r).then(store).catch(function(){return hit});return hit||fresh}));
 });
+
+/* storage-v2 retrigger: no functional change */
