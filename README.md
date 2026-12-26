@@ -69,7 +69,7 @@ Chrome/Edge 108+ أو Firefox 111+ أو Safari 17+. أول تحميل يجلب �
 
 © 2026 Atheer Mohammed Abdullah Qassim — Original Contributions
 
-- **ORCID:** [0000-0003-4777-6546](https://orcid.org/0000-0003-4777-6546)
+- **ORCID:** [0009-0007-0847-578X](https://orcid.org/0009-0007-0847-578X)
 - **DOI (ATHEER LABS):** [10.5281/zenodo.25617623](https://doi.org/10.5281/zenodo.25617623)
 
 ## الاستشهاد

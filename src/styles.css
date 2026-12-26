@@ -803,3 +803,40 @@ table.grid .rownum { font-size: 12px; }
 .btn:active:not(:disabled) { filter: none; }
 .lab-guide-overlay, .boot-error { backdrop-filter: none; }
 .lab-guide-btn, .lab-tools-toggle { border-color: #a98a56; }
+
+/* Feedback/report buttons (قيّم/إبلاغ, injected by atheer-sync as
+   #atheerFeedbackBtns): keep them in normal flow, compact, and clear of
+   the results pane title — never a fixed bottom-center overlay.
+   !important beats the injected inline styles. */
+#atheerFeedbackBtns {
+  position: static !important;
+  clear: both;
+  gap: 8px !important;
+  margin: 10px auto calc(104px + env(safe-area-inset-bottom)) !important;
+  padding: 8px 12px !important;
+  max-width: 720px !important;
+}
+#atheerFeedbackBtns a {
+  min-height: 44px !important;
+  padding: 7px 14px !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+/* Results title stays reachable/clear when scrolled to. */
+#sql-output { scroll-margin-bottom: calc(120px + env(safe-area-inset-bottom)); }
+
+/* «المنهج الشامل» (منهج SQL) link: explicit high-contrast colours in both
+   themes, overriding atheer-sync's generic nav-link rules.
+   Light: #ffffff on #731d3c = 10.66:1. Dark: #2a0a18 on #f1a6c0 = 9.49:1.
+   Both above WCAG AA 4.5:1. */
+.lab-nav a.lab-curriculum-btn {
+  background: #731d3c !important;
+  color: #ffffff !important;
+  border-color: #a98a56 !important;
+}
+:root[data-theme='dark'] .lab-nav a.lab-curriculum-btn,
+html[data-atheer-theme='dark'] .lab-nav a.lab-curriculum-btn {
+  background: #f1a6c0 !important;
+  color: #2a0a18 !important;
+  border-color: #f1a6c0 !important;
+}

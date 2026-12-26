@@ -26,5 +26,5 @@
 
 - إضافة بيانات الاستشهاد الأكاديمي في `CITATION.cff` باسم Atheer Mohammed Abdullah Qassim، مع DOI الخاص بـ ATHEER LABS وتوثيق الاعتماد على مشروع `pg-sandbox` مفتوح المصدر.
 - إضافة سجل التغييرات `CHANGELOG.md` لتوثيق تطور المعمل قبل الإصدار الرسمي `v1.0.0`.
-- تصحيحات توثيق (2026-12-26): توحيد ORCID المؤكد 0000-0003-4777-6546 وإضافة DOI الخاص بـ ATHEER LABS (10.5281/zenodo.25617623) في `README.md` و`RESEARCH.md`، وإضافة سطر حقوق إسهام أثير محمد عبدالله قاسم في `LICENSE` مع إبقاء حقوق `pg-sandbox` الأصلية.
+- تصحيحات توثيق (2026-12-26): توحيد ORCID المؤكد 0009-0007-0847-578X وإضافة DOI الخاص بـ ATHEER LABS (10.5281/zenodo.25617623) في `README.md` و`RESEARCH.md`، وإضافة سطر حقوق إسهام أثير محمد عبدالله قاسم في `LICENSE` مع إبقاء حقوق `pg-sandbox` الأصلية.
 - فك حظر النشر (2026-12-26): أُزيلت خطوة `unzip` من `.github/workflows/deploy.yml` ونجح نشر GitHub Pages بعدها، ثم حُذف `Atheer_SQL_Burgundy_Update.zip` من المستودع نهائيًا. وأُضيف `ci.yml` في اليوم نفسه ونجح تشغيله الثاني (CI run 2) بعد إصلاح سطر فحص ZIP.

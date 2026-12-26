@@ -386,9 +386,9 @@ setTimeout(add,1200);setTimeout(add,3500);
 (function(){function build(){if(!document.body||document.getElementById('atheerFeedbackBtns'))return;
 if(/classroom|certificate/.test(location.pathname))return;
 var d=document.createElement('div');d.id='atheerFeedbackBtns';d.dir='rtl';
-d.style.cssText='display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px auto;padding:16px;max-width:820px';
-d.innerHTML='<a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener" style="background:var(--lab-accent);color:var(--lab-primary);border:2px solid var(--lab-primary);border-radius:999px;padding:12px 22px;font:700 17px system-ui;text-decoration:none;min-height:48px;display:inline-flex;align-items:center">⭐ قيّم تجربتك</a>'
-+'<a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener" style="background:var(--lab-primary);color:#fff;border:2px solid var(--lab-accent);border-radius:999px;padding:12px 22px;font:700 17px system-ui;text-decoration:none;min-height:48px;display:inline-flex;align-items:center">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>';
+d.style.cssText='position:static;clear:both;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto calc(104px + env(safe-area-inset-bottom));padding:8px 12px;max-width:720px';
+d.innerHTML='<a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener" style="background:var(--lab-accent);color:var(--lab-primary);border:2px solid var(--lab-primary);border-radius:999px;padding:7px 14px;font:700 15px system-ui;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">⭐ قيّم تجربتك</a>'
++'<a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener" style="background:var(--lab-primary);color:#fff;border:2px solid var(--lab-accent);border-radius:999px;padding:7px 14px;font:700 15px system-ui;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>';
 document.body.appendChild(d);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();setTimeout(build,1200);})();
 /* ATHEER LABS details v1: home, how-to, font size, device progress */

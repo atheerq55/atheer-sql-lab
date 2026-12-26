@@ -527,10 +527,11 @@ export default function App() {
 
             <h3>٨) روابط المنصة وبقية المعامل</h3>
             <div className="lab-guide-links">
-              <a href="https://atheerq55.github.io/atheer-python-lab/home.html" target="_blank" rel="noopener noreferrer">منصة معامل أثير</a>
-              <a href="https://atheerq55.github.io/atheer-python-lab/" target="_blank" rel="noopener noreferrer">معمل Python</a>
-              <a href="https://atheerq55.github.io/atheer-python-lab/qudrat.html" target="_blank" rel="noopener noreferrer">تدريب القدرات</a>
-              <a href="https://atheerq55.github.io/atheer-python-lab/tachseeli.html" target="_blank" rel="noopener noreferrer">تدريب التحصيلي</a>
+              <a href="https://atheer-labs.com/" target="_blank" rel="noopener noreferrer">منصة معامل أثير</a>
+              <a href="https://atheer-labs.com/python.html" target="_blank" rel="noopener noreferrer">معمل Python</a>
+              <a href="https://atheer-labs.com/sql.html" target="_blank" rel="noopener noreferrer">معمل SQL</a>
+              <a href="https://atheer-labs.com/qudrat.html" target="_blank" rel="noopener noreferrer">تدريب القدرات</a>
+              <a href="https://atheer-labs.com/tachseeli.html" target="_blank" rel="noopener noreferrer">تدريب التحصيلي</a>
             </div>
           </section>
         </div>
