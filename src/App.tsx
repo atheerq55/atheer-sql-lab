@@ -821,7 +821,13 @@ export default function App() {
         </div>
       )}
 
-      <footer className="brand-footer" dir="rtl">© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />تطوير: Atheer Mohammed Abdullah Qassim</footer>
+      <footer className="brand-footer" dir="rtl">
+        <span>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />تطوير: Atheer Mohammed Abdullah Qassim</span>
+        <span className="brand-footer-links">
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener noreferrer">⭐ قيّم تجربتك</a>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener noreferrer">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>
+        </span>
+      </footer>
       {toast && <div className="toast">{toast}</div>}
     </div>
   )

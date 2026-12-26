@@ -816,6 +816,46 @@ table.grid .rownum { font-size: 12px; }
   padding: 8px 12px !important;
   max-width: 720px !important;
 }
+/* قيّم/إبلاغ live inside the lab footer (App.tsx .brand-footer-links), in
+   normal flow on their own line under the copyright — never floating over
+   the copyright line or the editor header. The footer's bottom padding
+   reserves the floating tools/details stack height so nothing covers it.
+   Contrast: light #ffffff on #731d3c = 10.66:1; dark #2a0a18 on
+   #f1a6c0 = 9.49:1 — both above WCAG AA 4.5:1. */
+.brand-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px calc(78px + env(safe-area-inset-bottom));
+}
+.brand-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 720px;
+}
+.brand-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 2px solid #a98a56;
+  border-radius: 999px;
+  background: #731d3c;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+}
+:root[data-theme='dark'] .brand-footer-links a,
+html[data-atheer-theme='dark'] .brand-footer-links a {
+  background: #f1a6c0;
+  color: #2a0a18;
+  border-color: #f1a6c0;
+}
 #atheerFeedbackBtns a {
   min-height: 44px !important;
   padding: 7px 14px !important;

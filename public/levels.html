@@ -8,15 +8,16 @@
   :root{--main:#6d1220;--main2:#8a1c2e;--bg:#faf1f2;--soft:#f6e3e6;--border:#e8ccd1;--text:#38121a;--muted:#8a5a63;--gold:#a98a56;--ok:#177245;--okbg:#e6f4ec;--warn:#9a6a00;--warnbg:#fdf3d7}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
-  header{background:#5c0e2e,var(--main2));color:#fff;padding:22px 16px;text-align:center}
-  header h1{margin:0 0 6px;font-size:26px}
+  header{background:#5c0e2e;color:#fff;padding:22px 16px;text-align:center}
+  header h1{margin:0 0 6px;font-size:26px;color:#ffffff!important}
+  @media (prefers-color-scheme:dark){header{background:#3d0a18}header h1{color:#ffffff!important}}
   header p{margin:0;opacity:.92;font-size:15px}
   main{max-width:860px;margin:0 auto;padding:16px 14px 48px}
   .progress{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px}
   .progress .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .stars{font-size:20px;color:var(--gold);letter-spacing:2px;word-break:break-all}
   .bar{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:10px}
-  .bar>div{height:100%;width:0;background:#5c0e2e,var(--main2));transition:width .4s}
+  .bar>div{height:100%;width:0;background:#5c0e2e;transition:width .4s}
   .reset{border:1px solid var(--border);background:#fff;color:var(--main);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
   h2.level{color:var(--main);margin:26px 4px 10px;font-size:21px}
   .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:none}

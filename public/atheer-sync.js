@@ -383,8 +383,14 @@ setTimeout(add,1200);setTimeout(add,3500);
 
 
 /* ATHEER FEEDBACK BUTTONS v1 */
-(function(){function build(){if(!document.body||document.getElementById('atheerFeedbackBtns'))return;
+(function(){var tries=0;function build(){if(!document.body||document.getElementById('atheerFeedbackBtns'))return;
 if(/classroom|certificate/.test(location.pathname))return;
+/* Main lab renders قيّم/إبلاغ inside its footer (.brand-footer-links);
+   never inject a second floating copy over the copyright/editor. If the
+   React app (#root) has not rendered its footer yet, wait briefly. */
+if(document.querySelector('.brand-footer-links'))return;
+if(document.getElementById('root')&&!document.querySelector('.brand-footer')){if(++tries<20)setTimeout(build,500);return;}
+if(document.querySelector('.brand-footer'))return;
 var d=document.createElement('div');d.id='atheerFeedbackBtns';d.dir='rtl';
 d.style.cssText='position:static;clear:both;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto calc(104px + env(safe-area-inset-bottom));padding:8px 12px;max-width:720px';
 d.innerHTML='<a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener" style="background:var(--lab-accent);color:var(--lab-primary);border:2px solid var(--lab-primary);border-radius:999px;padding:7px 14px;font:700 15px system-ui;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">⭐ قيّم تجربتك</a>'
