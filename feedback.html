@@ -6,14 +6,14 @@
 <title>التصحيح الفوري — معمل أثير SQL</title>
 <style>
   :root{
-    --burgundy:#6d1220; --burgundy-2:#8a1c2e; --gold:#b8862b; --gold-soft:#f3e5c3;
+    --burgundy:#6d1220; --burgundy-2:#8a1c2e; --gold:#a98a56; --gold-soft:#f3e5c3;
     --bg:#faf6ef; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58; --line:#e7dcc8;
     --ok:#1e7a3c; --ok-bg:#e7f4ea; --near:#9a6a00; --near-bg:#fdf3d7; --bad:#a11c2e; --bad-bg:#fbe9ec;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:19px;line-height:1.75}
-  header{background:linear-gradient(135deg,var(--burgundy),var(--burgundy-2));color:#fff;
+  header{background:#5c0e2e,var(--burgundy-2));color:#fff;
     padding:28px 20px 22px;text-align:center;border-bottom:4px solid var(--gold)}
   header .brand{letter-spacing:3px;color:var(--gold-soft);font-size:15px}
   header h1{margin:6px 0 4px;font-size:30px}
@@ -21,14 +21,14 @@
   main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
   .progress{background:var(--card);border:1px solid var(--line);border-radius:14px;
     padding:16px 18px;margin-bottom:22px;position:sticky;top:10px;z-index:5;
-    box-shadow:0 4px 14px rgba(109,18,32,.08)}
+    box-shadow:none}
   .progress .row{display:flex;justify-content:space-between;align-items:center;font-weight:700}
   .bar{height:14px;background:var(--gold-soft);border-radius:99px;margin-top:10px;overflow:hidden}
-  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--burgundy-2));
+  .bar>div{height:100%;width:0;background:#5c0e2e,var(--burgundy-2));
     border-radius:99px;transition:width .4s}
   h2.section{color:var(--burgundy);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:30px 0 16px}
   .ex{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:20px;margin-bottom:20px;box-shadow:0 3px 10px rgba(109,18,32,.05)}
+    padding:20px;margin-bottom:20px;box-shadow:none}
   .ex.solved{border-color:var(--ok)}
   .ex h3{margin:0 0 8px;font-size:22px;color:var(--burgundy)}
   .ex h3 .tick{display:none;color:var(--ok)}
@@ -57,7 +57,7 @@
 </head>
 <body>
 <header>
-  <img src="atheer-logo.svg" alt="شعار ATHEER LABS — معامل أثير" width="92" height="92" style="width:92px;height:92px;object-fit:contain;background:#0d1729;padding:3px;border:3px solid #d8b66b;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
+  <img src="atheer-logo.svg" alt="شعار ATHEER LABS — معامل أثير" width="92" height="92" style="width:92px;height:92px;object-fit:contain;background:#0d1729;padding:3px;border:3px solid #a98a56;border-radius:14px;box-shadow:none">
   <div class="brand">ATHEER LABS</div>
   <h1>معمل أثير SQL: التصحيح الفوري للتمارين</h1>
   <p>اكتب الحل واضغط «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a> · <a href="levels.html" style="color:#f3e5c3;font-weight:700">التمارين المتدرجة</a> · <a href="curriculum.html" style="color:#f3e5c3;font-weight:700">المنهج الشامل</a></p>

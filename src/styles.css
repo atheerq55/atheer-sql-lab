@@ -787,3 +787,19 @@ table.grid .rownum { font-size: 12px; }
   .lab-nav-icon { font-size: 21px; }
   .lab-nav-btn { min-height: 54px; }
 }
+
+/* Matte finish (Atheer request): flat calm surfaces, no gloss, gradients,
+   shiny gold or bright shadows. Run stays most prominent through size and
+   a flat matte burgundy with a muted sand frame, not shine. */
+:root, :root[data-theme='dark'] { --shadow: none; }
+.pane, .toast, .boot-card, .tools-actions, .lab-tools-menu, .lab-guide,
+.brand-image, .btn.primary.run-btn { box-shadow: none; }
+.brand-banner { background: #3d1226 !important; }
+.brand-image { border-color: #a98a56; }
+.btn.primary.run-btn { border-color: #a98a56; }
+.btn.primary.run-btn:hover:not(:disabled) { filter: none; background: #5c0e2e; border-color: #a98a56; }
+:root[data-theme='dark'] .btn.primary.run-btn:hover:not(:disabled) { background: #e58cab; }
+.btn:hover:not(:disabled) { filter: none; }
+.btn:active:not(:disabled) { filter: none; }
+.lab-guide-overlay, .boot-error { backdrop-filter: none; }
+.lab-guide-btn, .lab-tools-toggle { border-color: #a98a56; }
