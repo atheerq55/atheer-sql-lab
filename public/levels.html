@@ -65,43 +65,31 @@ var GUARD = ["__guard__", "استعلام SELECT واحد فقط دون أوام
 var EXERCISES = [
  // ---- SQL: مبتدئ ----
  {id:"sql-b1",track:"sql",level:0,title:"عرض كل الطلاب",prompt:"اكتب استعلامًا يعرض كل أعمدة جدول students.",starter:"",hint:"SELECT * FROM students;",
-  ref:"SELECT * FROM students",ordered:false,
-  checks:[GUARD,["select\\s+\\*","اختيار كل الأعمدة بـ *"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT * FROM students",ordered:false},
  {id:"sql-b2",track:"sql",level:0,title:"أعمدة محددة",prompt:"اعرض عمودي name و grade فقط من جدول students.",starter:"",hint:"اذكر العمودين بعد SELECT مفصولين بفاصلة.",
-  ref:"SELECT name, grade FROM students",ordered:false,
-  checks:[GUARD,["select\\s+name\\s*,\\s*grade","اختيار name و grade"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT name, grade FROM students",ordered:false},
  {id:"sql-b3",track:"sql",level:0,title:"تصفية الناجحين",prompt:"اعرض كل الطلاب الذين درجتهم grade أكبر من أو تساوي 60.",starter:"",hint:"أضف WHERE grade >= 60 — انتبه: الرقم 60 كاملًا، فالقيمة 600 نتيجة مختلفة.",
-  ref:"SELECT * FROM students WHERE grade >= 60",ordered:false,
-  checks:[GUARD,["from\\s+students\\b","من جدول students"],["where\\s+grade\\s*(>=\\s*60\\b|>\\s*59\\b)","شرط الدرجة 60 فأكثر"]]},
+  ref:"SELECT * FROM students WHERE grade >= 60",ordered:false},
  {id:"sql-b4",track:"sql",level:0,title:"ترتيب تنازلي",prompt:"اعرض الطلاب مرتبين من الأعلى درجة إلى الأقل.",starter:"",hint:"ORDER BY grade DESC.",
-  ref:"SELECT * FROM students ORDER BY grade DESC",ordered:true,
-  checks:[GUARD,["from\\s+students\\b","من جدول students"],["order\\s+by\\s+grade\\s+desc","الترتيب التنازلي حسب grade"]]},
+  ref:"SELECT * FROM students ORDER BY grade DESC",ordered:true},
  // ---- SQL: متوسط ----
  {id:"sql-m1",track:"sql",level:1,title:"عدّ الطلاب",prompt:"احسب عدد الطلاب في جدول students.",starter:"",hint:"استخدم COUNT(*).",
-  ref:"SELECT COUNT(*) FROM students",ordered:false,
-  checks:[GUARD,["count\\s*\\(\\s*\\*\\s*\\)","استخدام COUNT(*)"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT COUNT(*) FROM students",ordered:false},
  {id:"sql-m2",track:"sql",level:1,title:"متوسط الدرجات",prompt:"احسب متوسط درجات الطلاب وسمِّ الناتج avg_grade.",starter:"",hint:"AVG(grade) AS avg_grade.",
-  ref:"SELECT AVG(grade) AS avg_grade FROM students",ordered:false,
-  checks:[GUARD,["avg\\s*\\(\\s*grade\\s*\\)","متوسط grade"],["as\\s+avg_grade","تسمية الناتج avg_grade"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT AVG(grade) AS avg_grade FROM students",ordered:false},
  {id:"sql-m3",track:"sql",level:1,title:"عدد كل فصل",prompt:"اعرض كل فصل class وعدد طلابه.",starter:"",hint:"GROUP BY class مع COUNT(*).",
-  ref:"SELECT class, COUNT(*) FROM students GROUP BY class",ordered:false,
-  checks:[GUARD,["count\\s*\\(","عدّ الطلاب"],["group\\s+by\\s+class\\b","التجميع حسب class"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT class, COUNT(*) FROM students GROUP BY class",ordered:false},
  {id:"sql-m4",track:"sql",level:1,title:"أعلى خمسة",prompt:"اعرض أعلى خمسة طلاب درجة.",starter:"",hint:"ORDER BY grade DESC ثم LIMIT 5.",
-  ref:"SELECT * FROM students ORDER BY grade DESC LIMIT 5",ordered:true,
-  checks:[GUARD,["order\\s+by\\s+grade\\s+desc","الترتيب التنازلي"],["limit\\s+5\\b","تحديد خمسة صفوف"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT * FROM students ORDER BY grade DESC LIMIT 5",ordered:true},
  // ---- SQL: متقدم ----
  {id:"sql-a1",track:"sql",level:2,title:"ربط جدولين",prompt:"اعرض اسم الطالب واسم فصله بربط students مع classes على class_id.",starter:"",hint:"JOIN classes ON students.class_id = classes.id.",
-  ref:"SELECT students.name, classes.name FROM students JOIN classes ON students.class_id = classes.id",ordered:false,
-  checks:[GUARD,["join\\s+classes","ربط جدول classes"],["on\\s+\\w+\\.class_id\\s*=\\s*\\w+\\.id","شرط الربط على class_id"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT students.name, classes.name FROM students JOIN classes ON students.class_id = classes.id",ordered:false},
  {id:"sql-a2",track:"sql",level:2,title:"فصول متفوقة",prompt:"اعرض الفصول التي متوسط درجاتها أعلى من 80.",starter:"",hint:"GROUP BY class ثم HAVING AVG(grade) > 80.",
-  ref:"SELECT class FROM students GROUP BY class HAVING AVG(grade) > 80",ordered:false,
-  checks:[GUARD,["group\\s+by\\s+class\\b","التجميع حسب class"],["having\\s+avg\\s*\\(\\s*grade\\s*\\)\\s*>\\s*80\\b","شرط HAVING على المتوسط 80"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT class FROM students GROUP BY class HAVING AVG(grade) > 80",ordered:false},
  {id:"sql-a3",track:"sql",level:2,title:"فوق المتوسط",prompt:"اعرض الطلاب الذين درجتهم أعلى من متوسط كل الدرجات باستخدام استعلام فرعي.",starter:"",hint:"WHERE grade > (SELECT AVG(grade) FROM students).",
-  ref:"SELECT * FROM students WHERE grade > (SELECT AVG(grade) FROM students)",ordered:false,
-  checks:[GUARD,["where\\s+grade\\s*>\\s*\\(\\s*select\\s+avg\\s*\\(\\s*grade\\s*\\)","مقارنة بمتوسط استعلام فرعي"],["from\\s+students\\b","من جدول students"]]},
+  ref:"SELECT * FROM students WHERE grade > (SELECT AVG(grade) FROM students)",ordered:false},
  {id:"sql-a4",track:"sql",level:2,title:"تصنيف الدرجات",prompt:"اعرض الاسم وتصنيفًا: «ممتاز» لمن درجته 90 فأكثر وإلا «جيد» باستخدام CASE.",starter:"",hint:"CASE WHEN grade >= 90 THEN 'ممتاز' ELSE 'جيد' END.",
-  ref:"SELECT name, CASE WHEN grade >= 90 THEN 'ممتاز' ELSE 'جيد' END FROM students",ordered:false,
-  checks:[GUARD,["case\\s+when\\s+grade\\s*>=\\s*90\\b","بداية CASE بشرط 90"],["then","فرع THEN"],["else","فرع ELSE"],["end","إغلاق CASE بـ END"],["from\\s+students\\b","من جدول students"]]}
+  ref:"SELECT name, CASE WHEN grade >= 90 THEN 'ممتاز' ELSE 'جيد' END FROM students",ordered:false}
 ];
 function cleanSql(code){
   return (code||"")
@@ -117,15 +105,6 @@ function guardOk(code){
   if(!/^select\b/.test(stmts[0])) return false;
   if(/\b(insert|update|delete|drop|alter|create|truncate|grant|replace|merge|into)\b/.test(stmts[0])) return false;
   return true;
-}
-function checkAnswer(ex, code){
-  var missing = [];
-  if(!code || !code.trim()) return {ok:false, missing:["اكتب إجابتك أولًا"]};
-  ex.checks.forEach(function(c){
-    if(c[0] === "__guard__"){ if(!guardOk(code)) missing.push(c[1]); return; }
-    if(!new RegExp(c[0], "i").test(code)) missing.push(c[1]);
-  });
-  return {ok: missing.length === 0, missing: missing};
 }
 function canonVal(v){
   if(v === null || v === undefined) return "∅";
@@ -339,14 +318,10 @@ if (typeof document !== "undefined") {
               msg.textContent = "قريب! استعلامك يعمل لكن نتيجته تختلف عن المطلوب (نتيجتك: " + v.got + " صف، والمطلوب: " + v.want + " صف). راجع الشرط والقيم الرقمية حرفيًا.";
             }
           }catch(err){
-            /* Engine unreachable: fall back to strict code checks. */
-            var r = checkAnswer(ex, code);
-            if(r.ok){
-              markOk("أحسنت! إجابة صحيحة ⭐ (تحقق احتياطي بعناصر الكود — تعذّر الوصول لمحرك التنفيذ).");
-            } else {
-              msg.className = "msg part";
-              msg.textContent = "تعذّر التحقق بالتنفيذ الآن. وبالفحص الاحتياطي ينقصك: " + r.missing.join("، ") + ".";
-            }
+            /* Engine unreachable: execution-only grading — no star is awarded
+               without actually running the query. Ask the student to retry. */
+            msg.className = "msg part";
+            msg.textContent = "تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب أي نجمة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
           } finally {
             checkBtn.disabled = false;
           }

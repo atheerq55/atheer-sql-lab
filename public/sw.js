@@ -2,7 +2,7 @@
    عند التثبيت: يخزّن صفحة المعمل وملفات البناء (JS/CSS/WASM/بيانات المحرك)
    المستخرجة من فهرس الصفحة، ليعمل SQL دون إنترنت بعد أول زيارة ناجحة. */
 'use strict';
-var CACHE='atheer-sql-v22';
+var CACHE='atheer-sql-v23';
 function putAll(cache, urls){
   return Promise.all(urls.map(function(a){
     return fetch(a,{cache:'reload'}).then(function(r){return r&&r.ok?cache.put(a,r):null}).catch(function(){});

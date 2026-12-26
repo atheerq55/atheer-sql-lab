@@ -72,10 +72,12 @@
 
 <script>
 /*__CHECKER_START__*/
-function norm(s){return (s||"").replace(/\s+/g," ").trim();}
-function low(s){return norm(s).toLowerCase();}
-/* Strip string literals and comments so keyword guards cannot be fooled or
-   falsely triggered by text inside quotes. */
+/* Execution-based grading (round: no textual matching anywhere).
+   The student's query is executed on the real lab engine through a
+   same-origin bridge, and its RESULT is compared with the expected
+   result of reference queries. Equivalent formulations and aliases
+   pass because values are compared, not code text. A pre-execution
+   guard only blocks non-SELECT input for safety; it never awards. */
 function cleanSql(code){
   return (code||"")
     .replace(/'(?:[^']|'')*'/g,"''")
@@ -83,67 +85,136 @@ function cleanSql(code){
     .replace(/--[^\n]*/g," ")
     .replace(/\/\*[\s\S]*?\*\//g," ");
 }
-function ctxOf(code){
-  var c=low(cleanSql(code));
-  var stmts=c.split(";").map(function(x){return x.trim();}).filter(Boolean);
-  return {s:low(code), c:c, stmts:stmts,
-    singleSelect: stmts.length===1 && /^select\b/.test(stmts[0]),
-    hasDml: /\b(insert|update|delete|drop|alter|create|truncate|grant|replace|merge)\b/.test(c)};
+function guardOk(code){
+  var c = cleanSql(code).toLowerCase();
+  var stmts = c.split(";").map(function(x){return x.trim();}).filter(Boolean);
+  if(stmts.length !== 1) return false;
+  if(!/^select\b/.test(stmts[0])) return false;
+  if(/\b(insert|update|delete|drop|alter|create|truncate|grant|replace|merge|into)\b/.test(stmts[0])) return false;
+  return true;
 }
-function selectList(ctx){
-  var m=ctx.c.match(/^select\s+([\s\S]*?)\s+from\s+/);
-  return m?m[1]:"";
+function canonVal(v){
+  if(v === null || v === undefined) return "∅";
+  if(typeof v === "number") return "n:" + v;
+  return "s:" + String(v);
 }
-function fromPart(ctx){
-  var i=ctx.c.indexOf(" from ");
-  return i>=0?ctx.c.slice(i):"";
+function canonRows(rows){
+  return (rows || []).map(function(r){ return r.map(canonVal).join("¦"); });
+}
+function sameMultiset(a, b){
+  var x = canonRows(a).sort(), y = canonRows(b).sort();
+  if(x.length !== y.length) return false;
+  for(var i=0;i<x.length;i++) if(x[i] !== y[i]) return false;
+  return true;
+}
+function sameOrdered(a, b){
+  var x = canonRows(a), y = canonRows(b);
+  if(x.length !== y.length) return false;
+  for(var i=0;i<x.length;i++) if(x[i] !== y[i]) return false;
+  return true;
+}
+function secondColDesc(rows){
+  for(var i=1;i<(rows||[]).length;i++){
+    if(Number(rows[i][1]) > Number(rows[i-1][1])) return false;
+  }
+  return true;
 }
 var EXERCISES=[
  {id:"sql1",section:"تمارين SQL",title:"1. العرض والفرز",
   q:"اعرض كل أعمدة جدول <code>users</code> مرتبة حسب الاسم.",
   starter:"",
   hint:"كل الأعمدة تعني نجمة بعد SELECT، والترتيب يكون بعبارة ORDER BY يتبعها عمود الاسم.",
-  checks:[
-   {label:"استعلام SELECT واحد فقط دون أوامر إضافية",test:function(c,x){return x.singleSelect&&!x.hasDml;}},
-   {label:"اختيار كل الأعمدة بـSELECT * أو سردها كاملة",test:function(c,x){var l=selectList(x);if(l==="*")return true;var cols=["id","name","username","email","city_id","created_at"];var got=l.split(",").map(function(v){return v.trim().replace(/^(users\.)/,"");});return got.length===cols.length&&cols.every(function(col){return got.indexOf(col)>=0;});}},
-   {label:"من جدول users وحده دون ربط أو تصفية",test:function(c,x){var f=fromPart(x);return /^ from\s+users\b/.test(f)&&!/\bjoin\b/.test(f)&&!/\bwhere\b/.test(f);}},
-   {label:"الترتيب بـORDER BY حسب الاسم",test:function(c,x){return /order\s+by\s+(users\.)?(name|username)\s*(asc|desc)?\s*$/.test(x.c.replace(/;\s*$/,""));}}
-  ]},
+  compare:"ordered",
+  refs:["SELECT * FROM users ORDER BY name"],
+  expect:"كل أعمدة users وكل صفوفها، مرتبة تصاعديًا حسب عمود الاسم name."},
  {id:"sql2",section:"تمارين SQL",title:"2. التجميع",
   q:"احسب عدد المستخدمين في كل مدينة من جدول <code>users</code> بـ<code>GROUP BY</code>، ورتّب النتيجة تنازليًا حسب العدد.",
   starter:"",
   hint:"العدد يكون بـCOUNT، والتجميع حسب عمود المدينة، والترتيب التنازلي يحتاج DESC بعد ORDER BY على العدد نفسه.",
-  checks:[
-   {label:"استعلام SELECT واحد فقط دون أوامر إضافية",test:function(c,x){return x.singleSelect&&!x.hasDml;}},
-   {label:"عرض المدينة وعدّ المستخدمين بـCOUNT في قائمة الاختيار",test:function(c,x){var l=selectList(x);return /count\s*\(/.test(l)&&/\bcity(_id)?\b/.test(l);}},
-   {label:"من جدول users وحده",test:function(c,x){var f=fromPart(x);return /^ from\s+users\b/.test(f)&&!/\bjoin\b/.test(f)&&!/,/.test(f.split(" where ")[0].split(" group ")[0]);}},
-   {label:"التجميع حسب المدينة بـGROUP BY",test:function(c,x){return /group\s+by\s+(users\.)?city(_id)?\b/.test(x.c);}},
-   {label:"ترتيب تنازلي حسب العدد نفسه بـORDER BY ... DESC",test:function(c,x){var l=selectList(x);var am=l.match(/count\s*\([^)]*\)\s*(?:as\s+)?(\w+)/);var alias=am?am[1]:null;var tail=x.c.replace(/;\s*$/,"");if(/order\s+by\s+count\s*\([^)]*\)\s+desc\s*$/.test(tail))return true;if(/order\s+by\s+2\s+desc\s*$/.test(tail))return true;if(alias&&new RegExp("order\\s+by\\s+"+alias+"\\s+desc\\s*$").test(tail))return true;return false;}}
-  ]},
+  compare:"desc2",
+  refs:[
+    "SELECT city_id, COUNT(*) FROM users GROUP BY city_id ORDER BY COUNT(*) DESC",
+    "SELECT cities.name, COUNT(*) FROM users JOIN cities ON cities.id = users.city_id GROUP BY cities.name ORDER BY COUNT(*) DESC"
+  ],
+  expect:"صف لكل مدينة: المدينة (رقمها city_id أو اسمها من جدول cities) وبجانبه عدد مستخدميها، مرتبًا من الأكبر عددًا إلى الأصغر."},
  {id:"sql3",section:"تمارين SQL",title:"3. التصفية بعد التجميع",
   q:"اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code>.",
   starter:"",
   hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّع حسب المستخدم، ثم صفِّ العدد بـHAVING لا بـWHERE.",
-  checks:[
-   {label:"استعلام SELECT واحد فقط دون أوامر إضافية",test:function(c,x){return x.singleSelect&&!x.hasDml;}},
-   {label:"ربط photos مع users بـJOIN أو بفاصلة",test:function(c,x){return /join\s+photos\b/.test(x.c)||(/from\s+users\b/.test(x.c)&&/,\s*photos\b/.test(x.c));}},
-   {label:"شرط الربط الصحيح: users.id = photos.user_id",test:function(c,x){return /((users|u)\s*\.\s*id\s*=\s*(photos|p)\s*\.\s*user_id)|((photos|p)\s*\.\s*user_id\s*=\s*(users|u)\s*\.\s*id)/.test(x.c);}},
-   {label:"التجميع حسب معرّف المستخدم بـGROUP BY",test:function(c,x){var g=(x.c.match(/group\s+by\s+([^;]+?)(having|order\s+by|limit|$)/)||[])[1]||"";if(/username|\bname\b/.test(g))return false;return /((users|u)\s*\.\s*id\b)|((photos|p)\s*\.\s*user_id\b)|(\buser_id\b)/.test(g);}},
-   {label:"تصفية العدد بأكثر من 3 بـHAVING COUNT",test:function(c,x){return /having\s+count\s*\([^)]*\)\s*>\s*3\b/.test(x.c)||/having\s+count\s*\([^)]*\)\s*>=\s*4\b/.test(x.c);}}
-  ]}
+  compare:"multiset",
+  refs:[
+    "SELECT users.id FROM users JOIN photos ON photos.user_id = users.id GROUP BY users.id HAVING COUNT(photos.id) > 3",
+    "SELECT users.username FROM users JOIN photos ON photos.user_id = users.id GROUP BY users.username HAVING COUNT(photos.id) > 3",
+    "SELECT users.name FROM users JOIN photos ON photos.user_id = users.id GROUP BY users.name HAVING COUNT(photos.id) > 3"
+  ],
+  expect:"عمود واحد فقط فيه المستخدمون الذين عدد صورهم أكبر من 3 (معرّف المستخدم أو اسمه)."}
 ];
-
-function gradeExercise(ex,code){
-  var missing=[],passed=0;
-  var x=ctxOf(code||"");
-  ex.checks.forEach(function(ch){
-    var ok=false;
-    try{ok=!!ch.test(code||"",x);}catch(e){ok=false;}
-    if(ok){passed++;}else{missing.push(ch.label);}
+/* ===== Execution bridge: run SQL on the real lab engine (same-origin iframe) ===== */
+var bridgeFrame = null, bridgeSeq = 0, bridgePending = {};
+function bridgeEnsure(){
+  if(bridgeFrame) return bridgeFrame;
+  bridgeFrame = document.createElement("iframe");
+  bridgeFrame.src = "./";
+  bridgeFrame.style.display = "none";
+  bridgeFrame.setAttribute("aria-hidden","true");
+  document.body.appendChild(bridgeFrame);
+  window.addEventListener("message", function(e){
+    if(e.origin !== location.origin) return;
+    var d = e.data || {};
+    if(d.type !== "atheer-verify-result" || !bridgePending[d.id]) return;
+    var p = bridgePending[d.id]; delete bridgePending[d.id];
+    if(d.ok) p.resolve(d.rows || []); else p.reject(new Error(d.error || "خطأ في التنفيذ"));
   });
-  var total=ex.checks.length;
-  var status = passed===total ? "ok" : (passed>=Math.ceil(total/2) && norm(code) ? "near" : "bad");
-  return {status:status,passed:passed,total:total,missing:missing};
+  return bridgeFrame;
+}
+function bridgeRun(sql, timeoutMs){
+  bridgeEnsure();
+  return new Promise(function(resolve, reject){
+    var id = "v" + (++bridgeSeq) + "-" + Date.now();
+    var timer = setTimeout(function(){
+      delete bridgePending[id];
+      reject(new Error("انتهت مهلة التحقق"));
+    }, timeoutMs || 30000);
+    bridgePending[id] = {
+      resolve: function(rows){ clearTimeout(timer); resolve(rows); },
+      reject: function(err){ clearTimeout(timer); reject(err); }
+    };
+    var post = function(){
+      try{ bridgeFrame.contentWindow.postMessage({type:"atheer-verify-sql", id:id, sql:sql}, location.origin); }
+      catch(e){ clearTimeout(timer); delete bridgePending[id]; reject(e); }
+    };
+    if(bridgeFrame.contentWindow && bridgeFrame.dataset.ready === "1") post();
+    else {
+      var tries = 0;
+      var iv = setInterval(function(){
+        tries++;
+        if(!bridgePending[id]){ clearInterval(iv); return; }
+        post();
+        if(tries > 40){ clearInterval(iv); }
+      }, 700);
+      bridgeFrame.onload = function(){ bridgeFrame.dataset.ready = "1"; post(); };
+    }
+  });
+}
+var bridgeWarm = false;
+async function verifyByExecution(ex, code){
+  if(!guardOk(code)) return {ok:false, reason:"guard"};
+  var timeout = bridgeWarm ? 30000 : 90000;
+  var stuRows;
+  var refSets = [];
+  for(var i=0;i<ex.refs.length;i++){
+    refSets.push(await bridgeRun(ex.refs[i], timeout));
+  }
+  bridgeWarm = true;
+  try{ stuRows = await bridgeRun(code, 30000); }
+  catch(e){ return {ok:false, reason:"exec", error:(e && e.message) || ""}; }
+  for(var j=0;j<refSets.length;j++){
+    var ref = refSets[j];
+    if(ex.compare === "ordered" && sameOrdered(stuRows, ref)) return {ok:true};
+    if(ex.compare === "multiset" && sameMultiset(stuRows, ref)) return {ok:true};
+    if(ex.compare === "desc2" && sameMultiset(stuRows, ref) && secondColDesc(stuRows)) return {ok:true};
+  }
+  return {ok:false, reason:"diff", got: stuRows.length, want: refSets[0].length};
 }
 /*__CHECKER_END__*/
 
@@ -201,22 +272,45 @@ function build(){
     var fb=document.createElement("div");fb.className="feedback";card.appendChild(fb);
     var hint=document.createElement("div");hint.className="hint";hint.textContent="💡 "+ex.hint;card.appendChild(hint);
     hintBtn.onclick=function(){hint.classList.toggle("show");};
-    checkBtn.onclick=function(){
-      var r=gradeExercise(ex,ta.value);
-      fb.className="feedback "+r.status;
-      if(r.status==="ok"){
-        fb.innerHTML="✅ <b>صح، أحسنت!</b> حلك مكتمل العناصر ("+r.passed+" من "+r.total+").";
-        if(!solved[ex.id]){logProgress(ex);}
-        solved[ex.id]=true;card.classList.add("solved");
-      }else{
-        var head=r.status==="near"
-          ? "🟡 <b>قريب!</b> أُنجز "+r.passed+" من "+r.total+" عناصر. باقي عليك:"
-          : "🔴 <b>لسا ما اكتمل الحل</b> ("+r.passed+" من "+r.total+"). ركّز على:";
-        fb.innerHTML=head+"<ul>"+r.missing.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ul>";
-        solved[ex.id]=false;card.classList.remove("solved");
+    checkBtn.onclick=async function(){
+      var code=ta.value;
+      drafts[ex.id]=code;saveState();
+      if(!code.trim()){
+        fb.className="feedback bad";
+        fb.innerHTML="🔴 <b>اكتب إجابتك أولًا</b> ثم اضغط تحقق.";
+        return;
       }
-      drafts[ex.id]=ta.value;saveState();
-      updateProgress();
+      checkBtn.disabled=true;
+      fb.className="feedback";
+      fb.innerHTML="⏳ جارٍ تنفيذ استعلامك على قاعدة البيانات ومقارنة النتيجة…";
+      try{
+        var v=await verifyByExecution(ex,code);
+        if(v.ok){
+          fb.className="feedback ok";
+          fb.innerHTML="✅ <b>صح، أحسنت!</b> ناتج استعلامك يطابق الناتج الصحيح تمامًا.";
+          if(!solved[ex.id]){logProgress(ex);}
+          solved[ex.id]=true;card.classList.add("solved");
+        }else if(v.reason==="guard"){
+          fb.className="feedback bad";
+          fb.innerHTML="🔴 <b>مطلوب استعلام SELECT واحد فقط</b>، دون أي أوامر إضافية أو أوامر تعديل.";
+          solved[ex.id]=false;card.classList.remove("solved");
+        }else if(v.reason==="exec"){
+          fb.className="feedback bad";
+          fb.innerHTML="🔴 <b>استعلامك فيه خطأ يمنع تنفيذه.</b> راجع الصياغة: أسماء الجداول والأعمدة والفواصل وعلامات التنصيص."+(v.error?"<br>تفاصيل المحرك: "+v.error:"");
+          solved[ex.id]=false;card.classList.remove("solved");
+        }else{
+          fb.className="feedback near";
+          fb.innerHTML="🟡 <b>قريب!</b> استعلامك يعمل لكن نتيجته لا تطابق المطلوب (نتيجتك: "+v.got+" صف، والمطلوب: "+v.want+" صف).<br>الناتج المتوقع: "+ex.expect;
+          solved[ex.id]=false;card.classList.remove("solved");
+        }
+      }catch(err){
+        fb.className="feedback near";
+        fb.innerHTML="🟡 تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب النتيجة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
+      }finally{
+        checkBtn.disabled=false;
+        saveState();
+        updateProgress();
+      }
     };
     app.appendChild(card);
   });
