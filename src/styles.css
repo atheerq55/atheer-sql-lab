@@ -594,6 +594,14 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
   text-decoration: none; text-align: center; cursor: pointer;
 }
 .lab-nav-btn:active { background: #731d3c; color: #fff; }
+.lab-tools-toggle { flex: 0 0 auto; background: #731d3c; color: #fff; min-width: 130px; }
+.lab-tools-menu {
+  flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px; background: var(--panel); border: 2px solid #731d3c;
+  border-radius: 14px; box-shadow: 0 12px 26px rgba(92, 14, 46, .18);
+}
+.lab-tools-menu .lab-nav-btn { flex: 0 0 auto; width: 100%; box-sizing: border-box; justify-content: flex-start; min-height: 52px; }
+:root[data-theme='dark'] .lab-tools-menu { background: #39242f; border-color: #f1a6c0; }
 .lab-nav-btn:focus-visible { outline: 2px solid #b78d48; outline-offset: 2px; }
 .lab-nav-feedback { background: #731d3c; color: #fff; }
 .lab-help {

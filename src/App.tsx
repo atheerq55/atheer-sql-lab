@@ -149,6 +149,7 @@ export default function App() {
   const [bootError, setBootError] = useState<string | null>(null)
   const [boot, setBoot] = useState<BootProgress | null>(null)
   const [showHelp, setShowHelp] = useState(false)
+  const [showTools, setShowTools] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -330,40 +331,54 @@ export default function App() {
       <nav className="lab-nav" aria-label="روابط المعمل" dir="rtl">
         <button
           type="button"
-          className="lab-nav-btn"
-          aria-expanded={showHelp}
-          onClick={() => setShowHelp((v) => !v)}
+          className="lab-nav-btn lab-tools-toggle"
+          aria-expanded={showTools}
+          onClick={() => setShowTools((v) => !v)}
         >
-          طريقة الاستخدام والمميزات
+          🧰 أدوات {showTools ? '▴' : '▾'}
         </button>
-        <a
-          className="lab-nav-btn"
-          href="curriculum.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          المنهج الشامل
-        </a>
-        <a
-          className="lab-nav-btn"
-          href="exercises.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          التمارين
-        </a>
-        <a className="lab-nav-btn lab-nav-feedback" href="feedback.html" target="_blank" rel="noopener noreferrer">
-          التصحيح الفوري
-        </a>
-        <a className="lab-nav-btn" href="errors.html" target="_blank" rel="noopener noreferrer">
-          شرح الأخطاء
-        </a>
-        <a className="lab-nav-btn" href="levels.html" target="_blank" rel="noopener noreferrer">
-          التمارين المتدرجة
-        </a>
-        <a className="lab-nav-btn" href="datasets/" target="_blank" rel="noopener noreferrer">
-          بيانات التدريب
-        </a>
+        {showTools && (
+          <div className="lab-tools-menu">
+            <button
+              type="button"
+              className="lab-nav-btn"
+              aria-expanded={showHelp}
+              onClick={() => { setShowHelp((v) => !v); setShowTools(false) }}
+            >
+              طريقة الاستخدام والمميزات
+            </button>
+            <a
+              className="lab-nav-btn"
+              href="curriculum.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setShowTools(false)}
+            >
+              المنهج الشامل
+            </a>
+            <a
+              className="lab-nav-btn"
+              href="exercises.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setShowTools(false)}
+            >
+              التمارين
+            </a>
+            <a className="lab-nav-btn lab-nav-feedback" href="feedback.html" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
+              التصحيح الفوري
+            </a>
+            <a className="lab-nav-btn" href="errors.html" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
+              شرح الأخطاء
+            </a>
+            <a className="lab-nav-btn" href="levels.html" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
+              التمارين المتدرجة
+            </a>
+            <a className="lab-nav-btn" href="datasets/" target="_blank" rel="noopener noreferrer" onClick={() => setShowTools(false)}>
+              بيانات التدريب
+            </a>
+          </div>
+        )}
       </nav>
       {showHelp && (
         <section className="lab-help" dir="rtl" aria-label="طريقة الاستخدام والمميزات">
