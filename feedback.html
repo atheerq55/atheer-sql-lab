@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التصحيح الفوري — معمل أثير SQL</title>
+<style>
+  :root{
+    --burgundy:#6d1220; --burgundy-2:#8a1c2e; --gold:#b8862b; --gold-soft:#f3e5c3;
+    --bg:#faf6ef; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58; --line:#e7dcc8;
+    --ok:#1e7a3c; --ok-bg:#e7f4ea; --near:#9a6a00; --near-bg:#fdf3d7; --bad:#a11c2e; --bad-bg:#fbe9ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:19px;line-height:1.75}
+  header{background:linear-gradient(135deg,var(--burgundy),var(--burgundy-2));color:#fff;
+    padding:28px 20px 22px;text-align:center;border-bottom:4px solid var(--gold)}
+  header .brand{letter-spacing:3px;color:var(--gold-soft);font-size:15px}
+  header h1{margin:6px 0 4px;font-size:30px}
+  header p{margin:0;color:#f0dcc8;font-size:17px}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  .progress{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:22px;position:sticky;top:10px;z-index:5;
+    box-shadow:0 4px 14px rgba(109,18,32,.08)}
+  .progress .row{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .bar{height:14px;background:var(--gold-soft);border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--burgundy-2));
+    border-radius:99px;transition:width .4s}
+  h2.section{color:var(--burgundy);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:30px 0 16px}
+  .ex{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px;margin-bottom:20px;box-shadow:0 3px 10px rgba(109,18,32,.05)}
+  .ex.solved{border-color:var(--ok)}
+  .ex h3{margin:0 0 8px;font-size:22px;color:var(--burgundy)}
+  .ex h3 .tick{display:none;color:var(--ok)}
+  .ex.solved h3 .tick{display:inline}
+  .ex p{margin:6px 0 12px}
+  code{background:var(--gold-soft);padding:1px 7px;border-radius:6px;font-size:17px;direction:ltr;unicode-bidi:embed}
+  textarea{width:100%;min-height:130px;direction:ltr;text-align:left;
+    font-family:Consolas,"Courier New",monospace;font-size:17px;line-height:1.6;
+    border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fffdf8;color:var(--ink)}
+  textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:9px 26px;cursor:pointer;border:1.5px solid var(--burgundy)}
+  .check{background:var(--burgundy);color:#fff}
+  .check:hover{background:var(--burgundy-2)}
+  .hintb{background:#fff;color:var(--burgundy)}
+  .hintb:hover{background:var(--gold-soft)}
+  .feedback{display:none;margin-top:14px;border-radius:12px;padding:13px 16px;font-size:18px}
+  .feedback.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+  .feedback.near{display:block;background:var(--near-bg);color:var(--near);border:1px solid var(--near)}
+  .feedback.bad{display:block;background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+  .feedback ul{margin:6px 0 0;padding-inline-start:22px}
+  .hint{display:none;margin-top:12px;background:var(--gold-soft);border-radius:12px;padding:12px 16px}
+  .hint.show{display:block}
+  footer{text-align:center;color:var(--muted);font-size:16px;padding:0 16px 34px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ATHEER LABS</div>
+  <h1>معمل أثير SQL: التصحيح الفوري للتمارين</h1>
+  <p>اكتب الحل واضغط «تحقق» لتصلك تغذية راجعة فورية دون إظهار الحل كاملًا</p><p style="margin-top:10px"><a href="https://atheerq55.github.io/atheer-sql-lab/" style="color:#f3e5c3;font-weight:700">↩ الرجوع إلى معمل SQL</a> · <a href="levels.html" style="color:#f3e5c3;font-weight:700">التمارين المتدرجة</a> · <a href="curriculum.html" style="color:#f3e5c3;font-weight:700">المنهج الشامل</a></p>
+</header>
+<main>
+  <div class="progress">
+    <div class="row"><span>تقدمك</span><span id="counter">أُنجز 0 من 3 تمارين</span></div>
+    <div class="bar"><div id="barfill"></div></div>
+  </div>
+  <div id="app"></div>
+</main>
+<footer>إعداد: أثير محمد عبدالله قاسم — <a href="https://atheerq55.github.io/atheer-sql-lab/">الرجوع إلى معمل SQL</a></footer>
+
+<script>
+/*__CHECKER_START__*/
+/* Execution-based grading (round: no textual matching anywhere).
+   The student's query is executed on the real lab engine through a
+   same-origin bridge, and its RESULT is compared with the expected
+   result of reference queries. Equivalent formulations and aliases
+   pass because values are compared, not code text. A pre-execution
+   guard only blocks non-SELECT input for safety; it never awards. */
+function cleanSql(code){
+  return (code||"")
+    .replace(/'(?:[^']|'')*'/g,"''")
+    .replace(/"(?:[^"]|"")*"/g,'""')
+    .replace(/--[^\n]*/g," ")
+    .replace(/\/\*[\s\S]*?\*\//g," ");
+}
+function guardOk(code){
+  var c = cleanSql(code).toLowerCase();
+  var stmts = c.split(";").map(function(x){return x.trim();}).filter(Boolean);
+  if(stmts.length !== 1) return false;
+  if(!/^select\b/.test(stmts[0])) return false;
+  if(/\b(insert|update|delete|drop|alter|create|truncate|grant|replace|merge|into)\b/.test(stmts[0])) return false;
+  return true;
+}
+function canonVal(v){
+  if(v === null || v === undefined) return "∅";
+  if(typeof v === "number") return "n:" + v;
+  return "s:" + String(v);
+}
+function canonRows(rows){
+  return (rows || []).map(function(r){ return r.map(canonVal).join("¦"); });
+}
+function sameMultiset(a, b){
+  var x = canonRows(a).sort(), y = canonRows(b).sort();
+  if(x.length !== y.length) return false;
+  for(var i=0;i<x.length;i++) if(x[i] !== y[i]) return false;
+  return true;
+}
+function sameOrdered(a, b){
+  var x = canonRows(a), y = canonRows(b);
+  if(x.length !== y.length) return false;
+  for(var i=0;i<x.length;i++) if(x[i] !== y[i]) return false;
+  return true;
+}
+function secondColDesc(rows){
+  for(var i=1;i<(rows||[]).length;i++){
+    if(Number(rows[i][1]) > Number(rows[i-1][1])) return false;
+  }
+  return true;
+}
+var EXERCISES=[
+ {id:"sql1",section:"تمارين SQL",title:"1. العرض والفرز",
+  q:"اعرض كل أعمدة جدول <code>users</code> مرتبة حسب الاسم.",
+  starter:"",
+  hint:"كل الأعمدة تعني نجمة بعد SELECT، والترتيب يكون بعبارة ORDER BY يتبعها عمود الاسم.",
+  compare:"ordered",
+  refs:["SELECT * FROM users ORDER BY name"],
+  expect:"كل أعمدة users وكل صفوفها، مرتبة تصاعديًا حسب عمود الاسم name."},
+ {id:"sql2",section:"تمارين SQL",title:"2. التجميع",
+  q:"احسب عدد المستخدمين في كل مدينة من جدول <code>users</code> بـ<code>GROUP BY</code>، ورتّب النتيجة تنازليًا حسب العدد.",
+  starter:"",
+  hint:"العدد يكون بـCOUNT، والتجميع حسب عمود المدينة، والترتيب التنازلي يحتاج DESC بعد ORDER BY على العدد نفسه.",
+  compare:"desc2",
+  refs:[
+    "SELECT city_id, COUNT(*) FROM users GROUP BY city_id ORDER BY COUNT(*) DESC",
+    "SELECT cities.name, COUNT(*) FROM users JOIN cities ON cities.id = users.city_id GROUP BY cities.name ORDER BY COUNT(*) DESC"
+  ],
+  expect:"صف لكل مدينة: المدينة (رقمها city_id أو اسمها من جدول cities) وبجانبه عدد مستخدميها، مرتبًا من الأكبر عددًا إلى الأصغر."},
+ {id:"sql3",section:"تمارين SQL",title:"3. التصفية بعد التجميع",
+  q:"اعرض المستخدمين الذين لديهم أكثر من ثلاث صور، باستخدام <code>HAVING</code> وربط جدولَي <code>users</code> و<code>photos</code> — والمطلوب عرض <b>عمود واحد فقط</b> (معرّف المستخدم أو اسمه) دون أي أعمدة إضافية.",
+  starter:"",
+  hint:"اربط الجدولين بـJOIN على مفتاح المستخدم، وجمّع حسب المستخدم، ثم صفِّ العدد بـHAVING لا بـWHERE.",
+  compare:"multiset",
+  refs:[
+    "SELECT users.id FROM users JOIN photos ON photos.user_id = users.id GROUP BY users.id HAVING COUNT(photos.id) > 3",
+    "SELECT users.username FROM users JOIN photos ON photos.user_id = users.id GROUP BY users.username HAVING COUNT(photos.id) > 3",
+    "SELECT users.name FROM users JOIN photos ON photos.user_id = users.id GROUP BY users.name HAVING COUNT(photos.id) > 3"
+  ],
+  expect:"عمود واحد فقط فيه المستخدمون الذين عدد صورهم أكبر من 3 (معرّف المستخدم أو اسمه)."}
+];
+/* ===== Execution bridge: run SQL on the real lab engine (same-origin iframe) ===== */
+var bridgeFrame = null, bridgeSeq = 0, bridgePending = {};
+function bridgeEnsure(){
+  if(bridgeFrame) return bridgeFrame;
+  bridgeFrame = document.createElement("iframe");
+  // ?engine=memory: the verification instance must boot a private in-memory
+  // engine (same seed) and never join the persistent PGlite leader election —
+  // a second persistent instance is what caused "Leader changed" failures.
+  bridgeFrame.src = "./?engine=memory";
+  bridgeFrame.style.display = "none";
+  bridgeFrame.setAttribute("aria-hidden","true");
+  document.body.appendChild(bridgeFrame);
+  window.addEventListener("message", function(e){
+    if(e.origin !== location.origin) return;
+    var d = e.data || {};
+    if(d.type !== "atheer-verify-result" || !bridgePending[d.id]) return;
+    var p = bridgePending[d.id]; delete bridgePending[d.id];
+    if(d.ok) p.resolve(d.rows || []); else p.reject(new Error(d.error || "خطأ في التنفيذ"));
+  });
+  return bridgeFrame;
+}
+function bridgeRun(sql, timeoutMs){
+  bridgeEnsure();
+  return new Promise(function(resolve, reject){
+    var id = "v" + (++bridgeSeq) + "-" + Date.now();
+    var timer = setTimeout(function(){
+      delete bridgePending[id];
+      reject(new Error("انتهت مهلة التحقق"));
+    }, timeoutMs || 30000);
+    bridgePending[id] = {
+      resolve: function(rows){ clearTimeout(timer); resolve(rows); },
+      reject: function(err){ clearTimeout(timer); reject(err); }
+    };
+    var post = function(){
+      try{ bridgeFrame.contentWindow.postMessage({type:"atheer-verify-sql", id:id, sql:sql}, location.origin); }
+      catch(e){ clearTimeout(timer); delete bridgePending[id]; reject(e); }
+    };
+    if(bridgeFrame.contentWindow && bridgeFrame.dataset.ready === "1") post();
+    else {
+      var tries = 0;
+      var iv = setInterval(function(){
+        tries++;
+        if(!bridgePending[id]){ clearInterval(iv); return; }
+        post();
+        if(tries > 40){ clearInterval(iv); }
+      }, 700);
+      bridgeFrame.onload = function(){ bridgeFrame.dataset.ready = "1"; post(); };
+    }
+  });
+}
+var bridgeWarm = false;
+async function verifyByExecution(ex, code){
+  if(!guardOk(code)) return {ok:false, reason:"guard"};
+  var timeout = bridgeWarm ? 30000 : 90000;
+  var stuRows;
+  var refSets = [];
+  for(var i=0;i<ex.refs.length;i++){
+    refSets.push(await bridgeRun(ex.refs[i], timeout));
+  }
+  bridgeWarm = true;
+  try{ stuRows = await bridgeRun(code, 30000); }
+  catch(e){ return {ok:false, reason:"exec", error:(e && e.message) || ""}; }
+  for(var j=0;j<refSets.length;j++){
+    var ref = refSets[j];
+    if(ex.compare === "ordered" && sameOrdered(stuRows, ref)) return {ok:true};
+    if(ex.compare === "multiset" && sameMultiset(stuRows, ref)) return {ok:true};
+    if(ex.compare === "desc2" && sameMultiset(stuRows, ref) && secondColDesc(stuRows)) return {ok:true};
+  }
+  return {ok:false, reason:"diff", got: stuRows.length, want: refSets[0].length};
+}
+/*__CHECKER_END__*/
+
+var solved={};
+var drafts={};
+var FKEY="atheer-sql-feedback-v1";
+function loadState(){
+  try{
+    var st=JSON.parse(localStorage.getItem(FKEY)||"{}");
+    if(st&&typeof st==="object"){
+      if(st.solved&&typeof st.solved==="object")solved=st.solved;
+      if(st.drafts&&typeof st.drafts==="object")drafts=st.drafts;
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem(FKEY,JSON.stringify({solved:solved,drafts:drafts}));}catch(e){}
+}
+function logProgress(ex,score){
+  /* Log directly and immediately, for FAILED attempts too: SQL verification
+     is pass/fail, so a failed attempt's actual score is 0 (never a fake
+     100). The old version waited 900ms and skipped logging if the shared
+     DOM observer had appended ANY entry meanwhile — but the observer merged
+     exercises under one identity, so real completions were lost.
+     atheerSyncProgress itself suppresses only the duplicate report of the
+     same attempt (same exercise + compatible score), so this explicit call
+     is the reliable record. */
+  if(typeof window.atheerSyncProgress==="function"){
+    window.atheerSyncProgress("SQL",ex.title,(score==null?100:score));
+  }
+}
+loadState();
+function updateProgress(){
+  var n=Object.keys(solved).filter(function(k){return solved[k];}).length;
+  document.getElementById("counter").textContent="أُنجز "+n+" من "+EXERCISES.length+" تمارين";
+  document.getElementById("barfill").style.width=(n/EXERCISES.length*100)+"%";
+}
+function build(){
+  var app=document.getElementById("app"),lastSection="";
+  EXERCISES.forEach(function(ex){
+    if(ex.section!==lastSection){
+      lastSection=ex.section;
+      var h=document.createElement("h2");h.className="section";h.textContent=lastSection;app.appendChild(h);
+    }
+    var card=document.createElement("section");card.className="ex";card.id="card-"+ex.id;
+    card.innerHTML="<h3>"+ex.title+" <span class='tick'>✓</span></h3><p>"+ex.q+"</p>";
+    var ta=document.createElement("textarea");
+    ta.value=(drafts[ex.id]!=null?drafts[ex.id]:(ex.starter||""));ta.spellcheck=false;
+    ta.addEventListener("input",function(){drafts[ex.id]=ta.value;saveState();});
+    if(solved[ex.id]){card.classList.add("solved");}
+    ta.setAttribute("aria-label","محرر حل "+ex.title);
+    card.appendChild(ta);
+    var btns=document.createElement("div");btns.className="btns";
+    var checkBtn=document.createElement("button");checkBtn.className="check";checkBtn.textContent="تحقق";
+    var hintBtn=document.createElement("button");hintBtn.className="hintb";hintBtn.textContent="تلميح";
+    btns.appendChild(checkBtn);btns.appendChild(hintBtn);card.appendChild(btns);
+    var fb=document.createElement("div");fb.className="feedback";card.appendChild(fb);
+    var hint=document.createElement("div");hint.className="hint";hint.textContent="💡 "+ex.hint;card.appendChild(hint);
+    hintBtn.onclick=function(){hint.classList.toggle("show");};
+    checkBtn.onclick=async function(){
+      var code=ta.value;
+      drafts[ex.id]=code;saveState();
+      if(!code.trim()){
+        fb.className="feedback bad";
+        fb.innerHTML="🔴 <b>اكتب إجابتك أولًا</b> ثم اضغط تحقق.";
+        return;
+      }
+      checkBtn.disabled=true;
+      fb.className="feedback";
+      fb.innerHTML="⏳ جارٍ تنفيذ استعلامك على قاعدة البيانات ومقارنة النتيجة…";
+      try{
+        var v=await verifyByExecution(ex,code);
+        if(v.ok){
+          fb.className="feedback ok";
+          fb.innerHTML="✅ <b>صح، أحسنت!</b> ناتج استعلامك يطابق الناتج الصحيح تمامًا.";
+          logProgress(ex);
+          solved[ex.id]=true;card.classList.add("solved");
+        }else if(v.reason==="guard"){
+          logProgress(ex,0);
+          fb.className="feedback bad";
+          fb.innerHTML="🔴 <b>مطلوب استعلام SELECT واحد فقط</b>، دون أي أوامر إضافية أو أوامر تعديل.";
+          solved[ex.id]=false;card.classList.remove("solved");
+        }else if(v.reason==="exec"){
+          logProgress(ex,0);
+          fb.className="feedback bad";
+          fb.innerHTML="🔴 <b>استعلامك فيه خطأ يمنع تنفيذه.</b> راجع الصياغة: أسماء الجداول والأعمدة والفواصل وعلامات التنصيص."+(v.error?"<br>تفاصيل المحرك: "+v.error:"");
+          solved[ex.id]=false;card.classList.remove("solved");
+        }else{
+          logProgress(ex,0);
+          fb.className="feedback near";
+          fb.innerHTML="🟡 <b>قريب!</b> استعلامك يعمل لكن نتيجته لا تطابق المطلوب (نتيجتك: "+v.got+" صف، والمطلوب: "+v.want+" صف).<br>الناتج المتوقع: "+ex.expect;
+          solved[ex.id]=false;card.classList.remove("solved");
+        }
+      }catch(err){
+        fb.className="feedback near";
+        fb.innerHTML="🟡 تعذّر التحقق بالتنفيذ الآن (محرك قاعدة البيانات غير متاح). لم تُحتسب النتيجة — افتح المعمل الرئيسي مرة واحدة حتى يجهز المحرك، أو تحقق من اتصالك، ثم أعد المحاولة.";
+      }finally{
+        checkBtn.disabled=false;
+        saveState();
+        updateProgress();
+      }
+    };
+    app.appendChild(card);
+  });
+  updateProgress();
+}
+if(typeof document!=="undefined"){build();}
+</script>
+<script src="./atheer-sync.js" data-lab="SQL"></script>
+</body>
+</html>
