@@ -21,10 +21,15 @@ export function cellText(v: unknown): string {
   return String(v)
 }
 
-export function toCsv(fields: { name: string }[], rows: Record<string, unknown>[]): string {
+/**
+ * ATH-REVIEW2: CSV export is index-based like the grid — columns is a plain
+ * string[] (duplicates kept) and each row is read by column INDEX, never by
+ * column name, so duplicate names export their distinct values.
+ */
+export function toCsv(columns: string[], rows: unknown[][]): string {
   const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
-  const head = fields.map((f) => esc(f.name)).join(',')
-  const body = rows.map((r) => fields.map((f) => esc(cellText(r[f.name]))).join(',')).join('\n')
+  const head = columns.map((name) => esc(name)).join(',')
+  const body = rows.map((r) => columns.map((_, ci) => esc(cellText(r[ci]))).join(',')).join('\n')
   return rows.length ? `${head}\n${body}` : head
 }
 

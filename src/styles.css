@@ -1527,3 +1527,22 @@ html body .atheer-btn-hint.atheer-btn-hint{background-color:var(--ath-navy)!impo
 #atheerSuggest .athcert-status{background-color:var(--ath-navy)!important;color:var(--ath-ivory)!important;border-radius:8px;padding:4px 10px}
 #atheerMyData h2{background-color:var(--ath-navy);color:var(--ath-ivory)!important;border-radius:10px;padding:6px 12px}
 /* ===== /ATH-IDENTITY-V5 ===== */
+
+/* ===== ATH-REVIEW2-FIX (2026-12-28) — Tajawal actually applied + H1 40px =====
+   Review finding: Tajawal was LINKED (index.html Google Fonts) but the app
+   still rendered in the system stack, and the main H1 rendered at 30px.
+   Root cause: earlier high-specificity blocks set --atheer-font to the
+   system stack and capped .brand-copy h1 at clamp(...,1.875rem)=30px, which
+   beat ATH-IDENTITY-V5's plain h1 rule. This final block therefore (a) points
+   BOTH font variables at Tajawal, (b) applies it with selectors at least as
+   specific as the earlier ones, and (c) sets the lab H1 to the unified
+   40px desktop size (teaching text 18px, buttons 18px). Colours/contrast
+   are untouched. */
+:root{--atheer-font:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;--ath-font:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif}
+html body,html body .app,html body p,html body li,html body label,html body td,html body th,html body button,html body .btn,html body input,html body select,html body textarea{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif!important}
+html body{font-size:18px!important}
+html body .app .brand-copy h1{font-size:40px!important;line-height:1.3!important}
+html body h1{font-size:40px!important}
+html body .app .btn,html body .app .lab-nav-btn{font-size:18px!important}
+@media (max-width:640px){html body .app .brand-copy h1,html body h1{font-size:30px!important}}
+/* ===== /ATH-REVIEW2-FIX ===== */

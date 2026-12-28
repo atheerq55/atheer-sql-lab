@@ -1,10 +1,13 @@
 import { safeStorage } from '../lib/storage'
 import { PGliteWorker } from '@electric-sql/pglite/worker'
-import { PGlite, type Results } from '@electric-sql/pglite'
+import { PGlite } from '@electric-sql/pglite'
 import wasmUrl from 'pglite-asset/wasm?url'
 import dataUrl from 'pglite-asset/data?url'
 import seedSql from './seed.sql?raw'
 import { BOOT_CHANNEL, type BootProgress } from './boot-channel'
+import { execResultsToIndexed, type IndexedResult } from '../lib/resultModel'
+
+export type { IndexedResult } from '../lib/resultModel'
 
 const bootChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(BOOT_CHANNEL) : null
 const reportBoot = (p: BootProgress) => bootChannel?.postMessage(p)
@@ -397,13 +400,21 @@ export async function cancelRunningQuery(): Promise<void> {
   if (cancelCurrentRun) await cancelCurrentRun()
 }
 
-/** Runs one or more statements. Returns one result set per statement. */
-export async function runSql(sql: string): Promise<Results[]> {
-  return cancellable(
-    () => withRecovery(db => db.exec(sql)),
+/**
+ * Runs one or more statements. Returns one INDEXED result set per statement
+ * (ATH-REVIEW2): exec is asked for rowMode:'array' so rows arrive as
+ * unknown[][] addressed by column index — with PGlite's default object rows,
+ * duplicate column names (SELECT 1 AS x, 2 AS x) collapse into one key and
+ * render (2, 2) instead of (1, 2). execResultsToIndexed normalises the raw
+ * output once; callers replace their whole result state with its return.
+ */
+export async function runSql(sql: string): Promise<IndexedResult[]> {
+  const raw = await cancellable(
+    () => withRecovery(db => db.exec(sql, { rowMode: 'array' })),
     RUN_TIMEOUT_MS,
     `أُلغي التنفيذ لأنه تجاوز ${RUN_TIMEOUT_MS / 1000} ثانية، وأُعيد تشغيل محرك SQL حتى لا يتجمد المعمل. جرّب استعلامًا أخف: صفِّ بـ WHERE أو حدّد الصفوف بـ LIMIT، وتجنّب الربط دون شرط ON.`,
   )
+  return execResultsToIndexed(raw as unknown as Parameters<typeof execResultsToIndexed>[0])
 }
 
 /**

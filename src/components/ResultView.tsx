@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react'
-import type { Results } from '@electric-sql/pglite'
+import type { IndexedResult } from '../lib/resultModel'
 import { cellText, toCsv, download } from '../lib/sql'
 
 const RENDER_CAP = 1000
 
 type Props = {
-  results: Results[] | null
+  results: IndexedResult[] | null
   error: string | null
   ms: number
   running: boolean
 }
 
 /** The last statement that returned rows — that's what a script is usually for. */
-function preferredTab(results: Results[] | null): number {
+function preferredTab(results: IndexedResult[] | null): number {
   if (!results?.length) return 0
   for (let i = results.length - 1; i >= 0; i--) {
-    if ((results[i].fields?.length ?? 0) > 0) return i
+    if ((results[i].columns?.length ?? 0) > 0) return i
   }
   return results.length - 1
 }
@@ -41,10 +41,13 @@ export function ResultView({ results, error, ms, running }: Props) {
     return <div className="pane-body muted" dir="rtl">اكتمل التنفيذ في {ms} مللي ثانية. لا توجد مجموعة نتائج.</div>
   }
 
+  // ATH-REVIEW2: full replacement + index addressing. `active` is clamped to
+  // the CURRENT result set and every column/cell below is read by index, so
+  // nothing from a previous result (columns or tab position) can leak in.
   const idx = Math.min(active, results.length - 1)
   const res = results[idx]
-  const fields = res.fields ?? []
-  const rows = (res.rows ?? []) as Record<string, unknown>[]
+  const columns = res.columns ?? []
+  const rows = (res.rows ?? []) as unknown[][]
   const shown = rows.slice(0, RENDER_CAP)
 
   return (
@@ -83,7 +86,7 @@ export function ResultView({ results, error, ms, running }: Props) {
           </div>
         )}
         <span className="muted" role="status" aria-live="polite">
-          {fields.length
+          {columns.length
             ? `${rows.length} صف`
             : `${res.affectedRows ?? 0} صف تأثر`}
           {' · '}
@@ -91,14 +94,14 @@ export function ResultView({ results, error, ms, running }: Props) {
           {rows.length > RENDER_CAP && ` · يُعرض أول ${RENDER_CAP}`}
         </span>
         <span className="spacer" />
-        {fields.length > 0 && rows.length > 0 && (
-          <button className="btn ghost sm" onClick={() => download('result.csv', toCsv(fields, rows))}>
+        {columns.length > 0 && rows.length > 0 && (
+          <button className="btn ghost sm" onClick={() => download('result.csv', toCsv(columns, rows))}>
             تصدير CSV
           </button>
         )}
       </div>
 
-      {fields.length === 0 ? (
+      {columns.length === 0 ? (
         <div className="muted pad" dir="rtl">✓ تم التنفيذ بنجاح — تأثر {res.affectedRows ?? 0} صف.</div>
       ) : (
         <div className="grid-scroll">
@@ -106,8 +109,8 @@ export function ResultView({ results, error, ms, running }: Props) {
             <thead>
               <tr>
                 <th className="rownum" />
-                {fields.map((f) => (
-                  <th key={f.name}>{f.name}</th>
+                {columns.map((name, ci) => (
+                  <th key={ci}>{name}</th>
                 ))}
               </tr>
             </thead>
@@ -115,10 +118,10 @@ export function ResultView({ results, error, ms, running }: Props) {
               {shown.map((row, i) => (
                 <tr key={i}>
                   <td className="rownum">{i + 1}</td>
-                  {fields.map((f) => {
-                    const v = row[f.name]
+                  {columns.map((_, ci) => {
+                    const v = row[ci]
                     return (
-                      <td key={f.name} className={v === null ? 'null' : undefined}>
+                      <td key={ci} className={v === null ? 'null' : undefined}>
                         {cellText(v)}
                       </td>
                     )
@@ -128,7 +131,7 @@ export function ResultView({ results, error, ms, running }: Props) {
               {shown.length === 0 && (
                 <tr>
                   <td className="rownum" />
-                  <td colSpan={fields.length} className="muted">
+                  <td colSpan={columns.length} className="muted">
                     لا توجد صفوف
                   </td>
                 </tr>

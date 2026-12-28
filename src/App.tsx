@@ -1,6 +1,6 @@
 import { safeStorage } from './lib/storage'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import type { Results } from '@electric-sql/pglite'
+import type { IndexedResult } from './lib/resultModel'
 import { cancelRunningQuery, clearDb, getDb, loadSchema, queryRowsArray, resetDb, runSql, type Relation } from './db/client'
 // CodeMirror is the heaviest UI chunk: load it lazily so the app shell
 // (banner, navigation, boot progress) paints first. Until it arrives an
@@ -187,7 +187,7 @@ function SqlErrorHelp({ message }: { message: string }) {
 
 export default function App() {
   const [sql, setSql] = useState(() => queryFromUrl() ?? safeStorage.getItem(DRAFT_KEY) ?? STARTER)
-  const [results, setResults] = useState<Results[] | null>(null)
+  const [results, setResults] = useState<IndexedResult[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [ms, setMs] = useState(0)
   const [running, setRunning] = useState(false)
@@ -324,6 +324,11 @@ export default function App() {
       document.getElementById('atheerMyData')?.dispatchEvent(new CustomEvent('atheer-collapse-mydata'))
       setRunning(true)
       setError(null)
+      // ATH-REVIEW2: clear the previous result the moment a new run starts,
+      // then REPLACE it wholesale on success (setResults(res) below) or with
+      // null on error — never merge, so no column from an earlier query can
+      // stay visible inside a later result table.
+      setResults(null)
       const t0 = performance.now()
       try {
         const res = await runSql(trimmed)
