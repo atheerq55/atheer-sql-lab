@@ -1546,3 +1546,16 @@ html body h1{font-size:40px!important}
 html body .app .btn,html body .app .lab-nav-btn{font-size:18px!important}
 @media (max-width:640px){html body .app .brand-copy h1,html body h1{font-size:30px!important}}
 /* ===== /ATH-REVIEW2-FIX ===== */
+
+
+/* ===== ATH-RESPONSIVE-2026-12-28: ضبط الجوال والآيباد لمعمل SQL ===== */
+@media (max-width: 640px) {
+  .brand-image { width: 60px; height: 60px; }
+  .brand-banner { padding: 10px 12px; gap: 10px; }
+  .editor-pane { height: 38vh; min-height: 220px; }
+  #atheerSqlMenuBtn { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+}
+@media (min-width: 641px) and (max-width: 1180px) {
+  .layout { gap: 10px; padding: 10px; }
+}
+/* ===== /ATH-RESPONSIVE-2026-12-28 ===== */
