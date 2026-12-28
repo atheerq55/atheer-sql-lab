@@ -205,6 +205,16 @@ export default function App() {
   const [showTools, setShowTools] = useState(false)
   const [exercise, setExercise] = useState(() => exerciseFromUrl())
   const [cancelling, setCancelling] = useState(false)
+  // ATH-SQL-UI-REWORK: elapsed seconds while the engine boots, shown in the
+  // full-width boot strip under the toolbar (never inside the toolbar, where
+  // it used to squeeze the buttons into overlapping rows).
+  const [bootSecs, setBootSecs] = useState(0)
+  useEffect(() => {
+    if (ready || bootError) return
+    const t0 = Date.now()
+    const id = setInterval(() => setBootSecs(Math.floor((Date.now() - t0) / 1000)), 250)
+    return () => clearInterval(id)
+  }, [ready, bootError])
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -655,7 +665,16 @@ export default function App() {
         <div className="toolbar-group" role="group" aria-label="الملفات">
         <details className="tools-menu">
           <summary className="btn">الملفات والأدوات ▾</summary>
-          <div className="tools-actions">
+          <div
+            className="tools-actions"
+            onClick={(e) => {
+              // ATH-SQL-UI-REWORK: choosing any file action closes the
+              // dropdown, so its panel can never stay open over the editor.
+              if ((e.target as HTMLElement).closest('button')) {
+                e.currentTarget.closest('details')?.removeAttribute('open')
+              }
+            }}
+          >
         <button className="btn" onClick={() => {
   const blob = new Blob([sql], { type: 'text/plain;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -742,7 +761,6 @@ export default function App() {
           </div>
         </details>
         </div>
-        {!ready && !bootError && <BootBar progress={boot} />}
         <span className="spacer" />
         <div className="toolbar-group" role="group" aria-label="الإعدادات">
         <button className="btn ghost theme-btn" onClick={() => setDark((d) => !d)} title="تبديل المظهر الفاتح/الداكن" aria-label="تبديل المظهر الفاتح/الداكن">
@@ -750,6 +768,13 @@ export default function App() {
         </button>
         </div>
       </header>
+
+      {!ready && !bootError && (
+        <div className="boot-strip" dir="rtl" role="status" aria-live="polite">
+          <BootBar progress={boot} secs={bootSecs} />
+          <p className="boot-strip-note">الواجهة جاهزة للكتابة الآن — اكتب الكود أثناء تجهيز المحرك، وسيُفعَّل زر Run فور اكتمال التشغيل.</p>
+        </div>
+      )}
 
       {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت (ذاكرة): يعمل المعمل الآن دون التخزين المحفوظ. بياناتك وجداولك المحفوظة لم تُحذف، لكن جداول هذا الوضع تختفي عند إغلاق الصفحة — احفظ نسخة المشروع قبل الإغلاق.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
       {exercise && (
@@ -924,6 +949,7 @@ export default function App() {
 
       <footer className="brand-footer" dir="rtl">
         <span>© 2026 أثير محمد عبدالله قاسم — ATHEER LABS<br />إعداد وتطوير: أثير محمد عبدالله قاسم — Atheer Mohammed Abdullah Qassim</span>
+        <span className="brand-footer-credit">مبني على مشروع <a href="https://github.com/aviv-rs/pg-sandbox" target="_blank" rel="noopener noreferrer" dir="ltr">pg-sandbox</a> مفتوح المصدر، مع الحفاظ على حقوق مطوّره الأصلي وترخيصه</span>
         <span className="brand-footer-links">
           <a href="https://docs.google.com/forms/d/e/1FAIpQLSfmLWEpFYng74PyprCIosic6tGOwONxQQQKO4GBvPZ3vxKb-g/viewform" target="_blank" rel="noopener noreferrer">⭐ قيّم تجربتك</a>
           <a href="https://docs.google.com/forms/d/e/1FAIpQLSfWdUsWNTLD7cZsQrUNhcI9ItoeFKHpCIb0ivrY433_2s7qdA/viewform" target="_blank" rel="noopener noreferrer">🛠️ الإبلاغ عن مشكلة أو تقديم اقتراح</a>
@@ -934,7 +960,7 @@ export default function App() {
   )
 }
 
-function BootBar({ progress }: { progress: BootProgress | null }) {
+function BootBar({ progress, secs }: { progress: BootProgress | null; secs: number }) {
   const downloading = progress?.phase === 'downloading'
   const pct = downloading ? Math.min(100, (progress.loaded / progress.total) * 100) : null
   // Deliberately no byte counts: progress is measured in decoded bytes, but the
@@ -953,6 +979,7 @@ function BootBar({ progress }: { progress: BootProgress | null }) {
       <div className="boot-label">
         <span>{label}…</span>
         {pct !== null && <span className="boot-pct">{Math.round(pct)}%</span>}
+        <span className="boot-secs">{secs} ث</span>
       </div>
       <div className="boot-track">
         <div

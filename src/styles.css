@@ -1559,3 +1559,89 @@ html body .app .btn,html body .app .lab-nav-btn{font-size:18px!important}
   .layout { gap: 10px; padding: 10px; }
 }
 /* ===== /ATH-RESPONSIVE-2026-12-28 ===== */
+
+/* ===== ATH-SQL-UI-REWORK (2026-12-28) — إعادة تنظيم واجهة معمل SQL =====
+   طلب أثير: واجهة احترافية بسيطة — الواجهة تظهر فورًا مع مؤشر تقدم واضح،
+   Run بارز بلون SQL العنابي الفاخر #701D38 (هوية 2026-12-28)، الأدوات
+   الثانوية داخل قائمة منسدلة تُغلق عند الاختيار، محرر واسع والنتائج أسفله،
+   روابط التقييم/الإبلاغ في التذييل بعيدًا عن المحرر، ولا تداخل أزرار.
+   كتلة مضافة فقط: لا حذف لأي قاعدة أو ميزة سابقة. */
+
+/* شريط تقدم التشغيل: سطر كامل تحت شريط الأدوات، لا يزاحم الأزرار أبدًا */
+.app .boot-strip {
+  flex: 0 0 auto;
+  padding: 10px 14px 12px;
+  background: var(--ath-ivory, #F8F5EC);
+  border-bottom: 2px solid var(--ath-gold, #C4A35A);
+}
+.app .boot-strip .boot-bar {
+  flex: none; width: 100%; min-width: 0; margin: 0;
+  padding: 8px 12px;
+  background: #FFFFFF; border: 1px solid var(--ath-gold, #C4A35A); border-radius: 12px;
+}
+.app .boot-strip .boot-label { font-size: 15px; color: var(--ath-navy, #16324F); white-space: normal; }
+.app .boot-strip .boot-pct { font-size: 14px; font-weight: 800; color: #701D38; }
+.app .boot-strip .boot-secs { font-family: var(--ath-mono, monospace); font-size: 13px; color: var(--ath-navy, #16324F); }
+.app .boot-strip .boot-track { height: 8px; }
+.app .boot-strip .boot-fill { background: #701D38; }
+.app .boot-strip-note { margin: 8px 2px 0; font-size: 14.5px; line-height: 1.8; color: var(--ath-navy, #16324F); }
+:root[data-theme='dark'] .app .boot-strip { background: #0F2438; }
+:root[data-theme='dark'] .app .boot-strip .boot-bar { background: #12283D; }
+:root[data-theme='dark'] .app .boot-strip .boot-label,
+:root[data-theme='dark'] .app .boot-strip-note { color: #EEF4F8; }
+:root[data-theme='dark'] .app .boot-strip .boot-pct { color: #E8B4C4; }
+:root[data-theme='dark'] .app .boot-strip .boot-secs { color: #EEF4F8; }
+
+/* زر التشغيل Run: الأبرز في الشريط — عنابي فاخر بإطار ذهبي، نص أبيض
+   (الأبيض على #701D38 ≈ ‏9.4:1، فوق AA في الوضعين) */
+html body .app .toolbar .btn.primary.run-btn {
+  background: #701D38 !important; color: #FFFFFF !important;
+  border: 3px solid var(--ath-gold, #C4A35A) !important;
+  min-height: 60px; padding: 12px 34px !important;
+  font-size: 20px !important; font-weight: 800;
+  border-radius: 14px;
+}
+html body .app .toolbar .btn.primary.run-btn:hover:not(:disabled) { background: #5E1830 !important; }
+html body .app .toolbar .btn.primary.run-btn:disabled { opacity: .65; }
+
+/* قائمة «الملفات والأدوات»: لوحة منسدلة محدودة الارتفاع قابلة للتمرير،
+   أزرارها بعرض مرتب، وتُغلق تلقائيًا عند اختيار أي إجراء (App.tsx) */
+.app .tools-actions { max-height: min(70dvh, 520px); overflow-y: auto; z-index: 60; }
+.app .tools-actions .btn { flex: 1 1 140px; min-height: 48px; white-space: normal; }
+
+/* مساحة المحرر: أوسع على الجوال/الآيباد، والنتائج أسفله دائمًا */
+@media (max-width: 900px) {
+  .app .editor-pane { height: clamp(320px, 46dvh, 540px); }
+}
+@media (max-width: 640px) {
+  html body .app .toolbar .btn.primary.run-btn { flex: 1 1 100%; }
+}
+
+/* قسم «بياناتي وتقدّمي» (يُحقن أسفل الصفحة): لا يفيض أفقيًا أبدًا */
+body > #atheerMyData { max-width: min(1100px, calc(100% - 24px)); }
+body > #atheerMyData button, body > #atheerMyData label { max-width: 100%; overflow-wrap: anywhere; }
+body > #atheerMyData #amdBox { overflow-x: auto; }
+
+/* سطر نسبة pg-sandbox في التذييل */
+.brand-footer-credit { font-size: 13px; line-height: 1.8; }
+.brand-footer-credit a { text-decoration: underline; }
+
+/* جذر التداخل على اللابتوب (موثق بالقياس): body عمود flex منذ كتلة
+   2026-12-26، فقسم «بياناتي وتقدّمي» المحقون (#atheerMyData) صار عنصر flex
+   ينافس #root على ارتفاع الشاشة، فينضغط #root إلى ~209px و.layout إلى
+   ~24px وتفيض لوحتا المحرر/النتائج فوق القسم والتذييل — صورة أثير من
+   لابتوبها. التثبيت: #root يأخذ ارتفاع الشاشة كاملًا بلا انكماش، والقسم
+   يبقى في التدفق الطبيعي أسفل المعمل (الصفحة تُمرَّر إليه ولا يغطي شيئًا).
+   الجوال (≤900px) له قواعده الخاصة السليمة فلا يُمس. */
+@media (min-width: 901px) {
+  body > #root { flex: 0 0 auto; height: 100dvh; }
+}
+
+/* عنوان مساحة العمل لا ينكمش ولا يُقصّ عند حافة الشريط */
+html body .app .workspace-title { flex: 0 0 auto; white-space: nowrap; }
+/* ===== /ATH-SQL-UI-REWORK ===== */
+
+/* ATH-FINAL-ROUND: dark mode removed by owner decision — theme toggle hidden, light forced */
+.theme-btn{display:none!important}
+
+#atheerThemeBtn{display:none!important}
