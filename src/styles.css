@@ -5,7 +5,7 @@
   --border: #d5dbe6;
   --text: #1b2233;
   --muted: #6b7690;
-  --accent: #1F6F6F;
+  --accent: #16324F;
   --accent-text: #ffffff;
   --danger: #d3453c;
   --ok: #1a9a5f;
@@ -534,9 +534,9 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 
 /* SQL edition: navy/gold/muted turquoise. */
 :root {
-  --bg:#F2F5F7; --panel:#ffffff; --panel-2:#E6F2F2;
+  --bg:#F2F5F7; --panel:#ffffff; --panel-2:#F8F5EC;
   --border:#B9CBD8; --text:#142433; --muted:#43586B;
-  --accent:#17605E; --accent-text:#ffffff; --ok:#16734f; --danger:#b02a30;
+  --accent:#16324F; --accent-text:#ffffff; --ok:#16734f; --danger:#b02a30;
   --shadow:0 2px 8px rgba(65,25,42,.06);
 }
 :root[data-theme='dark'] {
@@ -582,34 +582,34 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 .lab-nav {
   display: flex; gap: 8px; flex-wrap: wrap; flex: 0 0 auto;
   padding: 10px 12px; background: var(--panel);
-  border-bottom: 2px solid #17605E;
+  border-bottom: 2px solid #16324F;
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
 }
 .lab-nav-btn {
   flex: 1 1 100px; min-height: 46px; display: inline-flex;
   align-items: center; justify-content: center; padding: 8px 10px;
-  border-radius: 12px; border: 2px solid #17605E;
-  background: #E6F2F2; color: #102A43;
+  border-radius: 12px; border: 2px solid #16324F;
+  background: #F8F5EC; color: #102A43;
   font: inherit; font-size: 16px; font-weight: 700;
   text-decoration: none; text-align: center; cursor: pointer;
 }
-.lab-nav-btn:active { background: #17605E; color: #fff; }
-.lab-tools-toggle { flex: 0 0 auto; background: #17605E; color: #fff; min-width: 130px; }
+.lab-nav-btn:active { background: #16324F; color: #fff; }
+.lab-tools-toggle { flex: 0 0 auto; background: #16324F; color: #fff; min-width: 130px; }
 .lab-tools-menu {
   flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px;
-  padding: 10px; background: var(--panel); border: 2px solid #17605E;
+  padding: 10px; background: var(--panel); border: 2px solid #16324F;
   border-radius: 14px; box-shadow: 0 12px 26px rgba(92, 14, 46, .18);
 }
 .lab-tools-menu .lab-nav-btn { flex: 0 0 auto; width: 100%; box-sizing: border-box; justify-content: flex-start; min-height: 52px; }
 :root[data-theme='dark'] .lab-tools-menu { background: #18324B; border-color: #6FBFB8; }
 .lab-nav-btn:focus-visible { outline: 2px solid #B9975B; outline-offset: 2px; }
-.lab-nav-feedback { background: #17605E; color: #fff; }
+.lab-nav-feedback { background: #16324F; color: #fff; }
 .lab-help {
   flex: 0 0 auto; padding: 14px 18px; background: var(--panel-2);
   border-bottom: 1px solid var(--border); color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
 }
-.lab-help h2 { margin: 0 0 8px; font-size: 18px; color: #17605E; }
+.lab-help h2 { margin: 0 0 8px; font-size: 18px; color: #16324F; }
 .lab-help ol { margin: 0 0 12px; padding-inline-start: 22px; line-height: 1.9; font-size: 15px; }
 .lab-help code { direction: ltr; unicode-bidi: embed; font-family: var(--mono); }
 :root[data-theme='dark'] .lab-nav-btn { background: #18324B; color: #EEF4F8; border-color: #6FBFB8; }
@@ -620,12 +620,12 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 /* Atheer Labs: automatic Arabic explanation under a PostgreSQL error. */
 .sql-error-help {
   margin: 10px 12px 12px; padding: 12px 16px;
-  background: #E6F2F2; color: #142433;
-  border: 2px solid #17605E; border-radius: 12px;
+  background: #F8F5EC; color: #142433;
+  border: 2px solid #16324F; border-radius: 12px;
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
   font-size: 15px; line-height: 1.8; overflow-wrap: anywhere;
 }
-.sql-error-help h3 { margin: 0 0 6px; font-size: 17px; color: #17605E; }
+.sql-error-help h3 { margin: 0 0 6px; font-size: 17px; color: #16324F; }
 .sql-error-help p { margin: 4px 0; }
 .sql-error-help ol { margin: 4px 0 2px; padding-inline-start: 22px; }
 :root[data-theme='dark'] .sql-error-help { background: #18324B; color: #EEF4F8; border-color: #6FBFB8; }
@@ -672,7 +672,7 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 .btn.primary.run-btn:focus-visible { outline: 3px solid #B9975B; outline-offset: 2px; }
 .btn.primary.run-btn:disabled { opacity: .65; cursor: wait; }
 .btn.primary.run-btn kbd { font-size: 12px; padding: 4px 7px; background: rgba(127,127,127,.28); }
-.lab-guide-btn { background: #17605E; color: #fff; border-color: #B9975B; }
+.lab-guide-btn { background: #16324F; color: #fff; border-color: #B9975B; }
 :root[data-theme='dark'] .lab-guide-btn { background: #6FBFB8; color: #062A2A; border-color: #B9975B; }
 .lab-guide-overlay {
   position: fixed; inset: 0; z-index: 10000; overflow-y: auto;
@@ -682,15 +682,15 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 .lab-guide {
   max-width: 860px; margin: 0 auto; padding: 20px 22px 24px;
   background: var(--panel); color: var(--text);
-  border: 2px solid #17605E; border-radius: 18px; box-shadow: var(--shadow);
+  border: 2px solid #16324F; border-radius: 18px; box-shadow: var(--shadow);
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
   font-size: 16px; line-height: 1.9; overflow-wrap: anywhere;
 }
 :root[data-theme='dark'] .lab-guide { border-color: #6FBFB8; }
 .lab-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.lab-guide h2 { margin: 0; font-size: 22px; color: #17605E; }
+.lab-guide h2 { margin: 0; font-size: 22px; color: #16324F; }
 :root[data-theme='dark'] .lab-guide h2 { color: #6FBFB8; }
-.lab-guide h3 { margin: 20px 0 6px; font-size: 18px; color: #17605E; }
+.lab-guide h3 { margin: 20px 0 6px; font-size: 18px; color: #16324F; }
 :root[data-theme='dark'] .lab-guide h3 { color: #6FBFB8; }
 .lab-guide ol, .lab-guide ul { margin: 0; padding-inline-start: 24px; }
 .lab-guide li { margin: 4px 0; }
@@ -701,7 +701,7 @@ body.dragging-row, body.dragging-row * { cursor: row-resize !important; user-sel
 .lab-guide-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .lab-guide-links a {
   display: inline-flex; align-items: center; min-height: 46px; padding: 8px 16px;
-  border: 2px solid #17605E; border-radius: 12px; background: #E6F2F2;
+  border: 2px solid #16324F; border-radius: 12px; background: #F8F5EC;
   color: #102A43; font-weight: 700; text-decoration: none;
 }
 :root[data-theme='dark'] .lab-guide-links a { background: #18324B; color: #EEF4F8; border-color: #6FBFB8; }
@@ -732,7 +732,7 @@ body {
 .brand-copy p { font-size: 14.5px; }
 .lab-nav { gap: 10px; padding: 12px; align-items: stretch; }
 .lab-nav-btn { gap: 9px; min-height: 54px; font-size: 16.5px; }
-.lab-nav-btn:hover { background: #D3E8E8; border-color: #102A43; }
+.lab-nav-btn:hover { background: #F3E5C3; border-color: #102A43; }
 .lab-nav-btn:active { transform: translateY(1px); }
 :root[data-theme='dark'] .lab-nav-btn:hover { background: #1F4258; }
 .lab-nav-icon { font-size: 23px; line-height: 1; flex: 0 0 auto; }
@@ -843,7 +843,7 @@ table.grid .rownum { font-size: 12px; }
   padding: 7px 14px;
   border: 2px solid #B9975B;
   border-radius: 999px;
-  background: #17605E;
+  background: #16324F;
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
@@ -870,7 +870,7 @@ html[data-atheer-theme='dark'] .brand-footer-links a {
    Light: #ffffff on #102A43 = 14.64:1. Dark: #062A2A on #6FBFB8 = 7.16:1.
    Both above WCAG AA 4.5:1. */
 .lab-nav a.lab-curriculum-btn {
-  background: #17605E !important;
+  background: #16324F !important;
   color: #ffffff !important;
   border-color: #B9975B !important;
 }
@@ -927,7 +927,7 @@ body > div[aria-live='polite'][role='status'] {
 .storage-notice {
   position: relative;
   z-index: 5;
-  background: #E6F2F2;
+  background: #F8F5EC;
   color: #142433;
   font-size: 14.5px;
   font-weight: 650;
@@ -1028,9 +1028,9 @@ body > #atheer-explain-panel {
   flex: 0 0 auto;
   margin: 12px 12px 0;
   padding: 12px 16px;
-  background: #E6F2F2;
+  background: #F8F5EC;
   color: #142433;
-  border: 2px solid #17605E;
+  border: 2px solid #16324F;
   border-radius: 12px;
   font-size: 15.5px;
   line-height: 1.85;
@@ -1041,7 +1041,7 @@ body > #atheer-explain-panel {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; flex-wrap: wrap;
 }
-.exercise-instructions h2 { margin: 0; font-size: 18px; color: #17605E; }
+.exercise-instructions h2 { margin: 0; font-size: 18px; color: #16324F; }
 :root[data-theme='dark'] .exercise-instructions h2 { color: #6FBFB8; }
 .exercise-instructions-body p { margin: 6px 0 0; }
 
@@ -1052,12 +1052,12 @@ body > #atheer-explain-panel {
    white on turquoise #1F6F6F = 5.90:1, ink #142433 on #F2F5F7 = 14.42:1,
    muted #43586B on white = 7.38:1, dark ink #062A2A on #6FBFB8 = 7.16:1. */
 :root {
-  --bg:#F2F5F7; --panel:#ffffff; --panel-2:#E6F2F2;
+  --bg:#F2F5F7; --panel:#ffffff; --panel-2:#F8F5EC;
   --border:#B9CBD8; --text:#142433; --muted:#43586B;
-  --accent:#1F6F6F; --accent-text:#ffffff;
+  --accent:#16324F; --accent-text:#ffffff;
   --ok:#14532D; --danger:#B3261E;
   --lab-navy:#102A43; --lab-gold:#B9975B; --lab-gold-soft:#F3E5C3;
-  --lab-turquoise:#1F6F6F;
+  --lab-turquoise:#16324F;
 }
 :root[data-theme='dark'] {
   --bg:#0A1A2A; --panel:#12283D; --panel-2:#18324B;
@@ -1070,20 +1070,20 @@ body > #atheer-explain-panel {
 .brand-copy h1 { color:#ffffff !important; }
 .brand-copy p { color:var(--lab-gold-soft) !important; }
 .lab-nav { border-bottom-color:var(--lab-navy); }
-.lab-nav-btn { border-color:var(--lab-navy); background:#E6F2F2; color:#102A43; }
-.lab-nav-btn:hover { background:#D3E8E8; border-color:var(--lab-turquoise); }
+.lab-nav-btn { border-color:var(--lab-navy); background:#F8F5EC; color:#102A43; }
+.lab-nav-btn:hover { background:#F3E5C3; border-color:var(--lab-turquoise); }
 .lab-nav-btn:active { background:var(--lab-turquoise); color:#fff; }
 .lab-tools-toggle, .lab-guide-btn, .lab-nav-feedback { background:var(--lab-navy); color:#fff; border-color:var(--lab-gold); }
 .lab-tools-menu { border-color:var(--lab-navy); }
 .lab-help h2, .lab-guide h2, .lab-guide h3,
 .sql-error-help h3, .exercise-instructions h2 { color:#102A43; }
 .sql-error-help, .exercise-instructions, .storage-notice {
-  background:#E6F2F2; color:#142433; border-color:var(--lab-turquoise);
+  background:#F8F5EC; color:#142433; border-color:var(--lab-turquoise);
 }
 .lab-guide { border-color:var(--lab-navy); }
-.lab-guide-links a { border-color:var(--lab-navy); background:#E6F2F2; color:#102A43; }
-.btn.primary.run-btn { background:var(--lab-turquoise); color:#fff; border-color:var(--lab-gold); }
-.btn.primary.run-btn:hover:not(:disabled) { background:#17605E; border-color:var(--lab-gold); }
+.lab-guide-links a { border-color:var(--lab-navy); background:#F8F5EC; color:#102A43; }
+.btn.primary.run-btn { background:#701D38; color:#fff; border-color:var(--lab-gold); }
+.btn.primary.run-btn:hover:not(:disabled) { background:#5E1830; border-color:var(--lab-gold); }
 .brand-footer-links a, .lab-nav a.lab-curriculum-btn {
   background:var(--lab-navy) !important; color:#ffffff !important; border-color:var(--lab-gold) !important;
 }
@@ -1109,9 +1109,9 @@ body > #atheer-explain-panel {
 :root[data-theme='dark'] .boot-label { color:#F3E5C3; }
 
 /* Keyboard: one visible focus ring everywhere, editor included. */
-:focus-visible { outline:3px solid #17605E !important; outline-offset:2px; }
+:focus-visible { outline:3px solid #16324F !important; outline-offset:2px; }
 :root[data-theme='dark'] :focus-visible { outline-color:#6FBFB8 !important; }
-.cm-editor.cm-focused { outline:3px solid #17605E; outline-offset:-3px; }
+.cm-editor.cm-focused { outline:3px solid #16324F; outline-offset:-3px; }
 :root[data-theme='dark'] .cm-editor.cm-focused { outline-color:#6FBFB8; }
 .skip-link {
   position:absolute; inset-inline-start:12px; top:-80px; z-index:1000001;
@@ -1184,7 +1184,7 @@ body .app {
 .app .lab-nav {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px; padding: 12px; align-items: stretch;
-  background: var(--panel); border-bottom: 2px solid #17605E;
+  background: var(--panel); border-bottom: 2px solid #16324F;
 }
 .app .lab-nav-btn {
   min-height: 52px; padding: 10px 12px !important; font-size: 16px !important;
@@ -1214,7 +1214,7 @@ body .app {
 }
 .app .toolbar .btn.primary.run-btn {
   min-height: 56px; padding: 12px 26px !important; font-size: 19px !important;
-  background: #1F6F6F; color: #FFFFFF; border: 3px solid #B9975B;
+  background: #701D38; color: #FFFFFF; border: 3px solid #B9975B;
 }
 :root[data-theme='dark'] .app .toolbar .btn.primary.run-btn {
   background: #6FBFB8; color: #062A2A;
@@ -1253,13 +1253,13 @@ body .app {
 }
 .app .cm-activeLine, .app .cm-activeLineGutter { background: var(--panel-2); }
 .app .cm-selectionBackground, .app .cm-content ::selection {
-  background: rgba(31, 111, 111, .28) !important;
+  background: rgba(22, 50, 79, .25) !important;
 }
 :root[data-theme='dark'] .app .cm-selectionBackground,
 :root[data-theme='dark'] .app .cm-content ::selection {
   background: rgba(111, 191, 184, .35) !important;
 }
-.app .cm-cursor { border-left-color: #17605E; }
+.app .cm-cursor { border-left-color: #16324F; }
 :root[data-theme='dark'] .app .cm-cursor { border-left-color: #6FBFB8; }
 
 /* Guide / error help / exercise panels: opaque, scrollable, in order. */
@@ -1333,7 +1333,7 @@ body > div[aria-live='polite'][role='status'] {
 :root[data-theme='dark'] a, html[data-atheer-theme='dark'] a { color: #6FBFB8; }
 :root[data-theme='dark'] .brand-footer-links a,
 :root[data-theme='dark'] .lab-nav a.lab-curriculum-btn { color: #062A2A !important; }
-::selection { background: #1F6F6F; color: #FFFFFF; }
+::selection { background: #16324F; color: #FFFFFF; }
 
 @media (max-width: 900px) {
   body .app { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
@@ -1650,3 +1650,11 @@ html body .app .workspace-title { flex: 0 0 auto; white-space: nowrap; }
 html body .app .workspace-title{color:#F8F5EC!important}
 .lab-nav-status{flex:0 0 auto;font-weight:700;font-size:14px;color:#116B58;white-space:nowrap}
 body :focus-visible{outline:3px solid #C4A35A!important;outline-offset:2px}
+
+/* ===== ATH-EXT-FIX (2026-12-29): سهم الجداول أبيض + ختم إزالة التركوازي =====
+   قرار المالكة: لا تركوازي في واجهة SQL النهارية — كحلي #16324F للثانوية
+   والتنقّل، عنابي #701D38 للتنفيذ، عاجي #F8F5EC للوحات. سهم توسعة الجداول
+   (.caret) أبيض على زر الجدول الكحلي = 13.1:1 (كان #3D5468 على تركوازي
+   = 1.34:1). قواعد [data-theme='dark'] القديمة لم تُمس: المظهر النهاري
+   مفروض أصلًا بقرار إلغاء الوضع الليلي. */
+.app .rel-toggle .caret { color: #FFFFFF; }

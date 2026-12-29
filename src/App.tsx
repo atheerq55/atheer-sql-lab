@@ -15,7 +15,7 @@ import { clamp, Splitter, useSplit } from './components/Splitter'
 import { clearHistory, loadHistory, pushHistory, type HistoryEntry } from './lib/history'
 import { exerciseFromUrl, formatSql, queryFromUrl, shareUrl } from './lib/sql'
 import { BOOT_CHANNEL, type BootProgress } from './db/boot-channel'
-import { restoreProject, storageMode } from './db/client'
+import { isDuplicateTabError, restoreProject, storageMode } from './db/client'
 const DRAFT_KEY = 'pgs.draft'
 const THEME_KEY = 'pgs.theme'
 const STARTER = ''
@@ -200,6 +200,7 @@ export default function App() {
   const [expanded, setExpanded] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
+  const [duplicateTab, setDuplicateTab] = useState(false)
   const [bootRecovering, setBootRecovering] = useState(false)
   const [boot, setBoot] = useState<BootProgress | null>(null)
   const [showHelp, setShowHelp] = useState(false)
@@ -255,11 +256,11 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (ready || bootError) return
+    if (ready || bootError || duplicateTab) return
     const t0 = Date.now()
     const id = setInterval(() => setBootSecs(Math.floor((Date.now() - t0) / 1000)), 250)
     return () => clearInterval(id)
-  }, [ready, bootError])
+  }, [ready, bootError, duplicateTab])
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -317,6 +318,10 @@ export default function App() {
         refreshSchema()
       })
       .catch((e) => {
+        if (isDuplicateTabError(e)) {
+          setDuplicateTab(true)
+          return
+        }
         if (claimAutoBootRecovery()) {
           setBootRecovering(true)
           void clearAssetCachesAndReload()
@@ -824,14 +829,14 @@ export default function App() {
         </div>
       </header>
 
-      {!ready && !bootError && (
+      {!ready && !bootError && !duplicateTab && (
         <div className="boot-strip" dir="rtl" role="status" aria-live="polite">
           <BootBar progress={boot} secs={bootSecs} />
           <p className="boot-strip-note">الواجهة جاهزة للكتابة الآن — اكتب الكود أثناء تجهيز المحرك، وسيُفعَّل زر Run فور اكتمال التشغيل.</p>
         </div>
       )}
 
-      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? 'وضع مؤقت (ذاكرة): يعمل المعمل الآن دون التخزين المحفوظ. بياناتك وجداولك المحفوظة لم تُحذف، لكن جداول هذا الوضع تختفي عند إغلاق الصفحة — احفظ نسخة المشروع قبل الإغلاق.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
+      {ready && storageMode !== 'OPFS' && <div className="storage-notice" role="status" dir="rtl">{storageMode === 'Memory' ? '⚠️ وضع مؤقت (ذاكرة): التخزين الدائم غير متاح في هذا التبويب، فكل جدول تنشئه هنا سيختفي عند إغلاق الصفحة. بياناتك وجداولك المحفوظة سابقًا لم تُحذف. لا تبدأ عملًا مهمًا هنا: أغلق أي تبويب آخر للمعمل ثم أعد تحميل الصفحة ليعمل الحفظ الدائم، أو احفظ نسخة المشروع قبل الإغلاق.' : 'وضع توافق الجوال: تخزين منفصل محلياً. احفظ نسخة المشروع احتياطياً. الجداول القديمة لم تُحذف.'}</div>}
       {exercise && (
         <section className="exercise-instructions" dir="rtl" aria-label="تعليمات التمرين">
           <div className="exercise-instructions-head">
@@ -978,6 +983,24 @@ export default function App() {
           <div className="boot-card">
             <h2>جارٍ التعافي تلقائيًا…</h2>
             <p>تعذّر تشغيل PostgreSQL، فسنمسح نسخة ملفات المعمل القديمة المحفوظة في المتصفح فقط ونعيد التحميل مرة واحدة. بياناتك وجداولك المحفوظة لم تُحذف ولن تُمس.</p>
+          </div>
+        </div>
+      )}
+      {duplicateTab && (
+        <div className="boot-error" role="alert" dir="rtl">
+          <div className="boot-card">
+            <h2>المعمل مفتوح في تبويب آخر</h2>
+            <p>
+              معمل SQL مفتوح في تبويب آخر في هذا المتصفح، ولا يعمل إلا في تبويب واحد حتى لا تتعارض الجداول المحفوظة. أغلق التبويب الآخر وارجع هنا، أو أغلق هذا التبويب وتابع عملك في التبويب الآخر.
+            </p>
+            <p className="muted">
+              لم يبدأ هذا التبويب بأي وضع مؤقت، ولم تُحذف أي بيانات أو جداول محفوظة.
+            </p>
+            <div className="boot-actions">
+              <button className="btn" onClick={() => location.reload()}>
+                أعد التحميل بعد إغلاق التبويب الآخر
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -117,6 +117,22 @@ const LEADER_ERROR_RE = /leader changed|indeterminate state/i
 export function isLeaderError(e: unknown): boolean {
   return e instanceof Error && LEADER_ERROR_RE.test(e.message)
 }
+
+// ATH-EXT-FIX (2026-12-29): a second tab must never silently boot a
+// private memory engine — students mistook the temporary mode for the
+// real lab and lost their tables on close. Losing the engine lock is
+// therefore a hard, visible stop: getDb() rethrows this error untouched
+// and App.tsx renders the duplicate-tab card. No engine starts in the
+// blocked tab at all, and no stored data is touched.
+export class DuplicateTabError extends Error {
+  constructor() {
+    super('المعمل مفتوح في تبويب آخر')
+    this.name = 'DuplicateTabError'
+  }
+}
+export function isDuplicateTabError(e: unknown): boolean {
+  return e instanceof DuplicateTabError
+}
 const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const locks = typeof navigator.locks?.request === 'function'
 function deadline<T>(promise: Promise<T>, ms = 12000): Promise<T> {
@@ -171,11 +187,12 @@ async function openDb(): Promise<Db> {
     return openMemory()
   }
   if (!(await acquireEngineLock())) {
-    // Another tab already hosts the persistent engine. Rather than
-    // triggering "Leader changed" failures there and here, this tab runs
-    // on its own memory engine (the UI shows the temporary-mode notice).
-    storageMode = 'Memory'
-    return openMemory()
+    // Another tab already hosts the persistent engine. ATH-EXT-FIX
+    // (2026-12-29): do NOT boot a private memory engine in this tab —
+    // the temporary mode looked like the real lab and students lost
+    // their tables on close. Block instead; App.tsx shows the
+    // duplicate-tab card and this tab runs no engine at all.
+    throw new DuplicateTabError()
   }
   // Persistent storage gets a head start. If it stalls (slow OPFS /
   // IndexedDB), race a memory engine so Run never stays disabled for the
@@ -332,7 +349,10 @@ export function getDb(): Promise<Db> {
     dbPromise = (async () => {
       try {
         return await bootOnce()
-      } catch {
+      } catch (e) {
+        // A duplicate tab is a deliberate block, not a boot failure:
+        // never degrade it into the memory-engine fallback below.
+        if (isDuplicateTabError(e)) throw e
         // Automatic safe recovery, once: whatever stopped the first boot
         // (contested leadership from a stale tab, locked/corrupt OPFS or
         // IndexedDB, a stale or half-downloaded engine asset, a slow

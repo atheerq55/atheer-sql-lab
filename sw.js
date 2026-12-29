@@ -2,12 +2,12 @@
    عند التثبيت: يخزّن صفحة المعمل وملفات البناء (JS/CSS/WASM/بيانات المحرك)
    المستخرجة من فهرس الصفحة، ليعمل SQL دون إنترنت بعد أول زيارة ناجحة. */
 'use strict';
-var CACHE='atheer-sql-v34';
+var CACHE='atheer-sql-v35';
 /* Keep the previous cache too: a tab still running the older build
    may lazily fetch its worker/wasm after this worker activates, and
    deleting its assets mid-boot was a boot-failure cause. Only
    caches older than the previous one are pruned. */
-var KEEP=[CACHE,'atheer-sql-v33'];
+var KEEP=[CACHE,'atheer-sql-v34'];
 function putAll(cache, urls){
   return Promise.all(urls.map(function(a){
     return fetch(a,{cache:'reload'}).then(function(r){return r&&r.ok?cache.put(a,r):null}).catch(function(){});
