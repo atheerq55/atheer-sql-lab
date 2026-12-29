@@ -1,13 +1,13 @@
-/* ATHEER LABS SQL offline v18 — © 2026 أثير محمد عبدالله قاسم
+/* ATHEER LABS SQL offline v19 — © 2026 أثير محمد عبدالله قاسم
    عند التثبيت: يخزّن صفحة المعمل وملفات البناء (JS/CSS/WASM/بيانات المحرك)
    المستخرجة من فهرس الصفحة، ليعمل SQL دون إنترنت بعد أول زيارة ناجحة. */
 'use strict';
-var CACHE='atheer-sql-v36';
+var CACHE='atheer-sql-v38';
 /* Keep the previous cache too: a tab still running the older build
    may lazily fetch its worker/wasm after this worker activates, and
    deleting its assets mid-boot was a boot-failure cause. Only
    caches older than the previous one are pruned. */
-var KEEP=[CACHE,'atheer-sql-v35'];
+var KEEP=[CACHE,'atheer-sql-v37'];
 function putAll(cache, urls){
   return Promise.all(urls.map(function(a){
     return fetch(a,{cache:'reload'}).then(function(r){return r&&r.ok?cache.put(a,r):null}).catch(function(){});
@@ -20,7 +20,7 @@ function assetUrls(html){
 }
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return putAll(c,['./','./index.html','./atheer-sync.js','./curriculum.html','./exercises.html','./levels.html','./feedback.html','./errors.html']).then(function(){
+    return putAll(c,['./','./index.html','./manifest.json','./atheer-sync.js','./curriculum.html','./exercises.html','./levels.html','./feedback.html','./errors.html']).then(function(){
       return fetch('./index.html').then(function(r){return r&&r.ok?r.text():''}).catch(function(){return ''}).then(function(html){
         var assets=assetUrls(html||'');
         return putAll(c,assets).then(function(){

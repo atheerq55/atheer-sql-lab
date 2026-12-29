@@ -1,0 +1,18 @@
+{
+  "name": "معمل أثير SQL — ATHEER SQL LAB",
+  "short_name": "ATHEER SQL",
+  "description": "معمل SQL تفاعلي بالعربية من ATHEER LABS: PostgreSQL حقيقي داخل المتصفح. التدريب يعمل دون إنترنت بعد أول تحميل، والمزامنة و«فصلي» تحتاج إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F5EC",
+  "theme_color": "#16324F",
+  "icons": [
+    { "src": "https://python.atheer-labs.com/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "https://python.atheer-labs.com/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "https://python.atheer-labs.com/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
