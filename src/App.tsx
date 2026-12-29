@@ -192,6 +192,7 @@ export default function App() {
   const [ms, setMs] = useState(0)
   const [running, setRunning] = useState(false)
   const [ready, setReady] = useState(false)
+  const [prepStatus, setPrepStatus] = useState('')
   const [schema, setSchema] = useState<Relation[]>([])
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [tab, setTab] = useState<'schema' | 'history'>('schema')
@@ -209,6 +210,50 @@ export default function App() {
   // full-width boot strip under the toolbar (never inside the toolbar, where
   // it used to squeeze the buttons into overlapping rows).
   const [bootSecs, setBootSecs] = useState(0)
+  /* ATH-AUDIT29: تجهيز المعمل للعمل دون إنترنت — يحفظ الصفحات وأصول البناء والمحرك في كاش sw فعليًا */
+  const prepareOffline = async () => {
+    if (!('caches' in window)) { setPrepStatus('المتصفح الحالي لا يدعم العمل دون إنترنت'); return }
+    setPrepStatus('جارٍ التجهيز…')
+    try {
+      const swText = await (await fetch('./sw.js')).text()
+      const cacheName = (/var CACHE\s*=\s*'([^']+)'/.exec(swText) || [])[1] || 'atheer-sql-v34'
+      const cache = await caches.open(cacheName)
+      const pages = ['./', './index.html', './curriculum.html', './exercises.html', './levels.html', './feedback.html', './errors.html', './atheer-sync.js']
+      const put = async (u: string) => {
+        try {
+          const r = await fetch(u, { cache: 'reload' })
+          if (r && r.ok) await cache.put(new URL(u, location.href).href, r)
+        } catch { /* ملف غير متاح على هذا النطاق: يُتخطى */ }
+      }
+      await Promise.all(pages.map(put))
+      const html = await (await fetch('./index.html')).text().catch(() => '')
+      const assets = new Set<string>()
+      const re = /(?:src|href)="(\.\/assets\/[^"]+)"/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(html))) assets.add(m[1])
+      await Promise.all([...assets].map(put))
+      const extra = new Set<string>()
+      await Promise.all([...assets].filter((a) => a.endsWith('.js')).map(async (a) => {
+        const js = await cache.match(new URL(a, location.href).href).then((r) => (r ? r.text() : '')).catch(() => '')
+        const re2 = /([A-Za-z0-9_.-]+\.(?:wasm|data|js|css))/g
+        let mm: RegExpExecArray | null
+        while ((mm = re2.exec(js || ''))) extra.add('./assets/' + mm[1])
+      }))
+      await Promise.all([...extra].filter((u) => !assets.has(u)).map(put))
+      const hit = await cache.match(new URL('./index.html', location.href).href, { ignoreSearch: true })
+      if (hit) {
+        try { localStorage.setItem('atheer-sql-offline-ready', new Date().toLocaleDateString('ar-SA')) } catch { /* ignore */ }
+        setPrepStatus('✓ جاهز: يعمل هذا المعمل الآن دون إنترنت')
+      } else setPrepStatus('تعذّر إكمال التجهيز — تحقق من الاتصال وحاول مجددًا')
+    } catch { setPrepStatus('تعذّر إكمال التجهيز — تحقق من الاتصال وحاول مجددًا') }
+  }
+  useEffect(() => {
+    try {
+      const w = localStorage.getItem('atheer-sql-offline-ready')
+      if (w) setPrepStatus('✓ جاهز للعمل دون إنترنت (آخر تجهيز: ' + w + ')')
+    } catch { /* ignore */ }
+  }, [])
+
   useEffect(() => {
     if (ready || bootError) return
     const t0 = Date.now()
@@ -512,6 +557,16 @@ export default function App() {
         >
 <span className="lab-nav-icon" aria-hidden="true">📚</span> المنهج الشامل
         </a>
+        <button
+          type="button"
+          className="lab-nav-btn lab-prep-btn"
+          onClick={prepareOffline}
+        >
+          <span className="lab-nav-icon" aria-hidden="true">📥</span> تجهيز دون إنترنت
+        </button>
+        {prepStatus && (
+          <span className="lab-nav-status" role="status">{prepStatus}</span>
+        )}
         {showTools && (
           <div className="lab-tools-menu" id="lab-tools-menu" role="menu" aria-label="أدوات التعلم">
             <a

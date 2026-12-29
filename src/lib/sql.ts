@@ -26,6 +26,22 @@ export function cellText(v: unknown): string {
  * string[] (duplicates kept) and each row is read by column INDEX, never by
  * column name, so duplicate names export their distinct values.
  */
+/** ATH-AUDIT29: display-only shortening of long decimal strings (PGlite numeric
+    values such as "6.5000000000000000" render as "6.5"). Stored/computed values
+    and CSV export (cellText/toCsv) are untouched. */
+export function cellTextShort(v: unknown): string {
+  if (typeof v === 'string' && /^-?\d+\.\d+$/.test(v)) {
+    const t = v.replace(/0+$/, '').replace(/\.$/, '')
+    return t === '-0' ? '0' : t
+  }
+  if (typeof v === 'number' && Number.isFinite(v) && !Number.isInteger(v)) {
+    const s = String(v)
+    if (s.includes('.') && s.length > 12) return String(Math.round(v * 1e10) / 1e10)
+    return s
+  }
+  return cellText(v)
+}
+
 export function toCsv(columns: string[], rows: unknown[][]): string {
   const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
   const head = columns.map((name) => esc(name)).join(',')

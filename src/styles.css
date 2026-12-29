@@ -1645,3 +1645,8 @@ html body .app .workspace-title { flex: 0 0 auto; white-space: nowrap; }
 .theme-btn{display:none!important}
 
 #atheerThemeBtn{display:none!important}
+
+/* ATH-AUDIT29: عنوان مساحة العمل كان داكنًا على الكحلي (1.21:1) + حالة جاهزية التجهيز + تركيز الأزرار */
+html body .app .workspace-title{color:#F8F5EC!important}
+.lab-nav-status{flex:0 0 auto;font-weight:700;font-size:14px;color:#116B58;white-space:nowrap}
+body :focus-visible{outline:3px solid #C4A35A!important;outline-offset:2px}

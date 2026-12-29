@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { IndexedResult } from '../lib/resultModel'
-import { cellText, toCsv, download } from '../lib/sql'
+import { cellTextShort, toCsv, download } from '../lib/sql'
 
 const RENDER_CAP = 1000
 
@@ -122,7 +122,7 @@ export function ResultView({ results, error, ms, running }: Props) {
                     const v = row[ci]
                     return (
                       <td key={ci} className={v === null ? 'null' : undefined}>
-                        {cellText(v)}
+                        {cellTextShort(v)}
                       </td>
                     )
                   })}
