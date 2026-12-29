@@ -236,7 +236,7 @@ function build(){
  if(!document.body||$('atheerToolsBar'))return;
  var bar=document.createElement('div');bar.className='atheer-tools-bar';bar.id='atheerToolsBar';
  var isMainApp=!!document.getElementById('root');
- bar.innerHTML='<button type="button" id="atheerToolsBtn" aria-label="بحث ومفضلة وأخطائي وخطتي وطباعة">🔍 أدواتي</button>'+(isMainApp?'':'<button type="button" id="atheerThemeBtn" aria-label="الوضع الليلي"></button>');
+ bar.innerHTML='<button type="button" id="atheerToolsBtn" aria-label="بحث ومفضلة وأخطائي وخطتي وطباعة">🔍 أدواتي</button>';
  var panel=document.createElement('div');panel.className='atheer-panel';panel.id='atheerToolsPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','أدوات المعمل');
  panel.innerHTML='<h3>🧰 أدواتي في المعمل</h3><div class="atheer-tabs" id="atheerTabs">'
   +[['search','🔍 بحث'],['fav','⭐ مفضلة'],['mistakes','📒 أخطائي'],['plan','📅 خطتي اليوم'],['print','🖨️ طباعة']].map(function(t,i){return '<button type="button" data-tab="'+t[0]+'"'+(i?'':' class="on"')+'>'+t[1]+'</button>'}).join('')
@@ -245,9 +245,6 @@ function build(){
  document.body.appendChild(bar);document.body.appendChild(panel);document.body.appendChild(resume);
  var saved=read(PKEY,null);
  if(saved&&saved.y>700&&Date.now()-(saved.at||0)<30*864e5&&scrollY<200){resume.style.display='block';resume.onclick=function(){scrollTo({top:saved.y,behavior:'smooth'});resume.style.display='none'};setTimeout(function(){resume.style.display='none'},15000)}
- function themeBtn(){if(!$('atheerThemeBtn'))return;$('atheerThemeBtn').textContent=document.documentElement.getAttribute('data-atheer-theme')==='dark'?'☀️ نهاري':'🌙 ليلي'}
- themeBtn();
- if($('atheerThemeBtn'))$('atheerThemeBtn').onclick=function(){var dark=document.documentElement.getAttribute('data-atheer-theme')==='dark';if(dark){document.documentElement.removeAttribute('data-atheer-theme');try{localStorage.setItem('atheer-theme','light')}catch(e){}}else{document.documentElement.setAttribute('data-atheer-theme','dark');try{localStorage.setItem('atheer-theme','dark')}catch(e){}}themeBtn()};
  var tab='search';
  $('atheerToolsBtn').onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open')){render();if(getComputedStyle(panel).position==='static')panel.scrollIntoView({block:'nearest'})}};
  $('atheerTabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.getAttribute('data-tab');[].forEach.call($('atheerTabs').children,function(x){x.classList.toggle('on',x===b)});render()});

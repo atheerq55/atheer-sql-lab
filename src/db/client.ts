@@ -75,28 +75,39 @@ let freshAssetsOnMemory = false
 let rebootingForCancel = false
 
 const ENGINE_LOCK = 'atheer-sql-lab-engine-v1'
-let engineLockCtl: AbortController | null = null
+let engineLockRelease: (() => void) | null = null
 let engineLockPromise: Promise<boolean> | null = null
 /** Resolves true when this page owns the persistent engine (or Web Locks
  *  are unavailable, in which case we keep the legacy behaviour). The lock
- *  itself is held until releaseEngineLock() aborts it or the page closes. */
+ *  itself is held until releaseEngineLock() resolves the hold promise or
+ *  the page closes — Web Locks are released automatically when the tab
+ *  dies, so a refresh or a closed tab can never leave the lock stuck.
+ *
+ *  ATH-FOCUSED-FIX (2026-12-29): the previous request combined
+ *  { ifAvailable: true } with an AbortSignal — a combination the Web
+ *  Locks spec forbids, so Chrome rejected every request with
+ *  NotSupportedError and every tab (even a lone one) was told the lab
+ *  was open in another tab. The options are now spec-valid on their own:
+ *  ifAvailable alone decides instantly, and release is an explicit
+ *  promise resolution instead of an abort. */
 function acquireEngineLock(): Promise<boolean> {
   if (engineLockPromise) return engineLockPromise
   engineLockPromise = (async () => {
     if (typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') return true
-    engineLockCtl = new AbortController()
     let grant!: () => void
     const granted = new Promise<void>(r => { grant = r })
     let held = false
     const request = navigator.locks.request(
       ENGINE_LOCK,
-      { ifAvailable: true, signal: engineLockCtl.signal },
+      { ifAvailable: true },
       async (lock) => {
         if (!lock) return // another tab already owns the persistent engine
         held = true
         grant()
-        // Never settling is what keeps the lock for the page lifetime.
-        await new Promise<void>(() => {})
+        // Never settling on its own is what keeps the lock for the page
+        // lifetime; releaseEngineLock() resolves this promise, and the
+        // browser drops the lock automatically if the tab goes away.
+        await new Promise<void>(resolve => { engineLockRelease = resolve })
       },
     )
     const available = await Promise.race([
@@ -108,8 +119,8 @@ function acquireEngineLock(): Promise<boolean> {
   return engineLockPromise
 }
 function releaseEngineLock(): void {
-  try { engineLockCtl?.abort() } catch { /* already released */ }
-  engineLockCtl = null
+  try { engineLockRelease?.() } catch { /* already released */ }
+  engineLockRelease = null
   engineLockPromise = null
 }
 
